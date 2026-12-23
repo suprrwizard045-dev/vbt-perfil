@@ -179,6 +179,9 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .chartBox{position:relative;height:clamp(320px,48vh,480px)}
 .eq{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(20px,3vw,26px);margin:0 0 2px}
 .eq .r2{color:var(--red)}
+.warn{border:1px solid var(--red);border-left-width:5px;border-radius:6px;padding:10px 12px;margin:0 0 12px;font-size:15px}
+.warn b{color:var(--red)}
+.warn p{margin:4px 0 0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:14px;border-top:2px solid var(--ink)}
 .kpi{padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
 .kpi b{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
@@ -215,6 +218,7 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
     <div class="prevBar" id="prevBar" hidden><button id="prevBtn" aria-pressed="true">Ocultar prueba anterior</button><span class="hint" id="prevInfo"></span></div>
     <p class="eq" id="eq">Introduce al menos 2 cargas</p>
     <p class="hint" id="eq2" style="margin:0 0 8px"></p>
+    <div class="warn" id="rmWarn" role="status" hidden></div>
     <div class="chartBox"><canvas id="chart" aria-label="Gráfica carga-velocidad y potencia media"></canvas></div>
     <div class="kpis" id="kpis"></div>
   </div>
@@ -360,6 +364,7 @@ select.dsel{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
   </div>
   <div id="cmpEmpty" class="empty" hidden>Guarda pruebas de al menos un deportista en este ejercicio para compararlas.</div>
   <p class="hint" id="cmpNoBw" style="color:var(--red)" hidden></p>
+  <div class="warn" id="cmpWarn" role="status" hidden></div>
   <div class="cmpMain" id="cmpMain">
     <div><div class="chartBox"><canvas id="cmpChart" aria-label="Perfiles carga-velocidad de los deportistas"></canvas></div></div>
     <div><h2 id="cmpBarsT" style="font-size:20px"></h2><div class="bars" id="cmpBars"></div></div>
@@ -516,7 +521,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
   <details><summary>Hacer una evaluación</summary><div><ul><li><b>Ejercicio:</b> al elegirlo se pone sola la velocidad de la 1RM (MVT) publicada para ese ejercicio. Puedes cambiarla.</li>
 <li><b>Velocidad del perfil:</b> VMP (media propulsiva) o VM (media). La MVT es la misma para las dos.</li>
 <li><b>Peso corporal del día de la prueba:</b> si lo dejas vacío, se usa el que tenía en esa fecha. Si lo escribes, queda guardado con la prueba, pasa a su historial de peso y, si es el más reciente, actualiza el perfil.</li>
-<li><b>Cargas:</b> hasta 12. Hacen falta al menos 2 con velocidad para la recta y 3 con potencia para el ajuste de potencia. La potencia media y el ROM se meten a mano.</li>
+<li><b>Cargas:</b> hasta 12. Hacen falta al menos 2 con velocidad para la recta (mejor 3 o más: con 2 la 1RM sale como poco fiable) y 3 con potencia para el ajuste de potencia. La potencia media y el ROM se meten a mano.</li>
 <li><b>Usar:</b> desmarca una carga para dejarla fuera de los cálculos sin borrarla.</li>
 <li>En dominadas, escribe la masa corporal más el lastre.</li></ul></div></details>
   <details><summary>Varios deportistas a la vez</summary><div><ol><li>Pon el ejercicio en la primera pestaña.</li>
@@ -529,7 +534,8 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
   <details><summary>Qué significa cada resultado</summary><div><dl><dt>1RM estimada</dt><dd>Carga a la que la recta llega a la MVT. Se calcula como en tu Excel original: 1RM = pendiente × MVT + intercepto, con la regresión Carga = f(velocidad).</dd>
 <dt>MVT</dt><dd>Velocidad a la que se levanta la 1RM en ese ejercicio.</dd>
 <dt>1RM / peso y Pmax / peso</dt><dd>La 1RM (kg/kg) y la potencia máxima (W/kg) divididas entre el peso corporal. Sirven para comparar a personas de distinto peso.</dd>
-<dt>R²</dt><dd>Cuánto se ajustan los puntos a la recta. Cuanto más cerca de 1, más fiable la estimación.</dd>
+<dt>R²</dt><dd>Cuánto se ajustan los puntos a la recta. Cuanto más cerca de 1, más fiable la estimación. Con solo 2 cargas sale 1 o casi 1 y no dice nada.</dd>
+<dt>1RM poco fiable</dt><dd>La página avisa si solo hay 2 cargas distintas o si la 1RM sale menor que una carga ya levantada. El número se sigue mostrando, pero no lo uses para programar sin revisarlo.</dd>
 <dt>V0 y L0</dt><dd>Velocidad teórica sin carga y carga teórica a velocidad cero: los dos extremos de la recta.</dd>
 <dt>Pendiente</dt><dd>Kilos que cambian por cada m/s.</dd>
 <dt>Pmax y carga en Pmax</dt><dd>Máximo de la curva de potencia y carga en la que aparece. Si pone «sin máximo antes de la 1RM», la potencia aún no baja en las cargas medidas: añade cargas más altas.</dd>
@@ -896,6 +902,17 @@ function quadfit(x,y){
   const col=j=>M.map((r,i)=>r.map((v,k)=>k===j?Y[i]:v));
   return{a:det(col(0))/D,b:det(col(1))/D,c:det(col(2))/D};
 }
+// Motivos para no fiarse de la 1RM. No cambian ningún cálculo: solo se muestran como aviso
+function rmWarn(used,rm,mvt){
+  const w=[],n=new Set(used.map(r=>r.load)).size;
+  if(n<3)w.push({k:'pocas',short:'solo '+n+' cargas distintas',text:`Solo hay ${n} cargas distintas. Así la recta siempre encaja y R² sale 1 o casi 1, por lo que no indica si la estimación es buena. Añade al menos una carga más.`});
+  const top=used.filter(r=>r.v>0).reduce((a,b)=>!a||b.load>a.load?b:a,null);
+  if(top&&top.load-rm>=.05)w.push({k:'menor',short:`menor que los ${raw(top.load)} kg ya levantados`,text:`La 1RM estimada (${fmt(rm,1)} kg) es menor que una carga ya levantada (${raw(top.load)} kg a ${fmt(top.v,2)} m/s). `+
+    (top.v<mvt?`Esa carga se movió más lento que la MVT (${raw(mvt)} m/s): puede que la MVT sea demasiado alta para este deportista o que haya un dato mal escrito.`:'Revisa si hay algún dato mal escrito.')});
+  return w;
+}
+const warnTxt=r=>r.warn.map(w=>w.short).join(' y ');
+const rmTxt=r=>r.ok?fmt(r.rm,1)+' kg'+(r.warn.length?' (poco fiable)':''):'—';
 function compute(rows,mvt,vtype){
   const vt=vtype==='VM'?'VM':'VMP';
   const all=rows.map(r=>({load:num(r.load),v:num(vt==='VM'?r.vm:r.v),p:num(r.p),rom:num(r.rom),inc:r.inc!==false})).filter(r=>fin(r.load));
@@ -903,7 +920,7 @@ function compute(rows,mvt,vtype){
   const pw=all.filter(r=>fin(r.p)),pwu=pw.filter(r=>r.inc);
   const q=quadfit(pwu.map(r=>r.load),pwu.map(r=>r.p));
   const ru=all.filter(r=>r.inc&&fin(r.rom)),rom=ru.length?ru.reduce((s,r)=>s+r.rom,0)/ru.length:NaN;
-  const out={pts,used,pw,vtype:vt,mvt,ok:false,Pmax:NaN,Lp:NaN,rom};
+  const out={pts,used,pw,vtype:vt,mvt,ok:false,Pmax:NaN,Lp:NaN,rom,warn:[]};
   out.qf=q;
   // Pmax solo vale si el máximo cae entre 0 y la 1RM; fuera de ahí es una extrapolación sin sentido
   const top=rm=>{const L=q&&q.a<0?-q.b/(2*q.a):NaN;if(L>0&&(!fin(rm)||L<=rm)){out.Lp=L;out.Pmax=q.c-q.b*q.b/(4*q.a)}};
@@ -913,7 +930,7 @@ function compute(rows,mvt,vtype){
   if(!(rm>0)||lv.slope>=0){out.bad=true;top();return out}
   top(rm);
   const vpct=linreg(used.map(r=>r.load*100/rm),used.map(r=>r.v));
-  return Object.assign(out,{ok:true,lv,vl,p,q0:qq,rm,r2:lv.r2,V0:qq,L0:lv.int,vpct});
+  return Object.assign(out,{ok:true,lv,vl,p,q0:qq,rm,r2:lv.r2,V0:qq,L0:lv.int,vpct,warn:rmWarn(used,rm,mvt)});
 }
 
 /* ---------- ejercicios ---------- */
@@ -1269,6 +1286,7 @@ async function shareImage(){
   if(pr){T('Comparado con la prueba del '+pr.date,P,y+22,`400 23px ${SANS}`,C.mute);y+=44}
   // gráfica
   T(eqText(r)+' · R² = '+fmt(r.r2,4),P,y+36,`600 30px ${SERIF}`);y+=56;
+  if(r.warn.length){X('1RM poco fiable: '+warnTxt(r),P,y+22,W-2*P,600,26,SANS,C.red);y+=44}
   if(window.Chart){
     const c2=document.createElement('canvas');c2.width=W-2*P;c2.height=620;const cfg=chartConfig(r,C,pr),k=2;
     Object.assign(cfg.options,{responsive:false,devicePixelRatio:k,events:[]});c2.width=(W-2*P)/k;c2.height=620/k;
@@ -1301,21 +1319,23 @@ function update(){
     $('eq').textContent=r.bad?'La recta no corta la MVT: revisa los datos':'Introduce al menos 2 cargas con '+vt;
     $('eq2').textContent='';
   }
+  const wh=r.warn.length?'<b>1RM poco fiable</b>'+r.warn.map(w=>`<p>${esc(w.text)}</p>`).join(''):'';
+  $('rmWarn').hidden=!wh;if($('rmWarn').innerHTML!==wh)$('rmWarn').innerHTML=wh; // solo si cambia, para que el lector de pantalla no lo repita
   // prueba anterior del mismo deportista, ejercicio y velocidad
   const pt=prevTest();let pr=null;
   $('prevBar').hidden=!pt;
   if(pt){
     const s=summary(pt);
     $('prevBtn').textContent=showPrev?'Ocultar prueba anterior':'Mostrar prueba anterior';$('prevBtn').setAttribute('aria-pressed',showPrev);
-    $('prevInfo').textContent=`Anterior: ${fdate(pt.date)} · 1RM ${s.ok?fmt(s.rm,1)+' kg':'—'} · R² ${s.ok?fmt(s.r2,3):'—'}`;
+    $('prevInfo').textContent=`Anterior: ${fdate(pt.date)} · 1RM ${rmTxt(s)} · R² ${s.ok?fmt(s.r2,3):'—'}`;
     if(showPrev){pr=s;pr.date=fdate(pt.date)}
   }
   const O=x=>x&&x.ok,bw=num($('bw').value)>0?num($('bw').value):wAt(ath(),$('date').value||today())??NaN,hasBw=fin(bw),pbw=pt?bwOf(ath(),pt):NaN,noBw=hasBw?'':' · añade el peso corporal';
   bwHint();
   const k=[
-    ['1RM estimada',r.ok?r.rm:NaN,O(pr)?pr.rm:NaN,1,' kg','hot'],
+    ['1RM estimada'+(r.warn.length?' · poco fiable':''),r.ok?r.rm:NaN,O(pr)?pr.rm:NaN,1,' kg','hot'],
     ['1RM / peso corporal'+noBw,hasBw&&r.ok?r.rm/bw:NaN,O(pr)?pr.rm/pbw:NaN,2,' kg/kg','hot'],
-    ['R²',r.ok?r.r2:NaN,O(pr)?pr.r2:NaN,4,''],
+    ['R²'+(r.warn.some(w=>w.k==='pocas')?' · no valorable con tan pocas cargas':''),r.ok?r.r2:NaN,O(pr)?pr.r2:NaN,4,''],
     ['Pendiente (kg·s/m)',r.ok?r.lv.slope:NaN,O(pr)?pr.lv.slope:NaN,2,''],
     ['V0 (m/s)',r.ok?r.V0:NaN,O(pr)?pr.V0:NaN,2,''],['L0 (kg)',r.ok?r.L0:NaN,O(pr)?pr.L0:NaN,1,''],
     [r.qf&&!fin(r.Pmax)?'Pmax (W) · sin máximo antes de la 1RM':'Pmax (W)',r.Pmax,pr?pr.Pmax:NaN,0,''],
@@ -1472,7 +1492,7 @@ function pickList(){
 async function saveAll(){
   syncSlot();
   if(!athletes.length){openFicha(null);toast('Primero crea el perfil del deportista');return}
-  const todo=slots.filter(pending),changed=new Set(),noAth=[],noVel=[];let n=0,upd=0;
+  const todo=slots.filter(pending),changed=new Set(),noAth=[],noVel=[],poor=[];let n=0,upd=0;
   if(!todo.length){toast(slots.some(hasData)?'No hay cambios sin guardar':'Introduce alguna carga');return}
   todo.forEach(d=>{
     const a=slotAth(d);if(!a){noAth.push(d);return}
@@ -1482,7 +1502,7 @@ async function saveAll(){
     if(i>=0){a.tests[i]=t;upd++}else a.tests.push(t);
     syncPeso(a);
     d.curTest=t.id;d.auto=false;d.sig=sigOf(d);changed.add(a);n++;
-    if(!summary(t).ok)noVel.push(a.name);
+    const r=summary(t);if(!r.ok)noVel.push(a.name);else if(r.warn.length)poor.push(a.name);
   });
   if(noAth.length)active=slots.indexOf(noAth[0]);
   const writes=[...changed].map(a=>store.put(a));
@@ -1491,6 +1511,7 @@ async function saveAll(){
   let m=!n?'':n===1?(upd?'Prueba actualizada':'Prueba guardada en '+[...changed][0].name):n+' pruebas guardadas';
   if(noAth.length)m+=(m?'. ':'')+'Falta elegir deportista en '+(noAth.length===1?'una pestaña':noAth.length+' pestañas');
   if(noVel.length)m+='. Sin 1RM calculable: '+noVel.join(', ');
+  if(poor.length)m+='. 1RM poco fiable: '+poor.join(', ');
   if(empty&&slots.length>1)m+='. '+(empty===1?'1 pestaña sin datos':empty+' pestañas sin datos');
   toast(m,n===1&&m.length<50?2600:6000);
   await Promise.all(writes);
@@ -1502,7 +1523,7 @@ function renderHist(){
   const ts=(a.tests||[]).slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')||y.saved-x.saved);
   if(!ts.length){$('histList').innerHTML=`<p class="hint">${esc(a.name)} aún no tiene pruebas guardadas.</p>`;return}
   $('histList').innerHTML='<ul>'+ts.map(t=>{const r=summary(t);return`<li class="${t.id===curTest?'cur':''}">
-    <button class="h1" data-open="${esc(t.id)}">${esc(t.exName)} · ${tv(t)}<small>${fdate(t.date)} · 1RM ${r.ok?fmt(r.rm,1)+' kg':'—'} · R² ${r.ok?fmt(r.r2,3):'—'}</small></button>
+    <button class="h1" data-open="${esc(t.id)}">${esc(t.exName)} · ${tv(t)}<small>${fdate(t.date)} · 1RM ${rmTxt(r)} · R² ${r.ok?fmt(r.r2,3):'—'}</small></button>
     <button class="x" data-rm="${esc(t.id)}" aria-label="Borrar prueba">×</button></li>`}).join('')+'</ul>';
 }
 function confirmBtn(btn,label,fn){
@@ -1570,6 +1591,8 @@ function renderCmp(){
   $('cmpEmpty').hidden=any;$('cmpMain').hidden=!rows.length;$('cmpClear').disabled=!rows.length;
   const sel=rows,nb=[...new Set(rows.filter(o=>!fin(o.bw)).map(o=>o.a.name))];
   $('cmpNoBw').hidden=!nb.length;$('cmpNoBw').textContent=nb.length?'Sin peso corporal: '+nb.join(', ')+'. Añádelo en su perfil para poder comparar su 1RM y su potencia relativas.':'';
+  const poor=rows.filter(o=>o.r.warn.length);
+  $('cmpWarn').hidden=!poor.length;$('cmpWarn').innerHTML=poor.length?'<b>1RM poco fiable</b>'+poor.map(o=>`<p>${esc(o.label)}: ${esc(warnTxt(o.r))}.</p>`).join(''):'';
   // tabla
   $('cmpTable').innerHTML='<thead><tr><th>Deportista</th><th>Fecha</th><th>Peso (kg)</th><th>1RM/peso (kg/kg)</th><th>Pmax/peso (W/kg)</th><th>1RM (kg)</th><th>Pmax (W)</th><th>Carga Pmax</th><th>R²</th><th>Pendiente</th><th>V0 (m/s)</th><th>L0 (kg)</th><th>ROM medio (cm)</th></tr></thead><tbody>'+
     (sel.length?sel.map(o=>`<tr><td><span class="sw" style="background:${o.color};margin-right:8px"></span>${esc(o.a.name)}</td><td>${fdate(o.t.date)}</td><td>${fmt(o.bw,1)}</td><td><b>${fmt(o.m.rel,2)}</b></td><td><b>${fmt(o.m.prel,2)}</b></td><td>${fmt(o.m.rm,1)}</td><td>${fmt(o.m.Pmax,0)}</td><td>${fin(o.m.Lp)?fmt(o.m.Lp,1)+' kg'+(fin(o.m.LpPct)?' · '+fmt(o.m.LpPct,0)+' %':''):'—'}</td><td>${fmt(o.m.r2,3)}</td><td>${fmt(o.m.slope,2)}</td><td>${fmt(o.m.V0,2)}</td><td>${fmt(o.m.L0,1)}</td><td>${fmt(o.m.rom,1)}</td></tr>`).join(''):'<tr><td colspan="13" class="hint">Sin pruebas en la comparación.</td></tr>')+'</tbody>';
@@ -1796,7 +1819,7 @@ function renderF(force){
   // resultados: la última prueba de cada ejercicio, con el cambio frente a la anterior
   const m=new Map();(a.tests||[]).slice().sort(byDate).forEach(t=>{const k=exKey(t)+'|'+tv(t);m.set(k,[...(m.get(k)||[]),t])});
   $('fRes').innerHTML=m.size?[...m.values()].map(l=>{const t=l[0],r=summary(t),p=l[1]&&summary(l[1]),bw=bwOf(a,t),d=r.ok&&p?.ok?r.rm-p.rm:NaN;
-    return`<button type="button" data-ft="${esc(t.id)}"><b>${esc(t.exName)}</b><small>${fdate(t.date)} · ${tv(t)} · ${l.length===1?'1 prueba':l.length+' pruebas'}</small><span>${r.ok?`1RM ${fmt(r.rm,1)} kg${fin(bw)?` · ${fmt(r.rm/bw,2)} kg/kg`:''}${fin(d)?` · ${d>0?'+':''}${fmt(d,1)} kg`:''}`:'Sin 1RM calculable'}</span></button>`}).join(''):'<p class="hint">Aún no tiene pruebas guardadas.</p>';
+    return`<button type="button" data-ft="${esc(t.id)}"><b>${esc(t.exName)}</b><small>${fdate(t.date)} · ${tv(t)} · ${l.length===1?'1 prueba':l.length+' pruebas'}</small><span>${r.ok?`1RM ${rmTxt(r)}${fin(bw)?` · ${fmt(r.rm/bw,2)} kg/kg`:''}${fin(d)?` · ${d>0?'+':''}${fmt(d,1)} kg`:''}`:'Sin 1RM calculable'}</span></button>`}).join(''):'<p class="hint">Aún no tiene pruebas guardadas.</p>';
   // peso
   const l=pLog(a);$('fPesoG').innerHTML=l.length>1?pesoSvg(l):'';
   const rev=l.slice().reverse(),shown=fMore?rev:rev.slice(0,5);
