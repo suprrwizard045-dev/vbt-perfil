@@ -46,6 +46,7 @@ nav.tabs{display:flex;gap:4px;width:100%;margin-top:10px}
 nav.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;color:var(--mute)}
 nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
 @media(max-width:600px){nav.tabs{gap:2px}nav.tabs button{padding:8px 6px;font-size:15px;line-height:1.2;flex:0 0 auto}nav.tabs #tabD{flex:1 1 0;min-width:0}}
+@media(max-width:350px){nav.tabs button{padding:8px 4px;font-size:13px}}
 .hdR{display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding-bottom:10px}
 .hdR #status{padding:0}
 button.sm{min-height:36px;padding:4px 12px;font-size:14px;font-weight:600}
@@ -65,6 +66,7 @@ button.sm{min-height:36px;padding:4px 12px;font-size:14px;font-weight:600}
   <nav class="tabs" role="tablist">
     <button role="tab" id="tabP" aria-selected="true" data-view="prueba">Evaluación</button>
     <button role="tab" id="tabH" aria-selected="false" data-view="historial">Historial</button>
+    <button role="tab" id="tabF" aria-selected="false" data-view="fatiga">Fatiga</button>
     <button role="tab" id="tabD" aria-selected="false" data-view="deportistas">Deportistas y grupos</button>
     <button role="tab" id="tabG" aria-selected="false" data-view="guia">Guía</button>
   </nav>
@@ -268,6 +270,7 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
   <div class="seg" role="tablist" aria-label="Historial">
     <button role="tab" id="hsL" aria-selected="true">Últimas evaluaciones</button>
     <button role="tab" id="hsC" aria-selected="false">Comparar</button>
+    <button role="tab" id="hsF" aria-selected="false">Fatiga</button>
   </div>
 </section>
 <div id="subL">
@@ -372,6 +375,74 @@ select.dsel{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
   <p class="hint">El Excel se abre con esta misma comparación en la hoja «Comparar» (hasta 8 pruebas), con todas las cargas y velocidades de cada una.</p>
 </div></section>
 </div>
+<div id="subF" hidden>
+<section class="wrap" style="padding-bottom:30px">
+  <div class="hFil">
+    <div><label for="khTeam">Grupo</label><select id="khTeam"></select></div>
+    <div><label for="khQ">Buscar deportista</label><input id="khQ" type="search" placeholder="Nombre…" autocomplete="off"></div>
+  </div>
+  <p class="hint" id="khInfo" style="margin:12px 0 0"></p>
+  <ul class="kList" id="khList"></ul>
+</section>
+</div>
+</div>
+
+<div id="viewF" hidden>
+<style>
+:root{--k0:#1f7f45;--k1:#f2c230;--k2:#ec8526;--k3:#c2352d}
+.kSem{border-radius:8px;padding:14px 16px;background:var(--panel)}
+.kSem b{display:block;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:34px;line-height:1.1}
+.kSem.k0{background:var(--k0);color:#fff}.kSem.k1{background:var(--k1);color:#231c02}.kSem.k2{background:var(--k2);color:#241203}.kSem.k3{background:var(--k3);color:#fff}
+.kIt{border:0;padding:0;margin:0 0 14px}
+.kIt legend{padding:0;font-weight:600;font-size:15px;margin-bottom:6px}
+.kIt legend small{font-weight:400;color:var(--mute);font-size:13px}
+.kIt div{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.kIt button{padding:0;border-color:var(--line);font-variant-numeric:tabular-nums}
+.kIt button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media(max-width:480px){.kIt div{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.kG2{display:grid;align-items:end;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:10px}
+.kCh{margin-top:20px}.kCh h2{font-size:18px;margin:0 0 4px}
+.kCh svg{display:block;width:100%;height:auto;max-width:640px}
+.kCh text{font:11px Inter,system-ui,sans-serif;fill:var(--mute)}
+.kCh a{cursor:pointer}.kCh a:focus-visible{outline:2px solid var(--slate)}
+.kList{list-style:none;padding:0;margin:10px 0 0;max-width:760px}
+.kList li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.kList .kOpen{flex:1;display:flex;align-items:center;gap:12px;border:0;border-radius:0;text-align:left;padding:10px 2px;font-weight:600;min-height:52px}
+.kList .kOpen>span{flex:1}.kList .kOpen small{display:block;font-weight:400;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.kList .kOpen>.kPill{flex:none}.kPill{width:86px;text-align:center;border-radius:5px;padding:4px 0;font-size:13px;font-weight:600;background:var(--panel)}
+.kPill.k0{background:var(--k0);color:#fff}.kPill.k1{background:var(--k1);color:#231c02}.kPill.k2{background:var(--k2);color:#241203}.kPill.k3{background:var(--k3);color:#fff}
+</style>
+<section class="wrap">
+  <div class="top">
+    <div><label for="kAth">Deportista</label><select id="kAth"></select><div class="hint" id="kInfo"></div></div>
+    <div><label for="kDate">Fecha del control</label><input id="kDate" type="date"></div>
+  </div>
+</section>
+<section class="wrap main">
+  <div>
+    <h2>Velocidad con una carga conocida</h2>
+    <label for="kEx">Ejercicio con perfil guardado</label><select id="kEx"></select>
+    <div class="kG2">
+      <div><label for="kLoad">Carga (kg)</label><input id="kLoad" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="kVel" id="kVelL">Velocidad (m/s)</label><input id="kVel" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <p class="hint" id="kPred" style="margin:8px 0 0"></p>
+    <h2 style="margin-top:26px">Cuestionario Hooper</h2>
+    <p class="hint" style="margin:-6px 0 12px">De 1 (mejor) a 10 (peor). Hay que contestar las cuatro.</p>
+    <div id="kItems"></div>
+    <label for="kNote">Notas</label><textarea id="kNote" rows="2" placeholder="Molestias, viaje, partido de ayer…"></textarea>
+    <div class="rowbtns"><button class="pri" id="kSave">Guardar control</button></div>
+  </div>
+  <div>
+    <div id="kRes" aria-live="polite"></div>
+    <div id="kCharts"></div>
+  </div>
+</section>
+<section class="band"><div class="wrap">
+  <h2>Controles guardados</h2>
+  <ul class="kList" id="kHist"></ul>
+  <p class="hint">Primera versión: los límites del semáforo son suposiciones y están explicados en Guía › «Control de fatiga diario».</p>
+</div></section>
 </div>
 
 <div id="viewD" hidden>
@@ -538,6 +609,17 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <li><b>Comparar:</b> marca varias en la lista o usa «+ Añadir prueba». Pueden ser de distintos deportistas o del mismo en varias fechas, siempre del mismo ejercicio y velocidad.</li>
 <li><b>Relativo al peso:</b> la gráfica muestra la carga por kilo de peso y la potencia en W/kg. En «Eje horizontal» también puedes ver %1RM o kilos.</li>
 <li>Cada prueba usa el peso que tenía el deportista ese día. Si no se guardó, usa el del perfil. Sin peso, no se puede relativizar y la página te avisa.</li></ul></div></details>
+  <details><summary>Control de fatiga diario</summary><div><p>En <b>Fatiga</b>, elige deportista, mete la velocidad de hoy con una carga que ya conozca, el cuestionario o las dos cosas, y pulsa <b>Guardar control</b>. Hay un control por deportista y día: si vuelves a guardar, se actualiza. Los de todos están en Historial › <b>Fatiga</b>.</p>
+<dl><dt>Velocidad frente al perfil</dt><dd>Diferencia entre la velocidad de hoy y la que da su último perfil de ese ejercicio para esa carga. Mide siempre igual que en la prueba: mismo aparato, misma técnica y la repetición más rápida.</dd>
+<dt>1RM estimada hoy</dt><dd>La carga de hoy dividida entre el %1RM que corresponde a esa velocidad en su perfil. Es orientativa.</dd>
+<dt>Readiness</dt><dd>(40 − suma de las cuatro respuestas) / 36 × 100. 100 % es lo mejor y 0 % lo peor.</dd>
+<dt>Semáforo</dt><dd>Cuenta cuántas medidas están por debajo de su límite: verde ninguna, amarillo una, naranja dos.</dd></dl>
+<p><b>Suposiciones de esta versión</b>, pendientes de confirmar con tu forma de trabajar:</p>
+<ul><li>La velocidad está baja si queda más de un <b>5 %</b> por debajo de la prevista. En estudios con sentadilla, la velocidad con la misma carga varía entre días hasta un 5,7 % (Elsworthy 2020) y tras una sesión que fatiga baja entre un 4 y un 12,5 % (Moura 2024). Con cargas muy altas, un 5 % son solo 1 o 2 centésimas: usa mejor una carga entre el 40 y el 80 %.</li>
+<li>El readiness está bajo si cae por debajo de la <b>media de los últimos 7 días − 0,5 × SD de los últimos 28</b>. Las dos incluyen el propio día.</li>
+<li>Hacen falta <b>7 cuestionarios</b> en 28 días para tener ese límite. Hasta entonces se ve el readiness, pero no cuenta en el semáforo.</li>
+<li>Las preguntas son fatiga, estrés, sueño y agujetas, de 1 a 10.</li></ul>
+<p>El semáforo ayuda a decidir, no sustituye tu criterio ni una valoración médica. Los controles no salen en el Excel.</p></div></details>
   <details><summary>Dónde se guardan los datos</summary><div><p><b>Ahora mismo:</b> <span id="gWhere"></span></p>
 <div class="onlyApp"><p>En la aplicación, todo se guarda al momento <b>en este dispositivo</b>, también sin internet. Si conectas Google Drive, además se copia solo en tu cuenta cada vez que guardas.</p>
 <ul><li><b>Varios dispositivos:</b> conecta la misma cuenta de Google en todos y verás lo mismo. Se actualiza al abrir la aplicación y cada dos minutos. Si evalúas en dos a la vez, se suman las pruebas.</li>
@@ -667,20 +749,24 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 // Cada archivo con datos tiene su identificador: abrir el de otra persona no se mezcla con el tuyo
 const fid=inside?.fid||badFid||ls.get('perfilesCV_fid')||uid();const ownKey=!!(inside||badFid);if(!ownKey)ls.set('perfilesCV_fid',fid);
 const LS=ownKey?'perfilesCV_'+fid:'perfilesCV_v1',LSD=ownKey?LS+'_draft':'perfilesCV_draft';
+// Une dos versiones del control del mismo día: velocidad y cuestionario pueden venir de dispositivos distintos
+const mergeCtl=(x,y)=>{const[n,o]=(y.at||0)>(x.at||0)?[y,x]:[x,y],p=k=>(o[k]?.at||0)>(n[k]?.at||0)?o[k]:n[k];return n.del||o.del?n:{...n,vel:p('vel'),hoo:p('hoo')}};
+const joinCtl=(...ls)=>{const m=new Map();ls.forEach(l=>(l||[]).forEach(c=>{if(c&&c.id)m.set(c.id,m.has(c.id)?mergeCtl(m.get(c.id),c):c)}));return[...m.values()]};
 // Une dos versiones del mismo deportista sin perder pruebas de ninguna
 function mergeAth(l,r){
   const del=[...new Set([...(r.delTests||[]),...(l.delTests||[])])],tm=new Map();
   [...(r.tests||[]),...(l.tests||[])].forEach(t=>{if(!t||!t.id||del.includes(t.id))return;const o=tm.get(t.id);if(!o||(t.saved||0)>(o.saved||0))tm.set(t.id,t)});
   const from=[...new Set([...(r.from||[]),...(l.from||[])])],pm=new Map();
   [...(r.pesos||[]),...(l.pesos||[])].forEach(p=>{if(!p||!p.id)return;const o=pm.get(p.id);if(!o||(p.at||0)>(o.at||0))pm.set(p.id,p)});
-  return{...((l.updated||0)>=(r.updated||0)?{...r,...l}:{...l,...r}),delTests:del,tests:[...tm.values()],...(from.length?{from}:{}),...(pm.size?{pesos:[...pm.values()]}:{})};
+  const ctl=joinCtl(r.ctl,l.ctl);
+  return{...((l.updated||0)>=(r.updated||0)?{...r,...l}:{...l,...r}),delTests:del,tests:[...tm.values()],...(from.length?{from}:{}),...(pm.size?{pesos:[...pm.values()]}:{}),...(ctl.length?{ctl}:{})};
 }
 // Pasa a «a» todo lo de «x» (misma persona con dos identificadores) y las pestañas abiertas que la usaban
 function intoAth(a,x){
   const n=mergeAth(a,x),last=(x.updated||0)>(a.updated||0)?[x,a]:[a,x],v=k=>last[0][k]??last[1][k]??null;
-  Object.assign(a,{tests:n.tests,delTests:n.delTests,...Object.fromEntries(['peso','edad','nac','sexo','dep','pos','talla','nota'].map(k=>[k,v(k)])),...(n.pesos?{pesos:n.pesos}:{}),teams:[...new Set([...(a.teams||[]),...(x.teams||[])])],from:[...new Set([...(a.from||[]),...(x.from||[]),x.id])]});
+  Object.assign(a,{tests:n.tests,delTests:n.delTests,...Object.fromEntries(['peso','edad','nac','sexo','dep','pos','talla','nota'].map(k=>[k,v(k)])),...(n.pesos?{pesos:n.pesos}:{}),...(n.ctl?{ctl:n.ctl}:{}),teams:[...new Set([...(a.teams||[]),...(x.teams||[])])],from:[...new Set([...(a.from||[]),...(x.from||[]),x.id])]});
   slots.forEach(s=>{if(s.curAth===x.id){const ok=isSaved(s);s.curAth=a.id;if(ok)s.sig=sigOf(s)}});
-  hSel.forEach(s=>{if(s.a===x.id)s.a=a.id});if(curAth===x.id)curAth=a.id;if(editId===x.id)editId=a.id;
+  hSel.forEach(s=>{if(s.a===x.id)s.a=a.id});if(curAth===x.id)curAth=a.id;if(editId===x.id)editId=a.id;if(kS.a===x.id)kS.a=a.id;
 }
 // Incorpora a la memoria lo que haya guardado otra pestaña u otro dispositivo
 function absorb(o){
@@ -704,7 +790,7 @@ const inClaude=!!window.claude?.use;
 // Huella de los datos, sin depender del orden: sirve para saber si el archivo está al día
 const stab=o=>Array.isArray(o)?'['+o.map(stab).join()+']':o&&typeof o==='object'?'{'+Object.keys(o).sort().filter(k=>o[k]!=null&&!(typeof o[k]==='number'&&!fin(o[k]))&&!(Array.isArray(o[k])&&!o[k].length)).map(k=>k+':'+stab(o[k])).join()+'}':JSON.stringify(o);
 const byId=(a,b)=>String(a.id)<String(b.id)?-1:1;
-const dataSig=d=>stab({a:(d?.athletes||[]).map(a=>({...a,teams:[...(a.teams||[])].sort(),delTests:[...(a.delTests||[])].sort(),tests:[...(a.tests||[])].sort(byId),pesos:[...(a.pesos||[])].sort(byId)})).sort(byId),g:d?.gmeta||{},t:[...(d?.teams||[])].sort(),l:d?.tlog||{},x:d?.dath||{}});
+const dataSig=d=>stab({a:(d?.athletes||[]).map(a=>({...a,teams:[...(a.teams||[])].sort(),delTests:[...(a.delTests||[])].sort(),tests:[...(a.tests||[])].sort(byId),pesos:[...(a.pesos||[])].sort(byId),ctl:[...(a.ctl||[])].sort(byId)})).sort(byId),g:d?.gmeta||{},t:[...(d?.teams||[])].sort(),l:d?.tlog||{},x:d?.dath||{}});
 const now=()=>({athletes,teams,tlog,dath,gmeta});
 const buildPage=d=>{
   const h=PAGE.replace(RE_DATA,(m,a,b,c)=>a+(d?JSON.stringify(d).replace(/</g,'\\u003c'):'')+c);
@@ -850,7 +936,7 @@ function refreshAll(){
   syncSlot();
   if(!slots[active].curAth&&!hasData(slots[active])&&athletes[0]){slots[active].curAth=curAth=athletes[0].id}
   if(refreshSlots())showSlot();else{renderAthletes();renderHist();update()}
-  renderPicker();if(view==='historial')renderH();else if(view==='deportistas'||$('aBox').open)renderD();
+  renderPicker();if(view==='historial')renderH();else if(view==='fatiga')renderK();else if(view==='deportistas'||$('aBox').open)renderD();
 }
 let downloads=null;
 async function connect(){
@@ -1615,11 +1701,11 @@ function drawCmp(sel){
 
 /* ---------- pestañas ---------- */
 let view='prueba';
-const VIEWS={prueba:['viewP','tabP'],historial:['viewH','tabH'],deportistas:['viewD','tabD'],guia:['viewG','tabG']};
+const VIEWS={prueba:['viewP','tabP'],historial:['viewH','tabH'],fatiga:['viewF','tabF'],deportistas:['viewD','tabD'],guia:['viewG','tabG']};
 function show(v){
   view=VIEWS[v]?v:'prueba';if(view!=='deportistas'&&dMulti){endMulti();renderDList()}
   for(const [k,[vw,tb]] of Object.entries(VIEWS)){$(vw).hidden=k!==view;$(tb).setAttribute('aria-selected',k===view)}
-  if(view==='historial')renderH();else if(view==='deportistas')renderD();else if(view==='guia')$('gWhere').textContent=demo?'estás en el modo demostración, no se guarda nada.':store.mode==='db'?'tus datos se guardan en tu cuenta de Claude.':APP?(drive.c.on?'tus datos se guardan en este dispositivo y se copian en tu Drive.':'tus datos se guardan solo en este dispositivo.'):inClaude?'tus datos se guardan solo en este navegador.':file.h?'cada cambio que guardas se escribe dentro de este archivo.':file.dirty()?'hay cambios que todavía no están dentro del archivo.':'todos los datos guardados están dentro del archivo.';else{renderPicker();if(chart)chart.resize()}
+  if(view==='historial')renderH();else if(view==='fatiga')renderK(true);else if(view==='deportistas')renderD();else if(view==='guia')$('gWhere').textContent=demo?'estás en el modo demostración, no se guarda nada.':store.mode==='db'?'tus datos se guardan en tu cuenta de Claude.':APP?(drive.c.on?'tus datos se guardan en este dispositivo y se copian en tu Drive.':'tus datos se guardan solo en este dispositivo.'):inClaude?'tus datos se guardan solo en este navegador.':file.h?'cada cambio que guardas se escribe dentro de este archivo.':file.dirty()?'hay cambios que todavía no están dentro del archivo.':'todos los datos guardados están dentro del archivo.';else{renderPicker();if(chart)chart.resize()}
   const h=view==='prueba'?'':'#'+view;if(location.hash!==h){try{const u=h||location.pathname+location.search;if(APP&&!location.hash)history.pushState(null,'',u);else history.replaceState(null,'',u)}catch(e){}}
 }
 const hashView=()=>{const h=location.hash.slice(1);if(h==='comparar'){hsub='comparar';return'historial'}return h in VIEWS?h:'prueba'};
@@ -1628,9 +1714,9 @@ const hashView=()=>{const h=location.hash.slice(1);if(h==='comparar'){hsub='comp
 let hsub='lista',hSel=[];
 function setSub(v){hsub=v;renderH()}
 function renderH(){
-  $('subL').hidden=hsub!=='lista';$('subC').hidden=hsub!=='comparar';
-  $('hsL').setAttribute('aria-selected',hsub==='lista');$('hsC').setAttribute('aria-selected',hsub==='comparar');
-  if(hsub==='comparar')renderCmp();else renderHList();
+  $('subL').hidden=hsub!=='lista';$('subC').hidden=hsub!=='comparar';$('subF').hidden=hsub!=='fatiga';
+  $('hsL').setAttribute('aria-selected',hsub==='lista');$('hsC').setAttribute('aria-selected',hsub==='comparar');$('hsF').setAttribute('aria-selected',hsub==='fatiga');
+  if(hsub==='comparar')renderCmp();else if(hsub==='fatiga')renderKHist();else renderHList();
 }
 const selKey=s=>{const a=athletes.find(x=>x.id===s.a),t=a?.tests?.find(x=>x.id===s.t);return t?exKey(t)+'|'+tv(t):null};
 function fillHFilters(){
@@ -1642,7 +1728,7 @@ function fillHFilters(){
 }
 function renderBk(){
   const n=athletes.reduce((k,a)=>k+(a.tests||[]).length,0),g=allTeams().length,p=slots.filter(pending).length,pl=(k,a,b)=>k+' '+(k===1?a:b);
-  $('bkInfo').textContent=athletes.length?`Incluye todo el historial, sin filtros: ${pl(n,'evaluación','evaluaciones')}, ${pl(athletes.length,'deportista','deportistas')} y ${pl(g,'grupo','grupos')}.`:'Aún no hay datos.';
+  $('bkInfo').textContent=athletes.length?`Incluye todo el historial, sin filtros: ${pl(n,'evaluación','evaluaciones')}, ${pl(athletes.reduce((k,a)=>k+ctls(a).length,0),'control de fatiga','controles de fatiga')}, ${pl(athletes.length,'deportista','deportistas')} y ${pl(g,'grupo','grupos')}.`:'Aún no hay datos.';
   $('bkOut').disabled=!athletes.length;$('xlsAll').disabled=!n;
   $('bkPend').hidden=!p;$('bkPend').textContent=p===1?'Hay 1 evaluación sin guardar: va en el archivo como pestaña pendiente, pero no en el historial.':`Hay ${p} evaluaciones sin guardar: van en el archivo como pestañas pendientes, pero no en el historial.`;
 }
@@ -1927,6 +2013,173 @@ $('dDelS').onclick=e=>{const n=dSel.size;confirmBtn(e.target,'¿Borrar '+n+' y s
 addEventListener('pagehide',fFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)fFlush()});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.contains($('toast')))document.body.append($('toast'))}));
 
+/* ---------- control de fatiga diario ---------- */
+// Suposiciones de la primera versión, juntas para poder cambiarlas de una vez (explicadas en la Guía)
+const FAT={vel:5,         // % por debajo de la velocidad prevista a partir del cual se marca
+  k:.5,win:7,base:28,     // límite del readiness: media de 7 días − 0,5 × SD de 28 días
+  min:7};                 // cuestionarios necesarios en esos 28 días para tener límite
+const HOO=[['fat','Fatiga','1 ninguna · 10 máxima'],['str','Estrés','1 ninguno · 10 máximo'],['sle','Sueño','1 muy bueno · 10 muy malo'],['sor','Agujetas','1 ninguna · 10 máximas']];
+const LVN=['Verde','Amarillo','Naranja','Rojo'];
+const hasVel=c=>fin(c?.vel?.v)&&c.vel.pred>0,hasHoo=c=>HOO.every(([k])=>fin(c?.hoo?.[k]));
+const ctls=a=>(a?.ctl||[]).filter(c=>c&&!c.del&&c.d&&(hasVel(c)||hasHoo(c))).sort((x,y)=>x.d<y.d?-1:1);
+const ready=h=>(40-HOO.reduce((s,[k])=>s+h[k],0))/36*100;
+const dayPlus=(d,n)=>{const[y,m,k]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,k+n)).toISOString().slice(0,10)};
+// Límite inferior del readiness de un día, con los controles hasta ese día (él incluido)
+function hooBand(list,d){
+  const l=list.filter(c=>hasHoo(c)&&c.d<=d&&c.d>dayPlus(d,-FAT.base)).map(c=>({d:c.d,r:ready(c.hoo)})),n=l.length;
+  if(n<FAT.min)return{n,lo:NaN};
+  const mean=v=>v.reduce((s,x)=>s+x,0)/v.length,m=mean(l.map(x=>x.r)),sd=Math.sqrt(l.reduce((s,x)=>s+(x.r-m)**2,0)/(n-1)),w=mean(l.filter(x=>x.d>dayPlus(d,-FAT.win)).map(x=>x.r));
+  return{n,lo:w-FAT.k*sd,hi:w+FAT.k*sd,mid:w};
+}
+// Resultado de un control: qué medidas hay, cuáles están bajas y el nivel del semáforo
+function ctlRes(list,c){
+  const o={dev:NaN,ready:NaN,velLow:null,hooLow:null,rmDay:NaN,band:null};
+  if(hasVel(c)){o.dev=(c.vel.v/c.vel.pred-1)*100;o.velLow=o.dev<-FAT.vel-1e-9;if(c.vel.pct>0)o.rmDay=c.vel.load*100/c.vel.pct}
+  if(hasHoo(c)){o.ready=ready(c.hoo);o.band=hooBand(list,c.d);if(fin(o.band.lo))o.hooLow=o.ready<o.band.lo-1e-9}
+  const f=[o.velLow,o.hooLow].filter(x=>x!==null);o.valid=f.length;o.lv=f.length?f.filter(Boolean).length:null;return o;
+}
+// Perfil de referencia: la última prueba válida de ese ejercicio y velocidad hasta esa fecha
+const kKey=t=>exKey(t)+'|'+tv(t);
+// Velocidad de hoy junto a la prevista. Se guarda la previsión: editar o borrar la prueba después no cambia el control
+function velOf(t,r,load,v,at){
+  const pred=r.vl.slope*load+r.vl.int,pct=(r.lv.slope*v+r.lv.int)*100/r.rm;
+  return{at,exId:t.exId,exName:t.exName,vt:tv(t),load,v,pred,rm:r.rm,pct:pct>0?pct:null,refD:t.date||null};
+}
+function kRefs(a,d){const m=new Map();(a?.tests||[]).slice().sort(byDate).forEach(t=>{if((t.date||'')<=d&&!m.has(kKey(t))){const r=summary(t);if(r.ok)m.set(kKey(t),{t,r})}});return m}
+// Valida un control que viene de otro archivo
+function cleanCtl(c){
+  if(!c||c.del||!/^\d{4}-\d\d-\d\d$/.test(c.d||''))return null;
+  const N=x=>x!=null&&fin(+x)?+x:null,S=x=>String(x??'').slice(0,200),v=c.vel||{},h=c.hoo||{};
+  const o={id:'c'+c.d,d:c.d,at:N(c.at)||1,note:String(c.note||'').slice(0,4000),vel:{at:N(v.at)||0},hoo:{at:N(h.at)||0}};
+  if(N(v.v)>0&&N(v.pred)>0&&N(v.load)>0)Object.assign(o.vel,{exId:S(v.exId),exName:S(v.exName),vt:v.vt==='VM'?'VM':'VMP',load:N(v.load),v:N(v.v),pred:N(v.pred),rm:N(v.rm),pct:N(v.pct),refD:/^\d{4}-\d\d-\d\d$/.test(v.refD||'')?v.refD:null});
+  if(HOO.every(([k])=>N(h[k])>=1&&N(h[k])<=10))HOO.forEach(([k])=>o.hoo[k]=N(h[k]));
+  return hasVel(o)||hasHoo(o)?o:null;
+}
+/* formulario: kS es lo que hay en pantalla; kD guarda lo escrito y no guardado de cada deportista y día */
+let kS={a:null,d:null},kD={};
+const kReset=()=>{kS={a:null,d:null};kD={}};
+const kA=()=>athletes.find(a=>a.id===kS.a);
+const kSaved=()=>ctls(kA()).find(c=>c.d===kS.d);
+function kLoadForm(){
+  const a=kA(),c=kSaved(),refs=[...kRefs(a,kS.d).keys()],last=ctls(a).filter(hasVel).filter(x=>x.d<=kS.d).pop()?.vel,lk=last&&kKey({exId:last.exId,exName:last.exName,vtype:last.vt});
+  const f=kD[kS.a+'|'+kS.d]||(c?{key:hasVel(c)?kKey({exId:c.vel.exId,exName:c.vel.exName,vtype:c.vel.vt}):null,load:raw(c.vel?.load),v:raw(c.vel?.v),h:Object.fromEntries(HOO.map(([k])=>[k,c.hoo?.[k]??null])),note:c.note||''}:{h:{},note:'',v:'',load:''});
+  // sin velocidad escrita, propone el ejercicio y la carga del último control
+  if(!f.v&&!f.load&&!f.key){f.key=refs.includes(lk)?lk:refs[0]||null;f.load=lk&&f.key===lk?raw(last.load):''}
+  Object.assign(kS,{key:f.key,load:f.load,v:f.v,h:{...f.h},note:f.note});
+}
+// El control tal y como quedaría al guardar. Devuelve también qué falta
+function kBuild(){
+  const a=kA(),old=(a?.ctl||[]).find(c=>c.id==='c'+kS.d&&!c.del),ov=hasVel(old)?old.vel:null,at=Date.now(),L=num(kS.load),v=num(kS.v),n=HOO.filter(([k])=>fin(kS.h[k])).length,typed=!!String(kS.v).trim();
+  let err='',vel=null,hoo=null,out=null;
+  if(typed){
+    const same=ov&&kKey({exId:ov.exId,exName:ov.exName,vtype:ov.vt})===kS.key&&ov.load===L&&ov.v===v,o=kRefs(a,kS.d).get(kS.key);
+    if(same)vel=ov; // ya guardada: conserva la previsión de aquel día
+    else if(!o)err='Falta un perfil con el que comparar la velocidad';
+    else if(!(L>0&&L<1000))err='Escribe la carga en kg';
+    else if(!(v>0&&v<5))err='Revisa la velocidad: va en m/s';
+    else{
+      vel=velOf(o.t,o.r,L,v,at);
+      if(!(vel.pred>0)){vel=null;err='Esa carga queda fuera de su perfil'}
+    }
+  }
+  if(n===4){const h=Object.fromEntries(HOO.map(([k])=>[k,kS.h[k]]));hoo=hasHoo(old)&&HOO.every(([k])=>old.hoo[k]===h[k])?old.hoo:{at,...h}}
+  else if(n&&!err)err=n===3?'Falta 1 respuesta del cuestionario':`Faltan ${4-n} respuestas del cuestionario`;
+  const gone=(k,has)=>has?{at}:old?.[k]||{at:0}; // si se vacía una parte, la fecha impide que vuelva al sincronizar
+  out={id:'c'+kS.d,d:kS.d,at,note:String(kS.note||'').trim(),vel:vel||gone('vel',ov),hoo:hoo||gone('hoo',hasHoo(old))};
+  const dirty=old?stab(out.vel)!==stab(old.vel||{at:0})||stab(out.hoo)!==stab(old.hoo||{at:0})||out.note!==(old.note||''):typed||n>0||!!out.note;
+  return{c:out,err,dirty:dirty||!!err,any:!!(vel||hoo),old};
+}
+function renderK(force){
+  if(!athletes.some(a=>a.id===kS.a)){kS.a=athletes.some(a=>a.id===curAth)?curAth:athletes.slice().sort(byName)[0]?.id||null;force=true}
+  if(!kS.d){kS.d=today();force=true}
+  if(!force&&!kD[kS.a+'|'+kS.d])force=true; // sin cambios a medias: enseña lo último que haya llegado
+  if(force)kLoadForm();
+  const a=kA(),set=(id,v)=>{if($(id).value!==v)$(id).value=v},refs=kRefs(a,kS.d);
+  $('kAth').innerHTML=athletes.length?athletes.slice().sort(byName).map(x=>`<option value="${esc(x.id)}">${ctls(x).some(c=>c.d===kS.d)?'✓ ':''}${esc(x.name)}</option>`).join(''):'<option value="">— Crea un deportista —</option>';
+  $('kAth').value=kS.a||'';set('kDate',kS.d);$('kDate').max=today();
+  const sv=kSaved(),keep=hasVel(sv)&&!refs.has(kS.key)?`<option value="${esc(kS.key)}">${esc(sv.vel.exName)} · ${sv.vel.vt}</option>`:'';
+  $('kEx').innerHTML=keep+[...refs].map(([k,o])=>`<option value="${esc(k)}">${esc(o.t.exName)} · ${tv(o.t)}</option>`).join('')||'<option value="">— Sin perfiles guardados —</option>';
+  $('kEx').value=kS.key||'';['kEx','kLoad','kVel'].forEach(i=>$(i).disabled=!refs.size&&!keep);
+  set('kLoad',kS.load);set('kVel',kS.v);set('kNote',kS.note);
+  $('kItems').innerHTML=HOO.map(([k,n,h])=>`<fieldset class="kIt"><legend>${n} <small>${h}</small></legend><div>${Array.from({length:10},(_,i)=>`<button type="button" data-kq="${k}" data-kv="${i+1}" aria-pressed="${kS.h[k]===i+1}">${i+1}</button>`).join('')}</div></fieldset>`).join('');
+  renderKRes();
+}
+const kDev=v=>{const x=Math.round(v*10)/10;return(x>0?'+':x<0?'−':'')+fmt(Math.abs(x),1)+' %'};
+const kText=(c,o)=>[hasVel(c)?`Velocidad ${kDev(o.dev)}`:'',hasHoo(c)?`Readiness ${fmt(o.ready,0)} %`:''].filter(Boolean).join(' · ');
+const kPill=o=>`<span class="kPill ${o.lv===null?'':'k'+o.lv}">${o.lv===null?'Sin límite':LVN[o.lv]}</span>`;
+function renderKRes(){
+  const a=kA(),b=kBuild(),c=b.c,list=ctls(a),live=[...list.filter(x=>x.d!==c.d),c],o=ctlRes(live,c),ref=kRefs(a,kS.d).get(kS.key),L=num(kS.load),vt=(kS.key||'').endsWith('|VM')?'VM':'VMP';
+  $('kInfo').textContent=!a?'Créalo en «Deportistas y grupos».':b.old?(b.dirty?'Hay cambios sin guardar.':'Control de este día guardado.'):b.dirty?'Control sin guardar.':list.length?'Último control: '+fdate(list[list.length-1].d)+'.':'Aún no tiene controles.';
+  $('kVelL').textContent=kS.key?`${vt} de la mejor repetición (m/s)`:'Velocidad (m/s)';
+  if(hasVel(c)&&c.vel===b.old?.vel)$('kPred').textContent=`Con ${fmt(c.vel.load,1)} kg se esperaban ${fmt(c.vel.pred,2)} m/s${c.vel.refD?' según su perfil del '+fdate(c.vel.refD):''}.`;
+  else if(!ref)$('kPred').textContent=a?'No tiene ningún perfil válido hasta esa fecha. Hazlo en «Evaluación»; mientras, puedes usar el cuestionario.':'';
+  else{
+    const ls=ref.r.used.map(p=>p.load),lo=Math.min(...ls),hi=Math.max(...ls),p=ref.r.vl.slope*L+ref.r.vl.int;
+    $('kPred').textContent=`Perfil del ${fdate(ref.t.date)}, con cargas de ${fmt(lo,1)} a ${fmt(hi,1)} kg. `+(L>0&&p>0?`Con ${fmt(L,1)} kg (${fmt(L*100/ref.r.rm,0)} %1RM) se esperan ${fmt(p,2)} m/s.`+(L<lo||L>hi?' Esa carga queda fuera de las medidas: la previsión es menos fiable.':''):'Escribe la carga para ver la velocidad esperada.');
+  }
+  const low=[o.velLow?'velocidad':'',o.hooLow?'readiness':''].filter(Boolean),kpi=(t,v,s,hot)=>`<div class="kpi ${hot?'hot':''}"><b>${v}</b><span>${t}</span>${s?`<small>${s}</small>`:''}</div>`;
+  const wait=o.band&&!fin(o.band.lo)?`Faltan ${FAT.min-o.band.n} cuestionarios para tener su límite`:'';
+  $('kRes').innerHTML=`<div class="kSem ${o.lv===null?'':'k'+o.lv}"><b>${o.lv===null?(b.any?'Sin límite todavía':'Sin datos'):LVN[o.lv]}</b>${o.lv===null?(b.any?wait+'.':'Mete la velocidad, el cuestionario o las dos cosas.'):`${o.lv} de ${o.valid} ${o.valid===1?'medida':'medidas'} por debajo de su límite${low.length?': '+low.join(' y '):''}.`}</div>`+
+    (b.any?'<div class="kpis">'+(hasVel(c)?kpi('Velocidad frente al perfil',kDev(o.dev),`${fmt(c.vel.v,2)} m/s · esperada ${fmt(c.vel.pred,2)} · límite −${FAT.vel} %`,o.velLow)+(fin(o.rmDay)?kpi('1RM estimada hoy',fmt(o.rmDay,1)+' kg',c.vel.rm>0?`En su perfil, ${fmt(c.vel.rm,1)} kg`:''):''):'')+
+      (hasHoo(c)?kpi('Readiness',fmt(o.ready,1)+' %',wait||`Límite ${fmt(o.band.lo,1)} % · media de 7 días ${fmt(o.band.mid,1)} %`,o.hooLow):'')+'</div>':'');
+  $('kSave').textContent=b.old?'Actualizar control':'Guardar control';$('kSave').disabled=!a;
+  // gráficas con lo guardado y lo que hay en pantalla
+  const from=dayPlus(kS.d,-FAT.base),pts=(b.any?live:list).filter(x=>x.d>from&&x.d<=kS.d).sort((x,y)=>x.d<y.d?-1:1).map(x=>({d:x.d,o:ctlRes(live,x)}));
+  const H=pts.filter(p=>fin(p.o.ready)),V=pts.filter(p=>fin(p.o.dev));
+  $('kCharts').innerHTML=(H.length>1?`<div class="kCh"><h2>Readiness (%)</h2><p class="hint" style="margin:0">Franja: media de 7 días ± 0,5 × SD. En rojo, por debajo. Toca un día para abrirlo.</p>${kSvg(H.map(p=>({d:p.d,v:p.o.ready,lo:p.o.band.lo,hi:p.o.band.hi,low:p.o.hooLow})),'Readiness',0,' %')}</div>`:'')+
+    (V.length>1?`<div class="kCh"><h2>Velocidad frente al perfil (%)</h2><p class="hint" style="margin:0">Cero es la velocidad prevista. Línea discontinua: límite de −${FAT.vel} %.</p>${kSvg(V.map(p=>({d:p.d,v:p.o.dev,low:p.o.velLow})),'Velocidad',1,' %',-FAT.vel)}</div>`:'');
+  $('kHist').innerHTML=list.length?list.slice().reverse().slice(0,28).map(x=>{const r=ctlRes(list,x);return`<li><button class="kOpen" data-kd="${x.d}">${kPill(r)}<span>${fdate(x.d)}<small>${kText(x,r)}</small></span></button><button class="x" data-kx="${x.d}" aria-label="Borrar el control del ${fdate(x.d)}">×</button></li>`}).join('')+(list.length>28?`<li class="hint" style="padding:12px 0">Se ven los 28 últimos de ${list.length}. Para abrir otro, cambia la fecha.</li>`:''):'<li class="hint" style="padding:12px 0">Todavía no hay ninguno.</li>';
+}
+// Evolución de una medida en los 28 días anteriores a la fecha elegida
+function kSvg(l,name,dec,u,ref){
+  const W=480,H=170,x0=38,x1=W-12,y0=10,y1=H-24,vals=l.flatMap(p=>[p.v,p.lo,p.hi]).concat(ref!=null?[ref,0]:[]).filter(fin);
+  const span=Math.max(...vals)-Math.min(...vals),st=[1,2,5,10,20,50].find(s=>span/s<=4)||100,a=Math.floor(Math.min(...vals)/st)*st,b=Math.max(a+st,Math.ceil(Math.max(...vals)/st)*st);
+  const T=d=>Date.parse(d),t0=T(l[0].d),t1=T(l[l.length-1].d),X=d=>+(x0+8+(T(d)-t0)/(t1-t0)*(x1-x0-16)).toFixed(1),Y=v=>+(y1-(v-a)/(b-a)*(y1-y0)).toFixed(1);
+  let g='';for(let v=a;v<=b+1e-9;v+=st)g+=`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/><text x="${x0-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v,0)}</text>`;
+  const bd=l.filter(p=>fin(p.lo)),area=bd.length>1?`<path d="M${bd.map(p=>X(p.d)+' '+Y(p.hi)).join('L')}L${bd.slice().reverse().map(p=>X(p.d)+' '+Y(p.lo)).join('L')}Z" fill="var(--slate)" fill-opacity=".16"/>`:'';
+  const rl=ref!=null?`<path d="M${x0} ${Y(0)}H${x1}" stroke="var(--mute)"/><path d="M${x0} ${Y(ref)}H${x1}" stroke="var(--mute)" stroke-dasharray="4 4"/>`:'';
+  return`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${name}: ${l.length} días">${g}${area}${rl}<polyline points="${l.map(p=>X(p.d)+','+Y(p.v)).join(' ')}" fill="none" stroke="var(--slate)" stroke-width="2" stroke-linejoin="round"/>`+
+    l.map(p=>{const t=`${fdate(p.d)}: ${name.toLowerCase()} ${fmt(p.v,dec)}${u}${fin(p.lo)?', límite '+fmt(p.lo,dec)+u:''}${p.low?' (por debajo)':''}`;return`<a role="button" tabindex="0" data-kd="${p.d}" aria-label="${t}"><title>${t}</title><circle cx="${X(p.d)}" cy="${Y(p.v)}" r="12" fill="transparent"/><circle cx="${X(p.d)}" cy="${Y(p.v)}" r="${p.low?6:4}" fill="var(${p.low?'--red':'--slate'})" stroke="var(--bg)" stroke-width="2"/></a>`}).join('')+
+    `<text x="${x0}" y="${H-6}">${fdate(l[0].d)}</text><text x="${x1}" y="${H-6}" text-anchor="end">${fdate(l[l.length-1].d)}</text></svg>`;
+}
+function openCtl(id,d){kS.a=id||kS.a;kS.d=d;if(view==='fatiga')renderK(true);else show('fatiga');scrollTo(0,0)}
+function kEdit(){const b=kBuild(),k=kS.a+'|'+kS.d;if(b.dirty||!b.old)kD[k]={key:kS.key,load:kS.load,v:kS.v,h:{...kS.h},note:kS.note};else delete kD[k];renderKRes()}
+function kPut(a,c){a.ctl=[...(a.ctl||[]).filter(x=>x.id!==c.id),c];return store.put(a)}
+function saveCtl(){
+  const a=kA(),b=kBuild();if(!a){openFicha(null);toast('Primero crea el perfil del deportista');return}
+  if(b.err){toast(b.err,4000);return}
+  if(!b.any){toast(b.old?'Para quitar el control, bórralo en la lista de abajo':'Mete la velocidad o el cuestionario',4000);return}
+  if(!b.dirty){toast('No hay cambios sin guardar');return}
+  delete kD[kS.a+'|'+kS.d];const w=kPut(a,b.c),o=ctlRes(ctls(a),b.c);renderK(true);
+  toast((b.old?'Control actualizado':'Control guardado en '+a.name)+(o.lv===null?'':': '+LVN[o.lv].toLowerCase()),4000);return w;
+}
+function delCtl(d){
+  const a=kA(),c=(a?.ctl||[]).find(x=>x.d===d&&!x.del);if(!c)return;const id=a.id;
+  delete kD[id+'|'+d];kPut(a,{id:c.id,d,at:Math.max(Date.now(),(c.at||0)+1),del:true});renderK(true);
+  toast('Control borrado',7000,()=>{const x=athletes.find(y=>y.id===id);if(!x)return;kPut(x,{...c,at:Date.now()+1});if(view==='fatiga')renderK(true)});
+}
+function renderKHist(){
+  const ts=allTeams(),t=$('khTeam').value;
+  $('khTeam').innerHTML='<option value="">Todos los grupos</option>'+ts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');$('khTeam').value=ts.includes(t)?t:'';
+  const tm=$('khTeam').value,q=norm($('khQ').value.trim()),all=[];
+  athletes.slice().sort(byName).forEach(a=>{if(tm&&!inTeam(a,tm)||q&&!norm(a.name).includes(q))return;const l=ctls(a);l.forEach(c=>all.push({a,l,c}))});
+  all.sort((x,y)=>x.c.d<y.c.d?1:x.c.d>y.c.d?-1:0);
+  $('khInfo').textContent=all.length>40?`Los 40 últimos controles de ${all.length}. Toca uno para abrirlo.`:'Toca un control para abrirlo en Fatiga.';
+  $('khList').innerHTML=all.length?all.slice(0,40).map(({a,l,c})=>{const r=ctlRes(l,c);return`<li><button class="kOpen" data-ka="${esc(a.id)}" data-kd="${c.d}">${kPill(r)}<span>${esc(a.name)}<small>${fdate(c.d)} · ${kText(c,r)}</small></span></button></li>`}).join(''):`<li class="hint" style="padding:14px 0">${athletes.some(a=>ctls(a).length)?'Ningún control con estos filtros.':'Aún no hay controles de fatiga.'}</li>`;
+}
+$('kAth').onchange=()=>{kS.a=$('kAth').value||null;renderK(true)};
+$('kDate').onchange=()=>{const d=$('kDate').value;if(!d||d>today()){toast('Elige una fecha, como mucho la de hoy');$('kDate').value=kS.d;return}kS.d=d;renderK(true)};
+$('kEx').onchange=()=>{kS.key=$('kEx').value||null;kEdit()};
+[['kLoad','load'],['kVel','v'],['kNote','note']].forEach(([id,k])=>$(id).addEventListener('input',()=>{kS[k]=$(id).value;kEdit()}));
+$('kItems').addEventListener('click',e=>{const b=e.target.closest('[data-kq]');if(!b)return;const k=b.dataset.kq,v=+b.dataset.kv;kS.h[k]=kS.h[k]===v?null:v;
+  $('kItems').querySelectorAll(`[data-kq="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',+x.dataset.kv===kS.h[k]));kEdit()});
+$('kSave').onclick=saveCtl;
+$('kCharts').addEventListener('click',e=>{const d=e.target.closest('[data-kd]')?.dataset.kd;if(d)openCtl(null,d)});
+$('kCharts').addEventListener('keydown',e=>{const d=e.target.closest('[data-kd]')?.dataset.kd;if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openCtl(null,d)}});
+$('kHist').addEventListener('click',e=>{const x=e.target.closest('[data-kx]'),o=e.target.closest('[data-kd]');if(x)confirmBtn(x,'¿Borrar?',()=>delCtl(x.dataset.kx));else if(o)openCtl(null,o.dataset.kd)});
+$('khList').addEventListener('click',e=>{const b=e.target.closest('[data-ka]');if(b)openCtl(b.dataset.ka,b.dataset.kd)});
+$('khTeam').addEventListener('change',renderKHist);$('khQ').addEventListener('input',renderKHist);
+
 /* ---------- archivos y Excel ---------- */
 // Dentro de Claude (artifact) la descarga pasa por la función de descargas de Claude, que pide confirmación.
 // Abierto como archivo .html en un navegador, se descarga directamente.
@@ -2061,12 +2314,19 @@ function demoData(){
   });
   // evaluación en curso (sin guardar) de Pablo Ruiz: sentadilla de hoy
   const drafts=[[1,1.09,5],[0,1.08,5],[2,1.1,3]].map(([i,g,n])=>{const t=test(P[i],i,'sq_prof',0,g,'VMP','draft',false);t.rows=t.rows.slice(0,n);t.notes='Evaluación de ejemplo sin guardar: se compara con su prueba anterior.';return{...slotFromTest({id:'demo'+i},t),curTest:null,sig:null}});
+  // controles de fatiga: 24 días; dos deportistas llegan hoy con señales de fatiga
+  athletes.forEach((a,i)=>{const t=a.tests[2],r=summary(t),load=num(t.rows[2].load);a.ctl=[];
+    for(let n=24;n>=0;n--){if(n&&rnd()<.15)continue;const d=day(n),at=Date.now()-n*864e5,bad=n===0&&i<2,q=b=>Math.max(1,Math.min(10,Math.round(b+noise(1.6)+(bad?3:0))));
+      const o={id:'c'+d,d,at,note:'',hoo:{at,fat:q(4),str:q(3),sle:q(3),sor:q(4)}};
+      o.vel=n%3===0&&r.ok?velOf(t,r,load,r2((r.vl.slope*load+r.vl.int)*(1+noise(.035)-(n===0&&i===0?.09:0))),at):{at:0};
+      a.ctl.push(o)}
+    if(i>5)a.ctl=a.ctl.filter(c=>c.d!==day(0))});
   return{athletes,teams:['Sub-18','Senior','Halterofilia'],gmeta:{'Sub-18':{c:GCOL[3],o:0,at:1},Senior:{c:GCOL[0],o:1,at:1},Halterofilia:{c:GCOL[2],o:2,at:1}},drafts};
 }
 function startDemo(){
   if(demo)return;
   syncSlot();demo={athletes,teams,tlog,dath,gmeta,slots,active,showPrev,mode:store.mode};
-  const d=demoData();athletes=d.athletes;teams=d.teams;tlog={};dath={};gmeta=d.gmeta;dTeam='';endMulti();store.mode='demo';
+  const d=demoData();athletes=d.athletes;teams=d.teams;tlog={};dath={};gmeta=d.gmeta;dTeam='';endMulti();kReset();store.mode='demo';
   slots=d.drafts;active=0;showPrev=true;
   $('demoBar').hidden=false;$('demoBtn').hidden=true;$('sBox').hidden=true;$('sAdd').setAttribute('aria-expanded',false);
   showSlot();show('prueba');scrollTo(0,0);store.status();
@@ -2074,7 +2334,7 @@ function startDemo(){
 }
 function stopDemo(){
   if(!demo)return;
-  athletes=demo.athletes;teams=demo.teams;tlog=demo.tlog;dath=demo.dath;gmeta=demo.gmeta;dTeam='';endMulti();slots=demo.slots;active=demo.active;showPrev=demo.showPrev;store.mode=demo.mode;demo=null;
+  athletes=demo.athletes;teams=demo.teams;tlog=demo.tlog;dath=demo.dath;gmeta=demo.gmeta;dTeam='';endMulti();slots=demo.slots;active=demo.active;showPrev=demo.showPrev;store.mode=demo.mode;demo=null;kReset();
   try{cmpStore=JSON.parse(localStorage.getItem(LSS)||'{}')||{}}catch(e){cmpStore={}}
   hSel=[];editId=null;$('demoBar').hidden=true;$('demoBtn').hidden=false;$('sBox').hidden=true;$('sAdd').setAttribute('aria-expanded',false);
   showSlot();show('prueba');scrollTo(0,0);store.status();if(file.h&&file.dirty())file.changed();drive.changed();toast('Has vuelto a tus datos');
@@ -2180,7 +2440,7 @@ addEventListener('beforeunload',e=>{if(!APP&&!inClaude&&!demo&&file.dirty()&&ath
 // - prueba: la misma si coincide el identificador (queda la versión más reciente) o si todo su contenido es igual
 const testKey=t=>JSON.stringify([t.date||'',exKey(t),tv(t),fin(t.mvt)?+t.mvt.toFixed(3):null,rowsWithData(t.rows||[]).map(r=>[r.load,r.v,r.vm,r.p,r.rom].map(x=>fin(num(x))?num(x):null).concat(r.inc!==false))]);
 function mergeCopy(d){
-  const c={ath:0,add:0,upd:0,same:0},touched=new Set(),pos=x=>num(x)>0?num(x):null,low=x=>String(x).trim().toLowerCase();
+  const c={ath:0,add:0,upd:0,same:0,ctl:0},touched=new Set(),pos=x=>num(x)>0?num(x):null,low=x=>String(x).trim().toLowerCase();
   (d.athletes||[]).filter(a=>a&&a.id&&a.name).forEach(a=>{
     let ex=athletes.find(x=>x.id===a.id)||athletes.find(x=>low(x.name)===low(a.name));
     if(!ex){ex={id:dath[a.id]?uid():String(a.id),name:String(a.name),peso:pos(a.peso),edad:pos(a.edad),teams:[],tests:[],updated:a.updated||0};athletes.push(ex);c.ath++}
@@ -2198,6 +2458,11 @@ function mergeCopy(d){
       // si se había borrado aquí, vuelve con otro identificador para que la sincronización no la borre otra vez
       ex.tests.push((ex.delTests||[]).includes(t.id)?{...t,id:uid()}:t);keys.add(testKey(t));c.add++;
     });
+    (Array.isArray(a.ctl)?a.ctl:[]).map(cleanCtl).filter(Boolean).forEach(k=>{
+      const o=(ex.ctl||[]).find(x=>x.id===k.id),was=stab(o||0);
+      const n=!o?k:o.del?{...k,at:Math.max(k.at,(o.at||0)+1)}:mergeCtl(o,k); // si se había borrado aquí, vuelve
+      if(stab(n)!==was){ex.ctl=[...(ex.ctl||[]).filter(x=>x.id!==k.id),n];c.ctl++}
+    });
     if(ex.pesos)syncPeso(ex);touched.add(ex);
   });
   // los grupos de la copia vuelven aunque se hubieran borrado aquí
@@ -2212,7 +2477,7 @@ $('bkIn').onchange=async e=>{
   const {c,touched}=mergeCopy(d),writes=[...touched].map(a=>store.put(a)).concat(store.putTeams());
   refreshAll();
   const pl=(k,a,b)=>k+' '+(k===1?a:b);
-  $('bkRes').hidden=false;$('bkRes').textContent=`Datos añadidos: ${pl(c.add,'evaluación nueva','evaluaciones nuevas')}, ${pl(c.upd,'actualizada','actualizadas')} y ${pl(c.same,'que ya estaba','que ya estaban')}. ${pl(c.ath,'deportista nuevo','deportistas nuevos')}.`;
+  $('bkRes').hidden=false;$('bkRes').textContent=`Datos añadidos: ${pl(c.add,'evaluación nueva','evaluaciones nuevas')}, ${pl(c.upd,'actualizada','actualizadas')} y ${pl(c.same,'que ya estaba','que ya estaban')}. ${pl(c.ath,'deportista nuevo','deportistas nuevos')}${c.ctl?` y ${pl(c.ctl,'control de fatiga','controles de fatiga')}`:''}.`;
   toast('Datos añadidos');await Promise.all(writes);
 };
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.view));
@@ -2229,6 +2494,7 @@ $('cmpAddLatest').onclick=()=>{const l=getSeries();let n=0;pickPool().withT.forE
 const redraw=()=>{if(chart){chart.destroy();chart=null}if(cmpChart){cmpChart.destroy();cmpChart=null}update();if(view==='historial')renderH()};
 $('hsL').onclick=()=>setSub('lista');
 $('hsC').onclick=()=>setSub('comparar');
+$('hsF').onclick=()=>setSub('fatiga');
 ['hTeam','hEx'].forEach(id=>$(id).addEventListener('change',renderHList));
 $('hQ').addEventListener('input',renderHList);
 $('hList').addEventListener('click',e=>{const b=e.target.closest('.hOpen');if(b)openEval(b.dataset.ha,b.dataset.ht)});
@@ -2246,7 +2512,7 @@ store.readLocal();curAth=athletes[0]?.id||null;
 addEventListener('storage',e=>{if(e.key!==LS||demo||!e.newValue)return;try{absorb(JSON.parse(e.newValue))}catch(x){return}refreshAll();file.changed();store.status()});
 let day0=today();
 document.addEventListener('visibilitychange',()=>{const d=today();if(document.hidden||d===day0)return;
-  syncSlot();slots.forEach(x=>{if(!hasData(x)&&!x.curTest&&x.date===day0)x.date=d});day0=d;$('date').value=slots[active].date;update()});
+  syncSlot();slots.forEach(x=>{if(!hasData(x)&&!x.curTest&&x.date===day0)x.date=d});if(kS.d===day0&&!kBuild().dirty)kS.d=null;day0=d;$('date').value=slots[active].date;update();if(view==='fatiga')renderK()});
 function start(hot){
   let d=hot&&(hot.slots||hot.rows)?hot:null;
   if(!d){try{d=JSON.parse(ls.get(LSD)||'null')}catch(e){}
