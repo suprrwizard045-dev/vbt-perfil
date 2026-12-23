@@ -535,7 +535,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <dt>MVT</dt><dd>Velocidad a la que se levanta la 1RM en ese ejercicio.</dd>
 <dt>1RM / peso y Pmax / peso</dt><dd>La 1RM (kg/kg) y la potencia máxima (W/kg) divididas entre el peso corporal. Sirven para comparar a personas de distinto peso.</dd>
 <dt>R²</dt><dd>Cuánto se ajustan los puntos a la recta. Cuanto más cerca de 1, más fiable la estimación. Con solo 2 cargas sale 1 o casi 1 y no dice nada.</dd>
-<dt>1RM poco fiable</dt><dd>La página avisa si solo hay 2 cargas distintas o si la 1RM sale menor que una carga ya levantada. El número se sigue mostrando, pero no lo uses para programar sin revisarlo.</dd>
+<dt>1RM poco fiable</dt><dd>La página avisa si solo hay 2 cargas distintas, si la 1RM sale menor que una carga ya levantada, si R² baja de 0,95 o si la carga más alta no llega al 70 % de la 1RM. El número se sigue mostrando, pero no lo uses para programar sin revisarlo.</dd>
 <dt>V0 y L0</dt><dd>Velocidad teórica sin carga y carga teórica a velocidad cero: los dos extremos de la recta.</dd>
 <dt>Pendiente</dt><dd>Kilos que cambian por cada m/s.</dd>
 <dt>Pmax y carga en Pmax</dt><dd>Máximo de la curva de potencia y carga en la que aparece. Si pone «sin máximo antes de la 1RM», la potencia aún no baja en las cargas medidas: añade cargas más altas.</dd>
@@ -903,15 +903,19 @@ function quadfit(x,y){
   return{a:det(col(0))/D,b:det(col(1))/D,c:det(col(2))/D};
 }
 // Motivos para no fiarse de la 1RM. No cambian ningún cálculo: solo se muestran como aviso
-function rmWarn(used,rm,mvt){
+const R2_MIN=.95,PCT_MIN=70; // límites: R² mínimo y %1RM mínimo de la carga más alta
+function rmWarn(used,rm,mvt,r2){
   const w=[],n=new Set(used.map(r=>r.load)).size;
   if(n<3)w.push({k:'pocas',short:'solo '+n+' cargas distintas',text:`Solo hay ${n} cargas distintas. Así la recta siempre encaja y R² sale 1 o casi 1, por lo que no indica si la estimación es buena. Añade al menos una carga más.`});
   const top=used.filter(r=>r.v>0).reduce((a,b)=>!a||b.load>a.load?b:a,null);
   if(top&&top.load-rm>=.05)w.push({k:'menor',short:`menor que los ${raw(top.load)} kg ya levantados`,text:`La 1RM estimada (${fmt(rm,1)} kg) es menor que una carga ya levantada (${raw(top.load)} kg a ${fmt(top.v,2)} m/s). `+
     (top.v<mvt?`Esa carga se movió más lento que la MVT (${raw(mvt)} m/s): puede que la MVT sea demasiado alta para este deportista o que haya un dato mal escrito.`:'Revisa si hay algún dato mal escrito.')});
+  if(r2<R2_MIN)w.push({k:'r2',short:`R² bajo (${fmt(Math.floor(r2*1000)/1000,3)})`,text:`R² es bajo (${fmt(Math.floor(r2*1000)/1000,3)}, por debajo de ${raw(R2_MIN)}): los puntos se separan bastante de la recta. Revisa las velocidades o desmarca la carga que no encaje.`});
+  const pct=top?Math.round(top.load*1000/rm)/10:NaN; // redondeado como en la tabla, para que el límite coincida con lo que se ve
+  if(pct<PCT_MIN)w.push({k:'ligeras',short:`la carga más alta es solo el ${fmt(pct,1)} % de la 1RM`,text:`La carga más alta (${raw(top.load)} kg) es solo el ${fmt(pct,1)} % de la 1RM estimada, por debajo del ${PCT_MIN} %. La 1RM queda lejos de lo medido: añade cargas más altas.`});
   return w;
 }
-const warnTxt=r=>r.warn.map(w=>w.short).join(' y ');
+const warnTxt=r=>new Intl.ListFormat('es').format(r.warn.map(w=>w.short));
 const rmTxt=r=>r.ok?fmt(r.rm,1)+' kg'+(r.warn.length?' (poco fiable)':''):'—';
 function compute(rows,mvt,vtype){
   const vt=vtype==='VM'?'VM':'VMP';
@@ -930,7 +934,7 @@ function compute(rows,mvt,vtype){
   if(!(rm>0)||lv.slope>=0){out.bad=true;top();return out}
   top(rm);
   const vpct=linreg(used.map(r=>r.load*100/rm),used.map(r=>r.v));
-  return Object.assign(out,{ok:true,lv,vl,p,q0:qq,rm,r2:lv.r2,V0:qq,L0:lv.int,vpct,warn:rmWarn(used,rm,mvt)});
+  return Object.assign(out,{ok:true,lv,vl,p,q0:qq,rm,r2:lv.r2,V0:qq,L0:lv.int,vpct,warn:rmWarn(used,rm,mvt,lv.r2)});
 }
 
 /* ---------- ejercicios ---------- */
