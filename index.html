@@ -386,6 +386,8 @@ select.dsel{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
 .gc[aria-pressed=true] small{color:inherit;opacity:.75}
 #dGroup{background:var(--panel);border-radius:8px;padding:12px 14px;margin:8px 0 4px;max-width:760px}
 #dGroup h2{font-size:22px;margin:0;display:flex;align-items:center}
+#dTwin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:10px 14px;margin:12px 0 4px;max-width:760px}
+#dTwin p{flex:1 1 240px;margin:0}
 .dFind{display:flex;gap:8px;margin-top:12px;max-width:760px}
 .dFind input{flex:1}.dFind button{flex:none}
 .dHead{display:flex;justify-content:flex-end;max-width:760px;margin-top:8px}
@@ -407,6 +409,7 @@ select.dsel{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
   <div id="dChips" aria-label="Filtrar por grupo" role="group"></div>
   <div id="dGroup" hidden><h2 id="dGName"></h2><span class="hint" id="dGInfo"></span>
     <div class="rowbtns"><button id="dGEdit">Editar grupo</button><button id="dGEval">Evaluar al grupo</button><button id="dGCmp">Comparar</button></div></div>
+  <div id="dTwin" role="status" hidden><p id="dTwinT"></p><button class="sec" id="dTwinB">Revisar</button></div>
   <div class="dFind"><input id="dQ" type="search" placeholder="Buscar deportista…" autocomplete="off" aria-label="Buscar deportista"><button class="pri" id="dNew">+ Nuevo</button></div>
   <div class="dHead"><button class="lk" id="dMul">Seleccionar</button></div>
   <div id="dList"></div>
@@ -440,6 +443,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 .ls b{font-variant-numeric:tabular-nums}
 .fPN{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) auto;gap:8px;align-items:end;margin-bottom:10px}
 #gCols{display:flex;flex-wrap:wrap;gap:8px}#gCols button{width:44px;padding:0;border-radius:50%;border:2px solid transparent;color:#fff;font-size:18px}#gCols button[aria-pressed=true]{border-color:var(--ink)}
+#tCmp{width:100%;border-collapse:collapse;font-size:15px}#tCmp th,#tCmp td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;white-space:normal}#tCmp tr>:first-child{color:var(--mute);font-weight:400;font-size:13px;width:28%}#tCmp td{width:36%}#tCmp .df{font-weight:700}
 #oList li span{display:flex;align-items:center}#oList button{width:48px;padding:0;font-size:18px}
 </style>
 <dialog class="sh" id="aBox" aria-labelledby="dFormT" tabindex="-1">
@@ -465,7 +469,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
       <div class="fPN"><div><label for="fPD">Fecha</label><input id="fPD" type="date"></div><div><label for="fPK">Peso (kg)</label><input id="fPK" inputmode="decimal" autocomplete="off"></div><button id="fPAdd">Añadir</button></div>
       <ul class="ls" id="fPesoL"></ul><button class="lk" id="fPesoM" hidden></button></details>
     <details id="fResD"><summary>Últimos resultados</summary><div id="fRes"></div></details>
-    <div class="rowbtns" style="margin-top:18px"><button id="fUndo" hidden>Deshacer cambios</button><button id="fDel" hidden>Borrar deportista</button></div>
+    <div class="rowbtns" style="margin-top:18px"><button id="fUndo" hidden>Deshacer cambios</button><button id="fTwin" hidden>Comparar con la otra ficha igual</button><button id="fDel" hidden>Borrar deportista</button></div>
     <p class="hint" id="fInfo"></p>
   </div>
   <div class="shF"><button id="fGo" hidden>Evaluar</button><button class="pri" id="fSave">Listo</button></div>
@@ -483,6 +487,11 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
   </div>
   <div class="shF"><button class="pri" id="gOk">Listo</button></div>
 </dialog>
+<dialog class="pop" id="tBox" aria-labelledby="tT"><h2 id="tT">¿Es la misma persona?</h2>
+  <p style="margin:6px 0 10px">Hay dos fichas con el nombre «<b id="tN"></b>».</p>
+  <div class="scroll"><table id="tCmp"></table></div>
+  <p class="hint">Si las unes, queda una ficha con las pruebas, los pesos y las notas de las dos. Cuando un dato no coincide, se queda el de la ficha modificada más tarde y el otro se apunta en las notas. No se puede deshacer.</p>
+  <div class="rowbtns"><button class="sec" id="tNo">Son personas distintas</button><button id="tYes">Es la misma: unir</button><button id="tLater">Decidir luego</button></div></dialog>
 <dialog class="pop" id="oBox" aria-label="Ordenar grupos"><h2>Ordenar grupos</h2><ul class="ls" id="oList"></ul><div class="rowbtns"><button class="pri" id="oOk">Listo</button></div></dialog>
 <dialog class="pop" id="nBox" aria-label="Nuevo grupo"><h2>Nuevo grupo</h2><label for="nN">Nombre</label><input id="nN" autocomplete="off" placeholder="Ej. Sub-18"><div class="er" id="nErr" role="alert"></div><div class="rowbtns"><button class="pri" id="nOk">Crear</button><button id="nNo">Cancelar</button></div></dialog>
 
@@ -540,7 +549,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <li>Cada prueba usa el peso que tenía el deportista ese día. Si no se guardó, usa el del perfil. Sin peso, no se puede relativizar y la página te avisa.</li></ul></div></details>
   <details><summary>Dónde se guardan los datos</summary><div><p><b>Ahora mismo:</b> <span id="gWhere"></span></p>
 <div class="onlyApp"><p>En la aplicación, todo se guarda al momento <b>en este dispositivo</b>, también sin internet. Si conectas Google Drive, además se copia solo en tu cuenta cada vez que guardas.</p>
-<ul><li><b>Varios dispositivos:</b> conecta la misma cuenta de Google en todos y verás lo mismo. Se actualiza al abrir la aplicación y cada dos minutos. Si evalúas en dos a la vez, se suman las pruebas.</li>
+<ul><li><b>Varios dispositivos:</b> conecta la misma cuenta de Google en todos y verás lo mismo. Se actualiza al abrir la aplicación y cada dos minutos. Si evalúas en dos a la vez, se suman las pruebas.</li><li><b>Nombres repetidos:</b> si llegan dos fichas con el mismo nombre, no se unen solas. En Deportistas sale un aviso para que digas si son la misma persona.</li>
 <li><b>Sin internet:</b> puedes trabajar igual. La copia se hace al recuperar la conexión con la aplicación abierta.</li>
 <li><b>Volver a entrar:</b> el permiso de Google dura una hora y se renueva solo. Si no puede, arriba sale «Copiar en Drive»: tócalo.</li>
 <li><b>Pestañas sin guardar:</b> quedan solo en este dispositivo hasta que pulses Guardar.</li></ul>
@@ -553,7 +562,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <p><b>Para no perder datos:</b></p>
 <ol><li>Pulsa «Guardar todas» al terminar cada sesión.</li><li>Comprueba que arriba no queda ningún aviso en rojo.</li><li>Guarda el archivo en una carpeta con copia, como Drive u OneDrive.</li></ol></div></div></details>
   <details><summary>Pasar el archivo a otra persona u otro dispositivo</summary><div><p>Envía el archivo .html y ya está: quien lo abra verá tus deportistas y tus pruebas. Lleva todo lo que hay en las fichas, notas incluidas, así que envíalo solo a quien deba verlos. Si solo quieres pasar la herramienta, usa Historial › <b>Descargar herramienta vacía</b>. Si compartes el artifact, no se ven tus datos.</p>
-<p>Cada archivo es independiente: los cambios de uno no le llegan al otro. Para juntar dos, abre uno y elige el otro en Historial › «Añadir datos de otro archivo». Se suma lo que falte, sin borrar ni duplicar. Dos deportistas con el mismo nombre se tratan como la misma persona, y una evaluación que borraste vuelve si está en el otro archivo.</p>
+<p>Cada archivo es independiente: los cambios de uno no le llegan al otro. Para juntar dos, abre uno y elige el otro en Historial › «Añadir datos de otro archivo». Se suma lo que falte, sin borrar ni duplicar. Dos deportistas con el mismo nombre se tratan como la misma persona, salvo que ya haya varios con ese nombre: entonces se añade una ficha aparte. Una evaluación que borraste vuelve si está en el otro archivo.</p>
 <div class="rowbtns"><button id="gBk">Descargar archivo con los datos</button></div></div></details>
   <details><summary>Excel</summary><div><p><b>Exportar a Excel</b> crea un libro sin macros, con funciones equivalentes y las fórmulas activas. Lleva la evaluación abierta, las demás pestañas con datos, todas las pruebas guardadas con sus cargas y velocidades, los deportistas y los grupos. <b>Plantilla Excel vacía</b> da el mismo libro sin datos. En Historial, <b>Descargar todas en Excel</b> saca el historial completo.</p>
 <dl><dt>Evaluación</dt><dd>Rellena las celdas amarillas. Debajo están las cargas de la prueba anterior: copia A27:A38 y pégala como valores en A11 para repetirlas. En J6 eliges otra prueba de referencia.</dd>
@@ -671,17 +680,41 @@ const LS=ownKey?'perfilesCV_'+fid:'perfilesCV_v1',LSD=ownKey?LS+'_draft':'perfil
 function mergeAth(l,r){
   const del=[...new Set([...(r.delTests||[]),...(l.delTests||[])])],tm=new Map();
   [...(r.tests||[]),...(l.tests||[])].forEach(t=>{if(!t||!t.id||del.includes(t.id))return;const o=tm.get(t.id);if(!o||(t.saved||0)>(o.saved||0))tm.set(t.id,t)});
-  const from=[...new Set([...(r.from||[]),...(l.from||[])])],pm=new Map();
+  const from=[...new Set([...(r.from||[]),...(l.from||[])])],dist=[...new Set([...(r.dist||[]),...(l.dist||[])])],pm=new Map();
   [...(r.pesos||[]),...(l.pesos||[])].forEach(p=>{if(!p||!p.id)return;const o=pm.get(p.id);if(!o||(p.at||0)>(o.at||0))pm.set(p.id,p)});
-  return{...((l.updated||0)>=(r.updated||0)?{...r,...l}:{...l,...r}),delTests:del,tests:[...tm.values()],...(from.length?{from}:{}),...(pm.size?{pesos:[...pm.values()]}:{})};
+  return{...((l.updated||0)>=(r.updated||0)?{...r,...l}:{...l,...r}),delTests:del,tests:[...tm.values()],...(from.length?{from}:{}),...(dist.length?{dist}:{}),...(pm.size?{pesos:[...pm.values()]}:{})};
 }
 // Pasa a «a» todo lo de «x» (misma persona con dos identificadores) y las pestañas abiertas que la usaban
 function intoAth(a,x){
+  [a,x].forEach(keepPeso);
+  // dos pesos distintos pueden llevar el mismo identificador (mismo día o peso inicial): el menos reciente se guarda con otro
+  const first=!(a.from||[]).includes(x.id),both=(x.pesos||[]).flatMap(p=>{const q=(a.pesos||[]).find(q=>q.id===p.id);if(!q)return[];
+    const [l,w,i]=(q.at||0)>(p.at||0)?[p,q,x.id]:[q,p,a.id],id=l.id+'_'+i;return l.kg>0&&l.kg!==w.kg&&(first||w.kg>0)&&!a.pesos.some(z=>z.id===id)?[{...l,id}]:[]});
+  if(both.length)a.pesos=[...a.pesos,...both];
   const n=mergeAth(a,x),last=(x.updated||0)>(a.updated||0)?[x,a]:[a,x],v=k=>last[0][k]??last[1][k]??null;
-  Object.assign(a,{tests:n.tests,delTests:n.delTests,...Object.fromEntries(['peso','edad','nac','sexo','dep','pos','talla','nota'].map(k=>[k,v(k)])),...(n.pesos?{pesos:n.pesos}:{}),teams:[...new Set([...(a.teams||[]),...(x.teams||[])])],from:[...new Set([...(a.from||[]),...(x.from||[]),x.id])]});
+  Object.assign(a,{tests:n.tests,delTests:n.delTests,...Object.fromEntries(['peso','edad','nac','sexo','dep','pos','talla','nota'].map(k=>[k,v(k)])),...(n.pesos?{pesos:n.pesos}:{}),...(n.dist?{dist:n.dist}:{}),teams:[...new Set([...(a.teams||[]),...(x.teams||[])])],from:[...new Set([...(a.from||[]),...(x.from||[]),x.id])]});
   slots.forEach(s=>{if(s.curAth===x.id){const ok=isSaved(s);s.curAth=a.id;if(ok)s.sig=sigOf(s)}});
-  hSel.forEach(s=>{if(s.a===x.id)s.a=a.id});if(curAth===x.id)curAth=a.id;if(editId===x.id)editId=a.id;
+  hSel.forEach(s=>{if(s.a===x.id)s.a=a.id});
+  let c=false;Object.values(cmpStore).forEach(l=>Array.isArray(l)&&l.forEach(s=>{if(s.a===x.id){s.a=a.id;c=true}}));if(c)ls.set(LSS,JSON.stringify(cmpStore)); // comparaciones guardadas
+  if(curAth===x.id)curAth=a.id;if(editId===x.id)editId=a.id;
 }
+// Fichas distintas con el mismo nombre: no se unen solas. Siguen separadas hasta que se confirme si son la misma persona
+const low=s=>String(s).trim().toLowerCase();
+const homon=a=>athletes.filter(x=>low(x.name)===low(a.name)).sort(byId);
+const nameOf=a=>{const l=homon(a);return l.length>1?a.name.trim()+' ('+(l.indexOf(a)+1)+')':a.name}; // con número si el nombre se repite; el (1) es la ficha más antigua
+const apart=(a,b)=>{const f=(x,y)=>[x.id,...(x.from||[])].some(i=>(y.dist||[]).includes(i));return f(a,b)||f(b,a)}; // «dist»: con quién se ha dicho que no es la misma persona
+function twins(){const m=new Map(),r=[];athletes.slice().sort(byId).forEach(a=>{const k=low(a.name),l=m.get(k)||[];l.forEach(b=>{if(!apart(a,b))r.push([b,a])});m.set(k,[...l,a])});return r}
+// Une dos fichas de la misma persona, ya confirmado. Si un dato no coincide se queda el de la ficha modificada más tarde y el otro pasa a las notas
+function joinAth(a,x){
+  const [n,o]=(x.updated||0)>(a.updated||0)?[x,a]:[a,x],SX={M:'mujer',H:'hombre',O:'otro'};
+  const old=[['nac','nacimiento',fdate],['edad','edad',v=>v+' años'],['sexo','sexo',v=>SX[v]||v],['dep','deporte',v=>v],['pos','posición',v=>v],['talla','talla',v=>raw(v)+' cm']]
+    .filter(([k])=>o[k]!=null&&o[k]!==''&&n[k]!=null&&String(n[k])!==String(o[k])).map(([k,l,f])=>l+' '+f(o[k]));
+  const nota=[...new Set([a.nota,x.nota].map(t=>String(t||'').trim()).filter(Boolean)),...(old.length?['Datos de la ficha unida: '+old.join(', ')+'.']:[])].join('\n\n');
+  intoAth(a,x);a.nota=nota||null;if(a.pesos)syncPeso(a);
+  a.updated=Math.max(a.updated||0,(x.updated||0)+1);athletes=athletes.filter(y=>y!==x);
+  return Promise.all([store.del(x.id,x.updated),store.put(a)]);
+}
+function setApart(a,b){a.dist=[...new Set([...(a.dist||[]),b.id])];b.dist=[...new Set([...(b.dist||[]),a.id])];return Promise.all([store.put(a),store.put(b)])}
 // Incorpora a la memoria lo que haya guardado otra pestaña u otro dispositivo
 function absorb(o){
   Object.entries(o.tlog||{}).forEach(([n,t])=>{if(Math.abs(t)>Math.abs(tlog[n]||0))tlog[n]=t});
@@ -692,7 +725,7 @@ function absorb(o){
   (Array.isArray(o.athletes)?o.athletes:[]).forEach(r=>{if(!r||!r.id||!r.name)return;const l=athletes.find(a=>a.id===r.id);
     if(l)Object.assign(l,mergeAth(l,r));else athletes.push(JSON.parse(JSON.stringify({...r,tests:r.tests||[]})))});
   const out=a=>dath[a.id]>=(a.updated||0);
-  // si se unió a otro con el mismo nombre, sus pruebas aún sin copiar pasan a él
+  // si se confirmó que era la misma persona que otro, sus pruebas aún sin copiar pasan a él
   athletes.filter(out).forEach(x=>{const k=athletes.find(a=>!out(a)&&(a.from||[]).includes(x.id));if(k)intoAth(k,x)});
   athletes=athletes.filter(a=>!out(a));
   athletes.forEach(a=>{if((a.teams||[]).some(gone))a.teams=a.teams.filter(n=>!gone(n));if(a.pesos)syncPeso(a)});
@@ -809,7 +842,7 @@ const store={mode:'local',db:null,col:null,failed:false,q:{},
     return this.job('__teams',async(ref,i)=>{const s=await ref.get();stale(s,i);if(s.exists)absorb(s.data());await ref.set({id:'__teams',kind:'teams',teams:[...teams],tlog:{...tlog},dath:{...dath},gmeta:{...gmeta}})},'No se pudieron guardar los grupos en la nube');
   },
   put(a){
-    a.updated=Date.now();if(demo)return Promise.resolve();this.writeLocal();
+    a.updated=Math.max(Date.now(),a.updated||0);if(demo)return Promise.resolve();this.writeLocal();
     if(this.mode!=='db')return Promise.resolve();
     const id=a.id;let seen=false;
     return this.job(id,async(ref,i)=>{
@@ -821,9 +854,9 @@ const store={mode:'local',db:null,col:null,failed:false,q:{},
       if(seen){this.writeLocal();refreshAll()}
     },'No se pudo guardar en la nube; queda guardado en este navegador y se subirá al volver a abrir');
   },
-  del(id){
+  del(id,at){
     if(demo)return Promise.resolve();
-    dath[id]=Date.now();this.writeLocal();
+    dath[id]=Math.max(Date.now(),at||0);this.writeLocal();
     if(this.mode!=='db')return Promise.resolve();
     return Promise.all([this.job(id,ref=>ref.delete(),'No se pudo borrar en la nube'),this.putTeams()]);
   }
@@ -850,7 +883,8 @@ function refreshAll(){
   syncSlot();
   if(!slots[active].curAth&&!hasData(slots[active])&&athletes[0]){slots[active].curAth=curAth=athletes[0].id}
   if(refreshSlots())showSlot();else{renderAthletes();renderHist();update()}
-  renderPicker();if(view==='historial')renderH();else if(view==='deportistas'||$('aBox').open)renderD();
+  renderPicker();if(view==='historial')renderH();else if(view==='deportistas'||$('aBox').open||$('tBox').open)renderD();
+  twinToast();
 }
 let downloads=null;
 async function connect(){
@@ -1143,7 +1177,7 @@ const drive={id:APP?document.querySelector('meta[name="vbt-client"]')?.content||
         got.push(d);
       }
       off();if(demo)return false;
-      const was=dataSig(now());got.forEach(d=>{if(d)absorb(d)});joinNames();
+      const was=dataSig(now());got.forEach(d=>{if(d)absorb(d)});
       const cur=dataSig(now()),h=hash(cur);
       if(cur!==was){store.writeLocal(true);refreshAll()}
       if(got.length)same=got.length===1&&!!got[0]&&dataSig(got[0])===cur;else if(fs.length)same=h===this.c.hash;
@@ -1214,12 +1248,6 @@ const drive={id:APP?document.querySelector('meta[name="vbt-client"]')?.content||
     this.sync();
   }
 };
-// El mismo nombre creado en dos dispositivos es la misma persona: se queda uno, con todas las pruebas
-function joinNames(){
-  const m=new Map(),k=a=>String(a.name).trim().toLowerCase();
-  athletes.slice().sort(byId).forEach(x=>{const a=m.get(k(x));if(!a){m.set(k(x),x);return}
-    intoAth(a,x);a.updated=Math.max(Date.now(),a.updated||0);dath[x.id]=Math.max(Date.now(),x.updated||0);athletes=athletes.filter(y=>y!==x)});
-}
 /* instalación, actualizaciones y permanencia de los datos */
 function bootApp(){
   if(!APP)return;
@@ -1364,7 +1392,7 @@ const ath=()=>athletes.find(a=>a.id===curAth);
 const byName=(a,b)=>a.name.localeCompare(b.name,'es');
 function renderAthletes(){
   const ok=athletes.some(a=>a.id===curAth);
-  $('athSel').innerHTML=athletes.length?(ok?'':'<option value="">— Elige deportista —</option>')+athletes.slice().sort(byName).map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join(''):'<option value="">— Crea un deportista —</option>';
+  $('athSel').innerHTML=athletes.length?(ok?'':'<option value="">— Elige deportista —</option>')+athletes.slice().sort(byName).map(a=>`<option value="${esc(a.id)}">${esc(nameOf(a))}</option>`).join(''):'<option value="">— Crea un deportista —</option>';
   $('athSel').value=ok?curAth:'';
 }
 // Peso con el que se relativiza una prueba: el que tenía ese día o, si no se guardó, el del perfil
@@ -1440,7 +1468,7 @@ let tabsHtml='',tabsAct=null;
 function renderTabs(){
   const multi=slots.length>1,mixed=new Set(slots.map(d=>d.ex+'|'+d.exC)).size>1;
   const html=slots.map((d,i)=>{
-    const a=slotAth(d),n=rowsWithData(d.rows).length,nm=a?a.name:'Sin deportista',e=exById(d.ex);
+    const a=slotAth(d),n=rowsWithData(d.rows).length,nm=a?nameOf(a):'Sin deportista',e=exById(d.ex);
     const st=pending(d)?[n+(n===1?' carga':' cargas')+' · sin guardar','pend']:hasData(d)?['✓ Guardada','']:['Sin datos',''];
     return`<div class="sTab ${i===active?'on':''}"><button class="go" role="tab" aria-selected="${i===active}" data-tab="${i}"><span>${esc(nm)}</span>${mixed?`<small><span>${esc(e[0]==='custom'?d.exC||'Personalizado':e[1])}</span></small>`:''}<small class="${st[1]}">${st[0]}</small></button>${multi?`<button class="x" data-close="${i}" aria-label="Cerrar la pestaña de ${esc(nm)}">×</button>`:''}</div>`}).join('');
   if(html!==tabsHtml){$('sTabs').innerHTML=tabsHtml=html}
@@ -1460,7 +1488,7 @@ function renderPicker(){
   const ts=allTeams(),c=$('sTeam').value;
   $('sTeam').innerHTML='<option value="">Todos los deportistas</option>'+ts.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');$('sTeam').value=ts.includes(c)?c:'';
   const list=pickList();
-  $('sPick').innerHTML=list.length?list.map(a=>{const on=slots.some(d=>d.curAth===a.id&&!d.auto);return`<button type="button" data-pick="${esc(a.id)}" aria-pressed="${on}">${on?'✓':'+'} ${esc(a.name)}</button>`}).join('')
+  $('sPick').innerHTML=list.length?list.map(a=>{const on=slots.some(d=>d.curAth===a.id&&!d.auto);return`<button type="button" data-pick="${esc(a.id)}" aria-pressed="${on}">${on?'✓':'+'} ${esc(nameOf(a))}</button>`}).join('')
     :`<p class="hint" style="margin:0">${athletes.length?'Ningún deportista con ese filtro.':'Aún no hay deportistas: créalos en «Deportistas y grupos».'}</p>`;
   $('sAll').disabled=!list.some(a=>!slots.some(d=>d.curAth===a.id&&!d.auto));
 }
@@ -1482,13 +1510,13 @@ async function saveAll(){
     if(i>=0){a.tests[i]=t;upd++}else a.tests.push(t);
     syncPeso(a);
     d.curTest=t.id;d.auto=false;d.sig=sigOf(d);changed.add(a);n++;
-    if(!summary(t).ok)noVel.push(a.name);
+    if(!summary(t).ok)noVel.push(nameOf(a));
   });
   if(noAth.length)active=slots.indexOf(noAth[0]);
   const writes=[...changed].map(a=>store.put(a));
   showSlot();
   const empty=slots.filter(d=>!hasData(d)).length;
-  let m=!n?'':n===1?(upd?'Prueba actualizada':'Prueba guardada en '+[...changed][0].name):n+' pruebas guardadas';
+  let m=!n?'':n===1?(upd?'Prueba actualizada':'Prueba guardada en '+nameOf([...changed][0])):n+' pruebas guardadas';
   if(noAth.length)m+=(m?'. ':'')+'Falta elegir deportista en '+(noAth.length===1?'una pestaña':noAth.length+' pestañas');
   if(noVel.length)m+='. Sin 1RM calculable: '+noVel.join(', ');
   if(empty&&slots.length>1)m+='. '+(empty===1?'1 pestaña sin datos':empty+' pestañas sin datos');
@@ -1505,10 +1533,11 @@ function renderHist(){
     <button class="h1" data-open="${esc(t.id)}">${esc(t.exName)} · ${tv(t)}<small>${fdate(t.date)} · 1RM ${r.ok?fmt(r.rm,1)+' kg':'—'} · R² ${r.ok?fmt(r.r2,3):'—'}</small></button>
     <button class="x" data-rm="${esc(t.id)}" aria-label="Borrar prueba">×</button></li>`}).join('')+'</ul>';
 }
+const resetBtn=b=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.orig}};
 function confirmBtn(btn,label,fn){
   if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.dataset.orig;fn();return}
   btn.dataset.orig=btn.textContent;btn.dataset.armed=1;btn.textContent=label;
-  setTimeout(()=>{if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.dataset.orig}},3500);
+  setTimeout(()=>resetBtn(btn),3500);
 }
 function newTest(){curTest=null;$('notes').value='';$('bw').value='';$('date').value=today();draft.rows=blankRows();renderRows();update();renderHist()}
 
@@ -1538,7 +1567,7 @@ function toggleSer(aid,tid){const l=getSeries(),i=l.findIndex(s=>s.a===aid&&s.t=
 const teamColor=a=>{const t=allTeams().find(t=>inTeam(a,t));return t?gCol(t):'#9aa5ab'};
 function cmpRows(){
   return getSeries().map((s,i)=>{const a=athletes.find(x=>x.id===s.a),t=a.tests.find(x=>x.id===s.t),r=summary(t),bw=bwOf(a,t);
-    return{i,a,t,r,bw,color:$('cmpC').value==='g'?teamColor(a):PAL[i%PAL.length],label:a.name+' · '+fdS(t.date),
+    return{i,a,t,r,bw,color:$('cmpC').value==='g'?teamColor(a):PAL[i%PAL.length],label:nameOf(a)+' · '+fdS(t.date),
       m:{rel:r.ok?r.rm/bw:NaN,prel:r.Pmax/bw,rm:r.ok?r.rm:NaN,Pmax:r.Pmax,V0:r.ok?r.V0:NaN,L0:r.ok?r.L0:NaN,slope:r.ok?r.lv.slope:NaN,r2:r.ok?r.r2:NaN,Lp:r.Lp,LpPct:r.ok&&fin(r.Lp)?r.Lp*100/r.rm:NaN,rom:r.rom}}});
 }
 function pickPool(){
@@ -1549,7 +1578,7 @@ function pickPool(){
 function renderPick(){
   if($('addBox').hidden)return;
   const {q,pool,withT}=pickPool(),l=getSeries(),show=withT.slice(0,q?40:12),without=pool.length-withT.length;
-  $('cmpPick').innerHTML=(show.length?show.map(o=>`<div class="pk"><div class="pkn">${esc(o.a.name)}${(o.a.teams||[]).length?`<small>${esc(o.a.teams.join(', '))}</small>`:''}</div><div class="dts">${o.ts.map(t=>{const on=hasSer(l,o.a.id,t.id);return`<button type="button" class="${on?'on':''}" data-a="${esc(o.a.id)}" data-t="${esc(t.id)}" aria-pressed="${on}">${on?'✓':'+'} ${fdate(t.date)}</button>`}).join('')}</div></div>`).join('')
+  $('cmpPick').innerHTML=(show.length?show.map(o=>`<div class="pk"><div class="pkn">${esc(nameOf(o.a))}${(o.a.teams||[]).length?`<small>${esc(o.a.teams.join(', '))}</small>`:''}</div><div class="dts">${o.ts.map(t=>{const on=hasSer(l,o.a.id,t.id);return`<button type="button" class="${on?'on':''}" data-a="${esc(o.a.id)}" data-t="${esc(t.id)}" aria-pressed="${on}">${on?'✓':'+'} ${fdate(t.date)}</button>`}).join('')}</div></div>`).join('')
       :`<p class="hint">Ningún deportista con pruebas de este ejercicio${q||$('cmpTeam').value?' en esta búsqueda':''}.</p>`)
     +(withT.length>show.length?`<p class="hint">${withT.length-show.length} deportistas más: escribe un nombre para filtrar.</p>`:'')
     +(without?`<p class="hint">${without} ${without>1?'deportistas':'deportista'} sin pruebas de este ejercicio y velocidad.</p>`:'');
@@ -1563,16 +1592,16 @@ function fillCmpEx(){
 function renderCmp(){
   fillCmpEx();fillTeams();
   const rows=cmpRows(),any=athletes.some(a=>testsOf(a).length);
-  $('cmpSeries').innerHTML=rows.length?rows.map(o=>`<span class="chip"><span class="sw" style="background:${o.color}"></span>${esc(o.a.name)}<small>${fdate(o.t.date)}</small><button class="x" data-rmser="${o.i}" aria-label="Quitar ${esc(o.label)}">×</button></span>`).join('')
+  $('cmpSeries').innerHTML=rows.length?rows.map(o=>`<span class="chip"><span class="sw" style="background:${o.color}"></span>${esc(nameOf(o.a))}<small>${fdate(o.t.date)}</small><button class="x" data-rmser="${o.i}" aria-label="Quitar ${esc(o.label)}">×</button></span>`).join('')
     :`<p class="hint" style="margin:0">${any?'No hay pruebas en la comparación. Pulsa «+ Añadir prueba».':''}</p>`;
   const other=$('cmpV').value==='VM'?'VMP':'VM';
   $('cmpEmpty').textContent=athletes.some(a=>(a.tests||[]).some(t=>exKey(t)===$('cmpEx').value))?`No hay pruebas de este ejercicio con ${$('cmpV').value}. Prueba con ${other} en «Velocidad del perfil».`:'Guarda pruebas de al menos un deportista para compararlas.';
   $('cmpEmpty').hidden=any;$('cmpMain').hidden=!rows.length;$('cmpClear').disabled=!rows.length;
-  const sel=rows,nb=[...new Set(rows.filter(o=>!fin(o.bw)).map(o=>o.a.name))];
+  const sel=rows,nb=[...new Set(rows.filter(o=>!fin(o.bw)).map(o=>nameOf(o.a)))];
   $('cmpNoBw').hidden=!nb.length;$('cmpNoBw').textContent=nb.length?'Sin peso corporal: '+nb.join(', ')+'. Añádelo en su perfil para poder comparar su 1RM y su potencia relativas.':'';
   // tabla
   $('cmpTable').innerHTML='<thead><tr><th>Deportista</th><th>Fecha</th><th>Peso (kg)</th><th>1RM/peso (kg/kg)</th><th>Pmax/peso (W/kg)</th><th>1RM (kg)</th><th>Pmax (W)</th><th>Carga Pmax</th><th>R²</th><th>Pendiente</th><th>V0 (m/s)</th><th>L0 (kg)</th><th>ROM medio (cm)</th></tr></thead><tbody>'+
-    (sel.length?sel.map(o=>`<tr><td><span class="sw" style="background:${o.color};margin-right:8px"></span>${esc(o.a.name)}</td><td>${fdate(o.t.date)}</td><td>${fmt(o.bw,1)}</td><td><b>${fmt(o.m.rel,2)}</b></td><td><b>${fmt(o.m.prel,2)}</b></td><td>${fmt(o.m.rm,1)}</td><td>${fmt(o.m.Pmax,0)}</td><td>${fin(o.m.Lp)?fmt(o.m.Lp,1)+' kg'+(fin(o.m.LpPct)?' · '+fmt(o.m.LpPct,0)+' %':''):'—'}</td><td>${fmt(o.m.r2,3)}</td><td>${fmt(o.m.slope,2)}</td><td>${fmt(o.m.V0,2)}</td><td>${fmt(o.m.L0,1)}</td><td>${fmt(o.m.rom,1)}</td></tr>`).join(''):'<tr><td colspan="13" class="hint">Sin pruebas en la comparación.</td></tr>')+'</tbody>';
+    (sel.length?sel.map(o=>`<tr><td><span class="sw" style="background:${o.color};margin-right:8px"></span>${esc(nameOf(o.a))}</td><td>${fdate(o.t.date)}</td><td>${fmt(o.bw,1)}</td><td><b>${fmt(o.m.rel,2)}</b></td><td><b>${fmt(o.m.prel,2)}</b></td><td>${fmt(o.m.rm,1)}</td><td>${fmt(o.m.Pmax,0)}</td><td>${fin(o.m.Lp)?fmt(o.m.Lp,1)+' kg'+(fin(o.m.LpPct)?' · '+fmt(o.m.LpPct,0)+' %':''):'—'}</td><td>${fmt(o.m.r2,3)}</td><td>${fmt(o.m.slope,2)}</td><td>${fmt(o.m.V0,2)}</td><td>${fmt(o.m.L0,1)}</td><td>${fmt(o.m.rom,1)}</td></tr>`).join(''):'<tr><td colspan="13" class="hint">Sin pruebas en la comparación.</td></tr>')+'</tbody>';
   // barras
   const [mk,ml,md]=METRICS.find(m=>m[0]===$('cmpM').value)||METRICS[0];
   $('cmpBarsT').textContent=ml;
@@ -1655,7 +1684,7 @@ function renderHList(){
   hSel=hSel.filter(s=>selKey(s));
   const key=hSel.length?selKey(hSel[0]):null;
   $('hList').innerHTML=all.length?all.slice(0,10).map(({a,t})=>{const k=exKey(t)+'|'+tv(t),on=hSel.some(s=>s.t===t.id&&s.a===a.id);
-    return`<li><input type="checkbox" data-ha="${esc(a.id)}" data-ht="${esc(t.id)}" ${on?'checked':''} ${key&&k!==key?'disabled':''} aria-label="Seleccionar ${esc(a.name)} ${fdate(t.date)} para comparar"><button class="hOpen" data-ha="${esc(a.id)}" data-ht="${esc(t.id)}">${esc(a.name)}<span>${fdate(t.date)}</span></button></li>`}).join('')
+    return`<li><input type="checkbox" data-ha="${esc(a.id)}" data-ht="${esc(t.id)}" ${on?'checked':''} ${key&&k!==key?'disabled':''} aria-label="Seleccionar ${esc(nameOf(a))} ${fdate(t.date)} para comparar"><button class="hOpen" data-ha="${esc(a.id)}" data-ht="${esc(t.id)}">${esc(nameOf(a))}<span>${fdate(t.date)}</span></button></li>`}).join('')
     :`<li class="hint" style="padding:14px 0">${athletes.some(a=>(a.tests||[]).length)?'Ninguna evaluación con estos filtros.':'Aún no hay evaluaciones guardadas.'}</li>`;
   const t0=hSel.length?athletes.find(a=>a.id===hSel[0].a).tests.find(t=>t.id===hSel[0].t):null;
   $('hCmpBtn').textContent=`Comparar seleccionadas (${hSel.length})`;$('hCmpBtn').disabled=!hSel.length;$('hSelClear').hidden=!hSel.length;
@@ -1663,7 +1692,7 @@ function renderHList(){
 }
 function openEval(aid,tid){
   const a=athletes.find(x=>x.id===aid),t=a?.tests?.find(x=>x.id===tid);if(!t)return;
-  openTest(a,t);show('prueba');scrollTo(0,0);toast('Evaluación de '+a.name+' · '+fdate(t.date));
+  openTest(a,t);show('prueba');scrollTo(0,0);toast('Evaluación de '+nameOf(a)+' · '+fdate(t.date));
 }
 function compareSelected(){
   if(!hSel.length)return;
@@ -1725,11 +1754,13 @@ function renderDList(){
   dSel=new Set([...dSel].filter(id=>athletes.some(a=>a.id===id)));if(!athletes.length)dMulti=false;
   const none=athletes.filter(a=>!(a.teams||[]).length).length,chip=(v,l,n,d)=>`<button type="button" class="gc" data-gc="${esc(v)}" aria-pressed="${dTeam===v}">${d||''}${esc(l)} <small>${n}</small></button>`;
   $('dChips').innerHTML=chip('','Todos',athletes.length)+ts.map(t=>chip(t,t,members(t).length,dot(t))).join('')+(ts.length&&none?chip(NONE,'Sin grupo',none):'');$('gOrd').hidden=ts.length<2;
+  const tw=demo?[]:twins(),tn=new Set(tw.map(([a])=>low(a.name))).size;$('dTwin').hidden=!tw.length;
+  if(tw.length)$('dTwinT').textContent=tn===1?`Hay ${new Set(tw.flat()).size} fichas con el nombre «${tw[0][0].name.trim()}». No se han unido: di si son la misma persona.`:`Hay ${tn} nombres repetidos en fichas distintas. No se han unido: di si son la misma persona.`;
   const g=dTeam&&dTeam!==NONE?dTeam:'',n=g?members(g).length:0;
   $('dGroup').hidden=!g;if(g){$('dGName').innerHTML=dot(g)+esc(g);$('dGInfo').textContent=n+(n===1?' deportista':' deportistas');$('dGEval').disabled=!n;$('dGCmp').disabled=!members(g).some(a=>(a.tests||[]).length)}
   const list=dRows();
   $('dList').innerHTML=list.length?list.map(a=>{const w=a.peso>0?fmt(a.peso,1)+' kg':'Sin peso',ag=ageOf(a),l=lastTest(a);
-    return`<button type="button" data-ed="${esc(a.id)}" ${dMulti?`role="checkbox" aria-checked="${dSel.has(a.id)}"`:''}>${dMulti?`<span class="ck">${dSel.has(a.id)?'✓':''}</span>`:''}<span class="dm"><b>${esc(a.name)}</b><small>${esc([w,fin(ag)?ag+' años':'',a.dep,l?'Última prueba '+fdate(l.date):'Sin pruebas'].filter(Boolean).join(' · '))}</small>${(a.teams||[]).length&&(a.teams.length>1||a.teams[0]!==g)?`<span class="gt">${ts.filter(t=>inTeam(a,t)&&t!==g).map(t=>`<span>${dot(t)}${esc(t)}</span>`).join('')}</span>`:''}</span>${dMulti?'':'<span class="cv" aria-hidden="true">›</span>'}</button>`}).join('')
+    return`<button type="button" data-ed="${esc(a.id)}" ${dMulti?`role="checkbox" aria-checked="${dSel.has(a.id)}"`:''}>${dMulti?`<span class="ck">${dSel.has(a.id)?'✓':''}</span>`:''}<span class="dm"><b>${esc(nameOf(a))}</b><small>${esc([w,fin(ag)?ag+' años':'',a.dep,l?'Última prueba '+fdate(l.date):'Sin pruebas'].filter(Boolean).join(' · '))}</small>${(a.teams||[]).length&&(a.teams.length>1||a.teams[0]!==g)?`<span class="gt">${ts.filter(t=>inTeam(a,t)&&t!==g).map(t=>`<span>${dot(t)}${esc(t)}</span>`).join('')}</span>`:''}</span>${dMulti?'':'<span class="cv" aria-hidden="true">›</span>'}</button>`}).join('')
     :`<p class="hint" style="padding:14px 0">${!athletes.length?'Aún no hay deportistas. Crea el primero con «+ Nuevo».':g&&!n&&!$('dQ').value.trim()?'Este grupo está vacío. Pulsa «Editar grupo» para añadir deportistas.':'Ningún deportista con ese filtro.'}</p>`;
   $('dMul').hidden=!athletes.length;$('dMul').textContent=dMulti?'Cancelar':'Seleccionar';
   $('dBar').hidden=!dMulti;$('viewD').parentNode.classList.toggle('dBarOn',dMulti);
@@ -1741,7 +1772,7 @@ function renderDList(){
     ['dAddG','dEvalS','dDelS'].forEach(i=>$(i).disabled=!s);$('dRemG').disabled=!has.length;
   }
 }
-function renderD(){fillTeams();renderDList();if($('aBox').open)renderF();if($('gBox').open)renderG();if($('oBox').open)renderO()}
+function renderD(){fillTeams();renderDList();if($('tBox').open)renderT();if($('aBox').open)renderF();if($('gBox').open)renderG();if($('oBox').open)renderO()}
 function endMulti(){dMulti=false;dSel.clear()}
 function evalMany(l){const n=addAthletes(l.map(a=>a.id));endMulti();show('prueba');scrollTo(0,0);toast(n?(n===1?'1 pestaña abierta':n+' pestañas abiertas')+', una por deportista':'Ya estaban abiertos')}
 function compareTeam(t){
@@ -1782,14 +1813,14 @@ function openFicha(id){
 function renderF(force){
   const a=fA();if(!a){$('aBox').close();return}
   const set=(id,v)=>{const e=$(id);if((force||document.activeElement!==e)&&e.value!==v)e.value=v};
-  $('dFormT').textContent=fNew?'Nuevo deportista':a.name;
+  $('dFormT').textContent=fNew?'Nuevo deportista':nameOf(a);
   Object.entries(FTXT).forEach(([id,k])=>{if(id!=='fName'||!$('fErr').textContent||force)set(id,a[k]||'')});
   set('fPeso',a.peso>0?raw(a.peso):'');set('fTalla',a.talla>0?raw(a.talla):'');
   const g=ageOf(a);set('fEdad',fin(g)?raw(g):'');$('fEdad').disabled=!!a.nac;
   const ts=allTeams(),mine=ts.filter(t=>inTeam(a,t));
   $('fGroups').innerHTML=mine.map(t=>`<span class="chip">${dot(t)}${esc(t)}<button class="x" data-fgx="${esc(t)}" aria-label="Quitar de ${esc(t)}">×</button></span>`).join('')||'<span class="hint">Sin grupo</span>';
   $('fGroupMore').innerHTML='<option value="">+ Añadir a un grupo…</option>'+ts.filter(t=>!mine.includes(t)).map(t=>`<option value="g${esc(t)}">${esc(t)}</option>`).join('')+'<option value="+">+ Crear grupo nuevo…</option>';
-  $('fSave').textContent=fNew?'Crear deportista':'Listo';$('fDel').hidden=!!fNew;$('fGo').hidden=!!fNew;$('fResD').hidden=!!fNew;$('fPesoD').hidden=!!fNew;
+  $('fSave').textContent=fNew?'Crear deportista':'Listo';$('fDel').hidden=!!fNew;$('fTwin').hidden=!!fNew||homon(a).length<2;$('fGo').hidden=!!fNew;$('fResD').hidden=!!fNew;$('fPesoD').hidden=!!fNew;
   $('fUndo').hidden=!!fNew||snapA(a)===fOld;
   if(fNew){$('fInfo').textContent='';return}
   $('fInfo').textContent='Los cambios se guardan solos.';
@@ -1857,7 +1888,29 @@ $('fSave').onclick=()=>{if(fNew){const n=$('fName').value.trim();if(!createNew()
 $('fX').onclick=()=>$('aBox').close();
 $('fName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fSave').click()}});
 $('fGo').onclick=()=>{const id=editId;$('aBox').close();openAthlete(id);show('prueba');scrollTo(0,0)};
-$('fDel').onclick=e=>{const a=fA();if(!a||fNew)return;confirmBtn(e.target,'¿Borrar '+a.name+' y sus pruebas? Toca otra vez',()=>{$('aBox').close();delAth([a.id])})};
+$('fDel').onclick=e=>{const a=fA();if(!a||fNew)return;confirmBtn(e.target,'¿Borrar '+nameOf(a)+' y sus pruebas? Toca otra vez',()=>{$('aBox').close();delAth([a.id])})};
+
+/* fichas con el mismo nombre */
+let tw2=null;const twSeen=new Set(); // tw2: identificadores de las dos fichas que se comparan
+const twinKey=p=>p.map(a=>a.id).join('|');
+function twinToast(){
+  if(demo)return;const l=twins().filter(p=>!twSeen.has(twinKey(p)));if(!l.length)return;l.forEach(p=>twSeen.add(twinKey(p)));
+  if(!$('tBox').open)toast('Hay dos fichas con el nombre «'+l[0][0].name.trim()+'». No se han unido: revísalas en Deportistas.',8000);
+}
+const twinPair=()=>tw2?.map(id=>athletes.find(a=>a.id===id));
+function openTwin(p){if(!p){$('tBox').close();return}tw2=p.map(a=>a.id);resetBtn($('tYes'));renderT();if(!$('tBox').open)$('tBox').showModal()}
+function renderT(){
+  const p=twinPair();if(!p||p.some(a=>!a)||low(p[0].name)!==low(p[1].name)){$('tBox').close();return} // otro dispositivo la ha unido, borrado o cambiado de nombre
+  const f=[['Nacimiento',a=>a.nac?fdate(a.nac):''],['Edad',a=>fin(ageOf(a))?ageOf(a)+' años':''],['Sexo',a=>({M:'Mujer',H:'Hombre',O:'Otro'})[a.sexo]||''],['Peso',a=>a.peso>0?fmt(a.peso,1)+' kg':''],['Talla',a=>a.talla>0?raw(a.talla)+' cm':''],
+    ['Deporte',a=>[a.dep,a.pos].filter(Boolean).join(' · ')],['Grupos',a=>(a.teams||[]).join(', ')],['Pruebas',a=>String((a.tests||[]).length)],['Última prueba',a=>{const t=lastTest(a);return t?fdate(t.date)+' · '+t.exName:''}],['Notas',a=>{const n=(a.nota||'').trim();return n.length>120?n.slice(0,120)+'…':n}]];
+  $('tN').textContent=p[0].name.trim();
+  $('tCmp').innerHTML='<tr><th></th>'+p.map(a=>`<th scope="col">Ficha (${homon(a).indexOf(a)+1})</th>`).join('')+'</tr>'+f.map(([l,g])=>[l,...p.map(g)]).filter(r=>r[1]||r[2]).map(([l,x,y])=>`<tr><th scope="row">${l}</th>${[x,y].map(v=>`<td${x!==y?' class="df"':''}>${esc(v||'—')}</td>`).join('')}</tr>`).join('');
+}
+$('dTwinB').onclick=()=>openTwin(twins()[0]);
+$('fTwin').onclick=()=>{const a=fA(),l=homon(a),b=l.find(x=>x!==a&&!apart(a,x))||l.find(x=>x!==a);$('aBox').close();if(b)openTwin([a,b].sort(byId))};
+$('tNo').onclick=()=>{const p=twinPair();if(!p||p.some(a=>!a))return;setApart(...p);redoD();renderAthletes();openTwin(twins()[0]);toast('Siguen separadas. Cambia el nombre de una para no confundirlas.',6000)};
+$('tYes').onclick=e=>confirmBtn(e.target,'¿Unir? Toca otra vez',()=>{const p=twinPair();if(!p||p.some(a=>!a))return;syncSlot();const n=p[0].name.trim();joinAth(...p);refreshAll();redoD();openTwin(twins()[0]);toast('Fichas unidas: '+n,5000)});
+$('tLater').onclick=()=>$('tBox').close();$('tBox').addEventListener('click',e=>{if(e.target===$('tBox'))$('tBox').close()});
 
 /* editar un grupo */
 let gName=null;
@@ -1867,11 +1920,11 @@ function renderG(force){
   const m=members(gName),out=athletes.filter(a=>!inTeam(a,gName)).sort(byName);
   $('gT').innerHTML=dot(gName)+esc(gName);if(force||document.activeElement!==$('gN'))$('gN').value=gName;
   $('gCols').innerHTML=GCOL.map((c,i)=>`<button type="button" data-col="${c}" style="background:${c}" aria-label="Color ${i+1}" aria-pressed="${gCol(gName)===c}">${gCol(gName)===c?'✓':''}</button>`).join('');
-  $('gAdd').innerHTML=`<option value="">${out.length?'+ Añadir deportista…':'Todos están en el grupo'}</option>`+out.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}${(a.teams||[]).length?' ('+esc(a.teams.join(', '))+')':''}</option>`).join('');$('gAdd').disabled=!out.length;
+  $('gAdd').innerHTML=`<option value="">${out.length?'+ Añadir deportista…':'Todos están en el grupo'}</option>`+out.map(a=>`<option value="${esc(a.id)}">${esc(nameOf(a))}${(a.teams||[]).length?' ('+esc(a.teams.join(', '))+')':''}</option>`).join('');$('gAdd').disabled=!out.length;
   $('gMT').textContent=m.length===1?'1 integrante':m.length+' integrantes';
-  $('gMem').innerHTML=m.length?m.map(a=>`<li><button class="lk" data-ga="${esc(a.id)}">${esc(a.name)}</button><button class="x" data-gx="${esc(a.id)}" aria-label="Quitar a ${esc(a.name)} del grupo">×</button></li>`).join(''):'<li class="hint">Nadie todavía. Elige a alguien en el desplegable.</li>';
+  $('gMem').innerHTML=m.length?m.map(a=>`<li><button class="lk" data-ga="${esc(a.id)}">${esc(nameOf(a))}</button><button class="x" data-gx="${esc(a.id)}" aria-label="Quitar a ${esc(nameOf(a))} del grupo">×</button></li>`).join(''):'<li class="hint">Nadie todavía. Elige a alguien en el desplegable.</li>';
   const q=norm($('gQ').value.trim());$('gManyD').hidden=athletes.length<2;
-  $('gMany').innerHTML=athletes.slice().sort(byName).filter(a=>!q||norm(a.name).includes(q)).map(a=>`<label class="chip"><input type="checkbox" data-gm="${esc(a.id)}" ${inTeam(a,gName)?'checked':''}>${esc(a.name)}</label>`).join('');
+  $('gMany').innerHTML=athletes.slice().sort(byName).filter(a=>!q||norm(a.name).includes(q)).map(a=>`<label class="chip"><input type="checkbox" data-gm="${esc(a.id)}" ${inTeam(a,gName)?'checked':''}>${esc(nameOf(a))}</label>`).join('');
 }
 function renameTeam(old,n){
   teams=[...new Set(teams.map(t=>t===old?n:t).concat(n))];const T=Date.now();tlog[old]=-Math.max(T,Math.abs(tlog[old]||0)+1);tlog[n]=Math.max(T,Math.abs(tlog[n]||0)+1);
@@ -1972,7 +2025,7 @@ const colL=n=>{let r='';for(;n>0;n=(n-1-(n-1)%26)/26)r=String.fromCharCode(65+(n
 const KEYS=['load','v','vm','p','rom'];
 // Fila de «Registro»: 7 datos de la prueba y 6 bloques de 12 (carga, VMP, VM, potencia, ROM, usar)
 function regRow(a,t){
-  const w=bwOf(a,t),out=[a.name,serial(t.date),t.exName,tv(t),fin(t.mvt)?t.mvt:null,fin(w)?w:null,t.notes||''],rs=t.rows.slice(0,MAXROWS);
+  const w=bwOf(a,t),out=[nameOf(a),serial(t.date),t.exName,tv(t),fin(t.mvt)?t.mvt:null,fin(w)?w:null,t.notes||''],rs=t.rows.slice(0,MAXROWS);
   KEYS.forEach(k=>{for(let i=0;i<MAXROWS;i++)out.push(rs[i]?num(rs[i][k]):null)});
   for(let i=0;i<MAXROWS;i++)out.push(rs[i]&&fin(num(rs[i].load))?(rs[i].inc===false?'No':'Sí'):null);
   return out;
@@ -1991,13 +2044,13 @@ async function exportXlsx(fromCmp){
     const edit=async(n,cells)=>{let x=await zip.file(F(n)).async('string');cells.forEach(([r,v])=>{x=setC(x,r,v)});zip.file(F(n),x)};
     const loads=(t,ref)=>{const o=[];for(let i=0;i<MAXROWS;i++){const r=t.rows[i]||{};KEYS.forEach((k,b)=>o.push([ref(b,i),num(r[k])]));o.push([ref(5,i),r.inc===false?'No':'Sí'])}return o};
     // 1 Evaluación: la pestaña abierta
-    await edit(1,[['B3',a?.name||''],['B4',t.exName],['B5',serial(t.date)],['C6',t.mvt],['B7',t.vtype],['B8',t.notes],['B9',t.peso],['J7',showPrev?'Sí':'No'],...loads(t,(b,i)=>colL(1+b)+(11+i))]);
+    await edit(1,[['B3',a?nameOf(a):''],['B4',t.exName],['B5',serial(t.date)],['C6',t.mvt],['B7',t.vtype],['B8',t.notes],['B9',t.peso],['J7',showPrev?'Sí':'No'],...loads(t,(b,i)=>colL(1+b)+(11+i))]);
     // 2 Varios a la vez: todas las pestañas con datos
     const tabs=slots.length>1?slots.filter(d=>hasData(d)&&slotAth(d)).slice(0,8):[];
     if(tabs.length){
       const T=tabs.map(testFromState),c=T[0],cells=[['B3',c.exName],['B4',serial(c.date)],['B5',c.vtype],['B6',c.mvt]];
       tabs.forEach((d,j)=>{const x=T[j],r=8+j*12,oe=x.exName!==c.exName,om=oe||x.mvt!==c.mvt;
-        cells.push(['B'+r,slotAth(d).name],['U'+(r+1),oe?x.exName:''],['U'+(r+2),x.date!==c.date?serial(x.date):null],['U'+(r+3),x.vtype!==c.vtype?x.vtype:''],['U'+(r+4),om?x.mvt:null],['U'+(r+5),x.peso],['U'+(r+6),x.notes],
+        cells.push(['B'+r,nameOf(slotAth(d))],['U'+(r+1),oe?x.exName:''],['U'+(r+2),x.date!==c.date?serial(x.date):null],['U'+(r+3),x.vtype!==c.vtype?x.vtype:''],['U'+(r+4),om?x.mvt:null],['U'+(r+5),x.peso],['U'+(r+6),x.notes],
           ...loads(x,(b,i)=>colL(2+i)+(r+2+b)))});
       await edit(2,cells);
     }
@@ -2011,7 +2064,7 @@ async function exportXlsx(fromCmp){
       return`<row r="${n}">`+regRow(...e).map((v,j)=>{const c=colL(j+1);return cellXml(c+n,st[c]||'',v)}).join('')+'</row>'});
     zip.file(F(6),h);
     // 5 Comparar
-    const seen={},label=new Map(list.map(([a,t])=>{const l=[a.name,fdate(t.date)==='—'?'sin fecha':fdate(t.date),t.exName,tv(t)].join(' · '),n=seen[l]=(seen[l]||0)+1;return[t.id,l+(n>1?` (${n})`:'')]}));
+    const seen={},label=new Map(list.map(([a,t])=>{const l=[nameOf(a),fdate(t.date)==='—'?'sin fecha':fdate(t.date),t.exName,tv(t)].join(' · '),n=seen[l]=(seen[l]||0)+1;return[t.id,l+(n>1?` (${n})`:'')]}));
     const ce=fromCmp?$('cmpEx').selectedOptions[0]?.textContent:t.exName,ser=fromCmp?getSeries():[];
     const cells=[['B3',ce||t.exName],['B4',fromCmp?$('cmpV').value:t.vtype],['B7',ser.length?'Elegidas a mano':'Última de cada deportista'],
       ['B8',{rel:'Carga / peso corporal',pct:'%1RM',kg:'Carga (kg)'}[$('cmpX').value]],
@@ -2019,7 +2072,7 @@ async function exportXlsx(fromCmp){
     ser.slice(0,8).forEach((x,i)=>cells.push(['B'+(12+i),label.get(x.t)||'']));
     await edit(5,cells);
     // 7 Deportistas y grupos
-    const dep=[];athletes.slice().sort(byName).slice(0,100).forEach((a,i)=>dep.push(['A'+(2+i),a.name],['B'+(2+i),(a.teams||[]).join(', ')],['C'+(2+i),a.peso],['D'+(2+i),fin(ageOf(a))?ageOf(a):null]));
+    const dep=[];athletes.slice().sort(byName).slice(0,100).forEach((a,i)=>dep.push(['A'+(2+i),nameOf(a)],['B'+(2+i),(a.teams||[]).join(', ')],['C'+(2+i),a.peso],['D'+(2+i),fin(ageOf(a))?ageOf(a):null]));
     allTeams().slice(0,30).forEach((g,i)=>dep.push(['H'+(2+i),g]));
     await edit(7,dep);
     // 8 Ejercicios: añade los escritos a mano, con su última MVT, para poder elegirlos en los desplegables
@@ -2176,18 +2229,20 @@ $('shGo').onclick=async()=>{try{await navigator.share({files:[shot.file]});$('sh
 $('shDown').onclick=()=>{$('shBox').close();saveFile(shot.name,shot.blob)};$('shNo').onclick=()=>$('shBox').close();
 addEventListener('beforeunload',e=>{if(!APP&&!inClaude&&!demo&&file.dirty()&&athletes.length)e.preventDefault()});
 // Une una copia con lo que ya hay, sin duplicar ni borrar nada:
-// - deportista: el mismo si coincide el identificador o, si no, el nombre
+// - deportista: el mismo si coincide el identificador o, si no, el nombre, siempre que no haya varios con ese nombre
 // - prueba: la misma si coincide el identificador (queda la versión más reciente) o si todo su contenido es igual
 const testKey=t=>JSON.stringify([t.date||'',exKey(t),tv(t),fin(t.mvt)?+t.mvt.toFixed(3):null,rowsWithData(t.rows||[]).map(r=>[r.load,r.v,r.vm,r.p,r.rom].map(x=>fin(num(x))?num(x):null).concat(r.inc!==false))]);
 function mergeCopy(d){
-  const c={ath:0,add:0,upd:0,same:0},touched=new Set(),pos=x=>num(x)>0?num(x):null,low=x=>String(x).trim().toLowerCase();
-  (d.athletes||[]).filter(a=>a&&a.id&&a.name).forEach(a=>{
-    let ex=athletes.find(x=>x.id===a.id)||athletes.find(x=>low(x.name)===low(a.name));
+  const c={ath:0,add:0,upd:0,same:0},touched=new Set(),pos=x=>num(x)>0?num(x):null,list=(d.athletes||[]).filter(a=>a&&a.id&&a.name);
+  list.forEach(a=>{
+    const same=homon(a),one=same.length===1&&list.filter(x=>low(x.name)===low(a.name)).length===1&&!apart(same[0],a);
+    let ex=athletes.find(x=>x.id===a.id)||(one?same[0]:null);
     if(!ex){ex={id:dath[a.id]?uid():String(a.id),name:String(a.name),peso:pos(a.peso),edad:pos(a.edad),teams:[],tests:[],updated:a.updated||0};athletes.push(ex);c.ath++}
     const newer=(a.updated||0)>(ex.updated||0); // peso y edad: manda el perfil modificado más tarde
     ['peso','edad'].forEach(k=>{const v=pos(a[k]);if(v!=null&&(newer||!(ex[k]>0)))ex[k]=v});
     ['nac','sexo','dep','pos','nota'].forEach(k=>{const v=typeof a[k]==='string'?a[k].slice(0,4000):'';if(v&&(k!=='nac'||/^\d{4}-\d\d-\d\d$/.test(v))&&(newer||!ex[k]))ex[k]=v});
     if(pos(a.talla)&&(newer||!ex.talla))ex.talla=pos(a.talla);
+    if(Array.isArray(a.dist))ex.dist=[...new Set([...(ex.dist||[]),...a.dist.map(String)])];
     if(Array.isArray(a.pesos)||ex.pesos){keepPeso(ex);const m=new Map((ex.pesos||[]).map(p=>[p.id,p]));(Array.isArray(a.pesos)?a.pesos:[]).forEach(p=>{if(p&&p.id&&/^\d{4}-\d\d-\d\d$/.test(p.d||'')&&!((m.get(p.id)?.at||0)>=(p.at||0)))m.set(p.id,{id:String(p.id),d:p.d,kg:pos(p.kg),at:+p.at||0})});ex.pesos=[...m.values()]}
     ex.teams=[...new Set([...(ex.teams||[]),...(Array.isArray(a.teams)?a.teams.map(String):[])])];
     ex.tests=ex.tests||[];const keys=new Set(ex.tests.map(testKey));
@@ -2212,7 +2267,7 @@ $('bkIn').onchange=async e=>{
   const {c,touched}=mergeCopy(d),writes=[...touched].map(a=>store.put(a)).concat(store.putTeams());
   refreshAll();
   const pl=(k,a,b)=>k+' '+(k===1?a:b);
-  $('bkRes').hidden=false;$('bkRes').textContent=`Datos añadidos: ${pl(c.add,'evaluación nueva','evaluaciones nuevas')}, ${pl(c.upd,'actualizada','actualizadas')} y ${pl(c.same,'que ya estaba','que ya estaban')}. ${pl(c.ath,'deportista nuevo','deportistas nuevos')}.`;
+  $('bkRes').hidden=false;$('bkRes').textContent=`Datos añadidos: ${pl(c.add,'evaluación nueva','evaluaciones nuevas')}, ${pl(c.upd,'actualizada','actualizadas')} y ${pl(c.same,'que ya estaba','que ya estaban')}. ${pl(c.ath,'deportista nuevo','deportistas nuevos')}.${twins().length?' Hay fichas con el mismo nombre: revísalas en Deportistas.':''}`;
   toast('Datos añadidos');await Promise.all(writes);
 };
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.view));
