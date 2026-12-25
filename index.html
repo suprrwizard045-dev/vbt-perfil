@@ -678,6 +678,8 @@ const fin=Number.isFinite;
 const raw=v=>fin(v)?String(v).replace('.',','):''; // valor exacto para los campos, sin redondear
 const fmt=(v,d=2)=>fin(v)?v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// Hora de un cambio: la actual o, si lo anterior se guardó en un dispositivo con el reloj adelantado, justo después
+const later=t=>Math.max(Date.now(),(t||0)+1);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const toast=(m,ms=2600,undo)=>{const t=$('toast');([...document.querySelectorAll('dialog[open]')].pop()||document.body).append(t);t.textContent=m;t.classList.toggle('act',!!undo);
   if(undo){const b=document.createElement('button');b.textContent='Deshacer';b.onclick=()=>{t.classList.remove('on','act');undo()};t.append(b)}
@@ -865,7 +867,7 @@ const store={mode:'local',db:null,col:null,failed:false,q:{},
     return this.job('__teams',async(ref,i)=>{const s=await ref.get();stale(s,i);if(s.exists)absorb(s.data());await ref.set({id:'__teams',kind:'teams',teams:[...teams],tlog:{...tlog},dath:{...dath},gmeta:{...gmeta}})},'No se pudieron guardar los grupos en la nube');
   },
   put(a){
-    a.updated=Math.max(Date.now(),a.updated||0);if(demo)return Promise.resolve();this.writeLocal();
+    a.updated=later(a.updated);if(demo)return Promise.resolve();this.writeLocal();
     if(this.mode!=='db')return Promise.resolve();
     const id=a.id;let seen=false;
     return this.job(id,async(ref,i)=>{
@@ -1555,7 +1557,7 @@ function testFromState(d){
   const typed=num(d.bw)>0;
   return{id:d.curTest||uid(),date:d.date||today(),exId:e[0],exName:e[0]==='custom'?(String(d.exC||'').trim()||'Ejercicio personalizado'):e[1],
     mvt:num(d.mvt),vtype:d.vtype==='VM'?'VM':'VMP',method:'LV',notes:d.notes||'',
-    peso:typed?num(d.bw):wAt(slotAth(d),d.date||today()),bwDay:typed,rows:rowsOf(d).map(r=>({...r})),saved:Date.now()};
+    peso:typed?num(d.bw):wAt(slotAth(d),d.date||today()),bwDay:typed,rows:rowsOf(d).map(r=>({...r})),saved:later(slotAth(d)?.tests?.find(t=>t.id===d.curTest)?.saved)};
 }
 const testFromForm=()=>testFromState(draftState());
 const tv=t=>t.vtype==='VM'?'VM':'VMP';
@@ -1717,7 +1719,8 @@ let cmpChart=null;
 const exKey=t=>t.exId==='custom'?'custom:'+t.exName:t.exId;
 const LSS='perfilesCV_cmpSeries';
 let cmpStore=(()=>{try{return JSON.parse(localStorage.getItem(LSS)||'{}')||{}}catch(e){return{}}})();
-const fdate=d=>d?String(d).split('-').reverse().join('/'):'—';
+const isDate=d=>/^\d{4}-\d\d-\d\d$/.test(d);
+const fdate=d=>isDate(d)?d.split('-').reverse().join('/'):'—';
 const fdS=d=>d?String(d).slice(8,10)+'/'+String(d).slice(5,7)+'/'+String(d).slice(2,4):'—';
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const byDate=(x,y)=>(y.date||'').localeCompare(x.date||'')||y.saved-x.saved;
@@ -1885,7 +1888,10 @@ function keepPeso(a){
   const u=a.updated||Date.now(),d=isoDay(Math.min(u,Date.now()));a.pesos=[{id:'base',d:z&&z.d>d?z.d:d,kg:a.peso,at:Math.max(u,(z?.at||0)+1)}];
 }
 function syncPeso(a){const l=pLog(a);if(l.length)a.peso=l[l.length-1].kg;else if(a.pesos)a.peso=null}
-function setPeso(a,d,kg,id){keepPeso(a);id=id||'m'+d;a.pesos=[...(a.pesos||[]).filter(p=>p.id!==id),{id,d,kg:kg>0?kg:null,at:Date.now()}];syncPeso(a)}
+function setPeso(a,d,kg,id){
+  keepPeso(a);id=id||'m'+d;const at=later(Math.max(0,...[...(a.pesos||[]),...pLog(a)].filter(p=>p.id===id||p.d===d).map(p=>p.at||0)));
+  a.pesos=[...(a.pesos||[]).filter(p=>p.id!==id),{id,d,kg:kg>0?kg:null,at}];syncPeso(a);
+}
 const ageOf=a=>{if(!a?.nac)return fin(a?.edad)?a.edad:NaN;const n=a.nac.split('-').map(Number),h=today().split('-').map(Number),y=h[0]-n[0]-(h[1]<n[1]||h[1]===n[1]&&h[2]<n[2]?1:0);return y>=0&&y<120?y:NaN};
 
 /* grupos: color y orden */
@@ -1958,7 +1964,7 @@ function compareTeam(t){
 function delAth(ids){
   const gone=athletes.filter(a=>ids.includes(a.id));if(!gone.length)return;
   syncSlot();const tabs=slots.filter(d=>ids.includes(d.curAth)&&hasData(d)).map(d=>({...d,rows:d.rows.map(r=>({...r}))})),del=[...gone];
-  athletes=athletes.filter(a=>!ids.includes(a.id));del.forEach(a=>store.del(a.id));
+  athletes=athletes.filter(a=>!ids.includes(a.id));del.forEach(a=>store.del(a.id,a.updated));
   dropSlots(d=>ids.includes(d.curAth));renderAthletes();update();redoD();
   toast(del.length===1?'Borrado: '+del[0].name:del.length+' deportistas borrados',9000,()=>{
     del.forEach(a=>{if(athletes.some(x=>x.id===a.id))return;athletes.push(a);store.put(a)});
@@ -1973,7 +1979,7 @@ const FTXT={fName:'name',fNac:'nac',fSexo:'sexo',fDep:'dep',fPos:'pos',fNota:'no
 const fA=()=>fNew||athletes.find(a=>a.id===editId);
 const PROF=['name','peso','edad','nac','sexo','dep','pos','talla','nota','teams','pesos'];
 const snapA=a=>JSON.stringify(PROF.map(k=>a[k]??null));
-function fSave(now){clearTimeout(fTimer);const a=fA();if(!a||fNew)return;a.updated=Date.now();
+function fSave(now){clearTimeout(fTimer);const a=fA();if(!a||fNew)return;a.updated=later(a.updated);
   const go=()=>{fTimer=0;if(athletes.includes(a))store.put(a);renderAthletes();renderHist();update();renderDList()};if(now)go();else fTimer=setTimeout(go,350)}
 const fFlush=()=>{if(fTimer)fSave(true)};
 function openFicha(id){
@@ -2052,8 +2058,8 @@ $('fPAdd').onclick=()=>{const a=fA(),d=$('fPD').value,k=num($('fPK').value);if(!
   setPeso(a,d,k);$('fPK').value='';fSave(true);renderF();toast('Peso añadido')};
 $('fPesoM').onclick=()=>{fMore=!fMore;renderF()};
 $('fUndo').onclick=()=>{const a=fA();if(!a||!fOld)return;const o=JSON.parse(fOld),cur=a.pesos||[];PROF.forEach((k,i)=>{if(k!=='pesos')a[k]=o[i]});
-  const old=o[PROF.indexOf('pesos')]||[],t=Date.now();a.teams=a.teams||[];const back=new Map(old.map(p=>[p.id,p]));
-  if(cur.length||old.length)a.pesos=[...old.map(p=>{const c=cur.find(x=>x.id===p.id);return c&&c.kg===p.kg&&c.d===p.d?c:{...p,at:t}}),...cur.filter(p=>!back.has(p.id)).map(p=>({...p,kg:null,at:t}))];
+  const old=o[PROF.indexOf('pesos')]||[];a.teams=a.teams||[];const back=new Map(old.map(p=>[p.id,p]));
+  if(cur.length||old.length)a.pesos=[...old.map(p=>{const c=cur.find(x=>x.id===p.id);return c&&c.kg===p.kg&&c.d===p.d?c:{...p,at:later((c||p).at)}}),...cur.filter(p=>!back.has(p.id)).map(p=>({...p,kg:null,at:later(p.at)}))];
   if(pLog(a).length)syncPeso(a);$('fErr').textContent='';fSave(true);renderF(true);fOld=snapA(a);$('fUndo').hidden=true;redoD();toast('Cambios deshechos')};
 $('fSave').onclick=()=>{if(fNew){const n=$('fName').value.trim();if(!createNew()){$('fName').focus();return}toast('Deportista creado: '+n)}$('aBox').close()};
 $('fX').onclick=()=>$('aBox').close();
@@ -2416,6 +2422,9 @@ addEventListener('beforeunload',e=>{if(!APP&&!inClaude&&!demo&&file.dirty()&&ath
 // - deportista: el mismo si coincide el identificador o, si no, el nombre, siempre que no haya varios con ese nombre
 // - prueba: la misma si coincide el identificador (queda la versión más reciente) o si todo su contenido es igual
 const testKey=t=>JSON.stringify([t.date||'',exKey(t),tv(t),fin(t.mvt)?+t.mvt.toFixed(3):null,rowsWithData(t.rows||[]).map(r=>[r.load,r.v,r.vm,r.p,r.rom].map(x=>fin(num(x))?num(x):null).concat(r.inc!==false,r.leg?[r.leg]:[]))]);
+// Lo que llega de una copia: una fecha que no lo es se quita y las filas vacías o con una pierna desconocida se arreglan
+const cleanTest=t=>({...t,id:String(t.id),exName:String(t.exName||exById(t.exId)[1]),date:isDate(t.date)?t.date:'',mvt:num(t.mvt),peso:num(t.peso)>0?num(t.peso):null,saved:fin(t.saved)?t.saved:0,
+  rows:t.rows.filter(r=>r&&typeof r==='object').map(({leg,...r})=>leg==='D'||leg==='I'?{...r,leg}:r)});
 function mergeCopy(d){
   const c={ath:0,add:0,upd:0,same:0},touched=new Set(),pos=x=>num(x)>0?num(x):null,list=(d.athletes||[]).filter(a=>a&&a.id&&a.name);
   list.forEach(a=>{
@@ -2430,7 +2439,7 @@ function mergeCopy(d){
     if(Array.isArray(a.pesos)||ex.pesos){keepPeso(ex);const m=new Map((ex.pesos||[]).map(p=>[p.id,p]));(Array.isArray(a.pesos)?a.pesos:[]).forEach(p=>{if(p&&p.id&&/^\d{4}-\d\d-\d\d$/.test(p.d||'')&&!((m.get(p.id)?.at||0)>=(p.at||0)))m.set(p.id,{id:String(p.id),d:p.d,kg:pos(p.kg),at:+p.at||0})});ex.pesos=[...m.values()]}
     ex.teams=[...new Set([...(ex.teams||[]),...(Array.isArray(a.teams)?a.teams.map(String):[])])];
     ex.tests=ex.tests||[];const keys=new Set(ex.tests.map(testKey));
-    (Array.isArray(a.tests)?a.tests:[]).filter(t=>t&&t.id&&Array.isArray(t.rows)).map(t=>({...t,id:String(t.id),exName:String(t.exName||exById(t.exId)[1])})).forEach(t=>{
+    (Array.isArray(a.tests)?a.tests:[]).filter(t=>t&&t.id&&Array.isArray(t.rows)).map(cleanTest).forEach(t=>{
       const i=ex.tests.findIndex(x=>x.id===t.id);
       if(i>=0){if((t.saved||0)>(ex.tests[i].saved||0)){ex.tests[i]=t;keys.add(testKey(t));c.upd++}else c.same++;return}
       if(keys.has(testKey(t))){c.same++;return}

@@ -1,5 +1,5 @@
 // Guarda la aplicación en el dispositivo para que abra sin internet. No toca los datos.
-const V='vbt-b059df27434a',FILES=["./", "fonts.css", "inter.woff2", "serif.woff2", "manifest.webmanifest", "icon-192.png", "icon-512.png", "maskable-512.png", "oauth.html", "privacidad.html"];
+const V='vbt-e811e1242779',FILES=["./", "fonts.css", "inter.woff2", "serif.woff2", "manifest.webmanifest", "icon-192.png", "icon-512.png", "maskable-512.png", "oauth.html", "privacidad.html"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'}))))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('vbt-')&&k!==V)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data==='activar')self.skipWaiting()});
