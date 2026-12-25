@@ -6,7 +6,7 @@ Este repositorio contiene solo la aplicación, sin datos de deportistas.
 
 ## Pruebas automáticas
 
-Comprueban los cálculos del perfil (`compute`) y la unión de datos al sincronizar (`joinNames`). Solo hace falta [Node.js](https://nodejs.org) 22 o posterior; no hay que instalar nada más:
+Comprueban los cálculos del perfil (`compute`), las fichas con el mismo nombre (`twins` y `joinAth`), los cambios entre dispositivos con distinta hora y las copias que se añaden. Solo hace falta [Node.js](https://nodejs.org) 22 o posterior; no hay que instalar nada más:
 
 ```
 npm test
