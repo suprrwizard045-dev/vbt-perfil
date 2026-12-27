@@ -1,6 +1,8 @@
 {
   "name": "vbt-perfil",
   "private": true,
+  "author": "Manuel Macarro Velo",
+  "license": "CC-BY-NC-ND-4.0",
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test"

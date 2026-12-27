@@ -13,3 +13,9 @@ npm test
 ```
 
 Las pruebas están en `tests/` y leen las funciones directamente de `index.html`, así que siempre prueban el código real. Las que salen como `todo` son fallos conocidos y pendientes de corregir: se ven en el resultado, pero no hacen que el comando falle.
+
+## Licencia
+
+VBT Perfil © 2026 Manuel Macarro Velo. Publicada con la licencia [Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional (CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es).
+
+Puedes compartirla citando al autor, sin fines comerciales y sin difundir versiones modificadas. El texto legal completo está en [LICENSE](LICENSE). Las librerías y tipos de letra incluidos conservan sus propias licencias: ver [TERCEROS.md](TERCEROS.md).
