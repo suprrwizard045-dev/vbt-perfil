@@ -18,4 +18,8 @@ Las pruebas están en `tests/` y leen las funciones directamente de `index.html`
 
 VBT Perfil © 2026 Manuel Macarro Velo. Publicada con la licencia [Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional (CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es).
 
-Puedes compartirla citando al autor, sin fines comerciales y sin difundir versiones modificadas. El texto legal completo está en [LICENSE](LICENSE). Las librerías y tipos de letra incluidos conservan sus propias licencias: ver [TERCEROS.md](TERCEROS.md).
+Puedes compartirla citando al autor, sin fines comerciales y sin difundir versiones modificadas. El texto legal completo está en [LICENSE](LICENSE).
+
+**Permiso adicional para uso profesional.** Además de lo que permite esa licencia, Manuel Macarro Velo autoriza a cualquier profesional a usar VBT Perfil en su trabajo con sus deportistas, clientes o equipos, aunque cobre por ese trabajo, y a entregarles los resultados (imágenes, archivos de Excel e informes). Este permiso no autoriza a vender la aplicación, cobrar por el acceso a ella, incluirla en un producto de pago ni difundir versiones modificadas.
+
+Las librerías y tipos de letra incluidos conservan sus propias licencias: ver [TERCEROS.md](TERCEROS.md).
