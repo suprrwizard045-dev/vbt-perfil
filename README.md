@@ -20,6 +20,6 @@ VBT Perfil © 2026 Manuel Macarro Velo. Publicada con la licencia [Creative Comm
 
 Puedes compartirla citando al autor, sin fines comerciales y sin difundir versiones modificadas. El texto legal completo está en [LICENSE](LICENSE).
 
-**Permiso adicional para uso profesional.** Además de lo que permite esa licencia, Manuel Macarro Velo autoriza a cualquier profesional a usar VBT Perfil en su trabajo con sus deportistas, clientes o equipos, aunque cobre por ese trabajo, y a entregarles los resultados (imágenes, archivos de Excel e informes). Este permiso no autoriza a vender la aplicación, cobrar por el acceso a ella, incluirla en un producto de pago ni difundir versiones modificadas.
+**Permiso adicional para preparadores físicos titulados.** Además de lo que permite esa licencia, Manuel Macarro Velo autoriza a los preparadores físicos titulados a usar VBT Perfil en su trabajo con sus deportistas, clientes o equipos, aunque cobren por ese trabajo, y a entregarles los resultados (imágenes, archivos de Excel e informes). Se entiende por titulado quien tiene una titulación oficial en ciencias de la actividad física y del deporte, u otra titulación oficial que le habilite para ese trabajo en su país. Este permiso no autoriza a vender la aplicación, cobrar por el acceso a ella, incluirla en un producto de pago ni difundir versiones modificadas.
 
 Las librerías y tipos de letra incluidos conservan sus propias licencias: ver [TERCEROS.md](TERCEROS.md).
