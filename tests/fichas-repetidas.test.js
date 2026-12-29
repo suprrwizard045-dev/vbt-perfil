@@ -152,8 +152,7 @@ describe('unir, ya confirmado', () => {
     assert.deepEqual(ids(movil.estado().athletes[0].tests), ['t1', 't2', 't3']);
   });
 
-  // Fallo conocido: se ve en el resultado sin que el comando falle. Al corregirlo, quita «todo»
-  test('al volver a unir la misma ficha, su nota no se repite', { todo: 'la nota de la ficha unida queda escrita dos veces' }, () => {
+  test('al volver a unir la misma ficha, su nota no se repite', () => {
     const a = una({ nota: 'Nota A' }), b = otra({ nota: 'Nota B' });
     const tablet = unir({ athletes: [a, b] });
     const movil = nuevaApp({ athletes: [a, { ...b, updated: 9e15 }] }); // editada en el móvil después de unirla en la tablet
