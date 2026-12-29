@@ -4,6 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const { nuevaApp } = require('./cargar-app');
 
 const fila = (load, v, mas = {}) => ({ load: String(load), v: String(v).replace('.', ','), vm: '', p: '', rom: '', inc: true, ...mas });
@@ -112,4 +113,20 @@ test('el PDF es válido y parte los textos largos', async () => {
   const l = app.pdfWrap('una nota bastante larga ' + 'x'.repeat(80), 100, 9);
   assert.ok(l.length > 3 && l.every(t => app.pdfWidth(t, 9) <= 100));
   assert.ok(app.pdfCodes('Łuk').includes(null));
+});
+
+test('cada hoja del informe dice de quién es', async () => {
+  const luz = ana({ id: 'a2', name: 'Luz Gil', tests: [prueba('t2', '2026-01-10'), prueba('t3', '2026-02-10', 1.1), prueba('t4', '2026-03-10', 1.2)] });
+  const app = nuevaApp({ athletes: [ana({ nota: 'Nota larga. '.repeat(900) }), luz] });
+  const u = Buffer.from(await app.reportPdf(todas(app), { notes: true, cmp: true, all: false })), s = u.toString('latin1');
+  const hojas = [...s.matchAll(/\/Contents (\d+) 0 R/g)].map(m => {
+    const i = s.indexOf(`\n${m[1]} 0 obj\n`), ini = s.indexOf('stream\n', i) + 7, n = +/\/Length (\d+)/.exec(s.slice(i, ini))[1];
+    const txt = zlib.inflateSync(u.subarray(ini, ini + n)).toString('latin1');
+    return [...txt.matchAll(/<([0-9a-f]*)> Tj/g)].map(x => Buffer.from(x[1], 'hex').toString('latin1'));
+  });
+  const suyas = hojas.slice(1, -1), k = suyas.findIndex(h => h[0] === 'Luz Gil');
+  assert.equal(hojas[0][0], 'Informe de pruebas');
+  assert.match(hojas.at(-1)[0], /^Comparación/);
+  assert.ok(k > 2 && suyas.length - k >= 4, `${k} y ${suyas.length - k} hojas`);
+  suyas.forEach((h, i) => assert.equal(h[0], i < k ? 'Ana Núñez' : 'Luz Gil'));
 });
