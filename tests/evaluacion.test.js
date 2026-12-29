@@ -130,11 +130,13 @@ test('una evaluación nueva no hereda la velocidad de la 1RM anterior al cambio,
     assert.equal(nuevaEvaluacion(datos({ sesion: { v: 2, active: 0, slots: [{ rows: [], ex, mvt }] } })).$('mvt').value, mvt, ex);
 });
 
-test('velocidades de la 1RM y de la sentadilla al 40 % según los estudios', () => {
+test('velocidades de la 1RM, de la sentadilla al 40 % y de la dominada según los estudios', () => {
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
   const EX = new Function(html.slice(html.indexOf('const EX=['), html.indexOf('];', html.indexOf('const EX=[')) + 2) + 'return EX')();
   const e = id => EX.find(x => x[0] === id);
   assert.deepEqual(['sq_prof', 'sq_par', 'prensa', 'domin', 'militar'].map(id => e(id)[2]), [0.30, 0.33, 0.21, 0.20, 0.22]);
   assert.equal(e('sq_prof')[3][5], 1.12);
   assert.equal(e('prensa')[4], 'Conceição et al. 2016');
+  // Sánchez-Moreno 2017, tabla 1: el estudio solo cubre del 65 al 95 %, así que no hay referencia por debajo del 70 %
+  assert.deepEqual(e('domin')[3], [0.39, 0.57, 0.75]);
 });
