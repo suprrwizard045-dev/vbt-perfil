@@ -4,9 +4,15 @@ Aplicación web instalable para hacer perfiles carga-velocidad (VBT). Funciona s
 
 Este repositorio contiene solo la aplicación, sin datos de deportistas.
 
+## Exportar
+
+«Exportar» abre una ventana para elegir pruebas sueltas, de varios deportistas o de un grupo entero, y las saca en PDF, en Excel o en CSV. El CSV se añade en otro dispositivo desde Historial › «Añadir datos de otro archivo», y nunca junta dos fichas con el mismo nombre sin preguntar.
+
+El código está en `index.html`, entre las funciones de exportar, y es el mismo en VBT Perfil y en Performance Lab, igual que `tests/exportar.test.js`. Si lo cambias en una, llévalo a la otra.
+
 ## Pruebas automáticas
 
-Comprueban los cálculos del perfil (`compute`), las fichas con el mismo nombre (`twins` y `joinAth`), los cambios entre dispositivos con distinta hora y las copias que se añaden. Solo hace falta [Node.js](https://nodejs.org) 22 o posterior; no hay que instalar nada más:
+Comprueban los cálculos del perfil (`compute`), las fichas con el mismo nombre (`twins` y `joinAth`), los cambios entre dispositivos con distinta hora, las copias que se añaden y la exportación en PDF y CSV. Solo hace falta [Node.js](https://nodejs.org) 22 o posterior; no hay que instalar nada más:
 
 ```
 npm test
