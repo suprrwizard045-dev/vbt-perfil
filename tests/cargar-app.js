@@ -7,7 +7,7 @@ const lineas = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
 
 // Lo que se prueba. Las funciones y constantes que estas necesiten se añaden solas
 const PROBADAS = ['compute', 'absorb', 'twins', 'joinAth', 'setApart', 'nameOf', 'getSeries', 'sigOf', 'isSaved', 'mergeCopy',
-  'slotFromTest', 'testFromState', 'later', 'setPeso', 'fdate'];
+  'slotFromTest', 'testFromState', 'later', 'setPeso', 'fdate', 'pctRows', 'refV'];
 
 // Memoria de la aplicación y piezas que en la página dependen de los desplegables de «Comparar»
 // (aquí, una sola comparación con todas las pruebas) o que guardan los datos (aquí, solo en memoria)
