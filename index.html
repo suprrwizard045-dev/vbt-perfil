@@ -230,6 +230,7 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
     </div>
   </div>
   <div>
+    <h2 id="resNm" hidden></h2>
     <div class="prevBar" id="prevBar" hidden><button id="prevBtn" aria-pressed="true">Ocultar prueba anterior</button><span class="hint" id="prevInfo"></span></div>
     <div class="warn" id="rmWarn" role="status" hidden></div>
     <p class="eq" id="eq">Introduce al menos 2 cargas</p>
@@ -258,7 +259,7 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
     <div class="scroll"><table id="pct"></table></div>
   </div>
   <div id="hist">
-    <h2>Pruebas guardadas</h2>
+    <h2>Pruebas guardadas<span id="savNm"></span></h2>
     <div id="histList"></div>
     <div class="rowbtns">
       <button id="xlsBlank">Plantilla Excel vacía</button>
@@ -1657,6 +1658,7 @@ function renderAthletes(){
   $('athSel').innerHTML=athletes.length?(ok?'':'<option value="">— Elige deportista —</option>')+athletes.slice().sort(byName).map(a=>`<option value="${esc(a.id)}">${esc(nameOf(a))}</option>`).join(''):'<option value="">— Crea un deportista —</option>';
   $('athSel').value=ok?curAth:'';
   $('athNm').textContent=ok?nameOf(ath()):athletes.length?'Elige deportista':'Crea un deportista';$('athBtn').classList.toggle('no',!ok);
+  $('resNm').hidden=!ok;$('resNm').textContent=ok?nameOf(ath()):'';$('savNm').textContent=ok?' de '+nameOf(ath()):'';
 }
 // Peso con el que se relativiza una prueba: el que tenía ese día o, si no se guardó, el del perfil
 const bwOf=(a,t)=>{const w=fin(t?.peso)?t.peso:wAt(a,t?.date||today());return fin(w)&&w>0?w:NaN};
@@ -2671,8 +2673,9 @@ async function exportPdf(l,opt){
 }
 async function reportPdf(l,opt){
   const by=new Map();l.forEach(o=>{const k=o.a?.id||'';by.set(k,[...(by.get(k)||[]),o])});
-  const one=by.size===1,cmp=opt.cmp?xCompare(l,opt.all):[],D=pdfDoc(one?'Informe de '+xName(l[0].a):'Informe de pruebas',pdfGlyph),M=40,R=D.W-M,CW=R-M,B=D.H-46;let y=0;
-  const T=(s,x,yy,o)=>D.text(s,x,yy,o),page=()=>{D.add();D.rect(0,0,D.W,6,PC.red);y=M+6},need=h=>{if(y+h>B)page()};
+  const one=by.size===1,cmp=opt.cmp?xCompare(l,opt.all):[],D=pdfDoc(one?'Informe de '+xName(l[0].a):'Informe de pruebas',pdfGlyph),M=40,R=D.W-M,CW=R-M,B=D.H-46;let y=0,who='';
+  const T=(s,x,yy,o)=>D.text(s,x,yy,o),// who: de quién es la hoja. Va arriba en todas las suyas, también si se separan o se imprimen sueltas
+    page=()=>{D.add();D.rect(0,0,D.W,6,PC.red);y=M+6;if(who){T(who,M,28,{z:12,b:true,w:CW});D.rect(M,34,CW,.8,PC.line);y=M+12}},need=h=>{if(y+h>B)page()};
   const h2=(s,min=60)=>{need(min);T(s,M,y+16,{z:15,b:true,w:CW});y+=26},h3=(s,min=40)=>{need(min);T(s,M,y+10,{z:10.5,b:true,w:CW});y+=17};
   const para=(s,o={})=>{const z=o.z||9,x=o.x||M;pdfWrap(s,R-x,z,o.b).forEach(k=>{need(z*1.4);T(k,x,y+z,{...o,z});y+=z*1.4})};
   // tabla: cols [título, ancho, alineación]; cada celda es un texto o {s,b,c}. Si no cabe, sigue en otra hoja con la cabecera repetida
@@ -2681,7 +2684,7 @@ async function reportPdf(l,opt){
     const cell=(s,i,yy,X,o)=>{const [,cw,al='l']=cols[i];T(s,al==='r'?X+cw-4:X+4,yy,{z,al,w:cw-6,...o})};
     const head=()=>{D.rect(x,y,w,HH,PC.ink);let X=x;hs.forEach((h,i)=>{h.forEach((s,k)=>cell(s,i,y+z+3+(hn-h.length+k)*z*1.2,X,{b:true,c:'#ffffff'}));X+=cols[i][1]});y+=HH};
     need(HH+rh*Math.min(3,rows.length));head();
-    rows.forEach((r,k)=>{if(y+rh>B){page();head()}const ft=foot&&k>=rows.length-foot;if(ft)D.rect(x,y,w,rh,PC.panel);let X=x;
+    rows.forEach((r,k)=>{if(y+rh>B||(foot&&k&&k===rows.length-foot-1&&y+rh*(foot+1)>B)){page();head()}const ft=foot&&k>=rows.length-foot;if(ft)D.rect(x,y,w,rh,PC.panel);let X=x;
       r.forEach((v,i)=>{const o=v&&typeof v==='object'?v:{s:v};if(o.dot)D.rect(X+4,y+rh/2-3.5,7,7,o.dot);const pad=o.dot?11:0;if(o.s!=null)T(o.s,(cols[i][2]==='r'?X+cols[i][1]-4:X+4+pad),y+rh/2+z*.36,{z,al:cols[i][2]||'l',w:cols[i][1]-7-pad,b:o.b||ft,c:o.c});X+=cols[i][1]});
       D.rect(x,y+rh-.5,w,.5,PC.line);y+=rh});
   };
@@ -2699,7 +2702,7 @@ async function reportPdf(l,opt){
   }
   /* cada deportista */
   for(const items of by.values()){
-    const a=items[0].a;page();index.push([xName(a),items.length===1?'1 prueba':items.length+' pruebas',D.pages.length]);
+    const a=items[0].a;who='';page();who=xName(a);index.push([xName(a),items.length===1?'1 prueba':items.length+' pruebas',D.pages.length]);
     pdfWrap(xName(a),CW,22,true).forEach(s=>{T(s,M,y+22,{z:22,b:true});y+=26});y+=3;
     if(a&&facts(a)){para(facts(a),{z:9.5,c:PC.mute})}
     if(opt.notes&&a?.nota){y+=4;para('Notas de la ficha',{z:8.5,b:true});para(a.nota,{z:9})}
@@ -2757,22 +2760,24 @@ async function reportPdf(l,opt){
     }
   }
   /* comparación entre deportistas */
+  who='';
   for(const g of cmp){
     page();index.push(['Comparación · '+g.name+' · '+g.vt,g.n+' deportistas',D.pages.length]);
     pdfWrap('Comparación · '+g.name,CW,18,true).forEach(s=>{T(s,M,y+18,{z:18,b:true});y+=22});
     para([g.n+' deportistas','perfil con '+g.vt,opt.all?'todas las pruebas seleccionadas':'última prueba seleccionada de cada uno'].join(' · '),{c:PC.mute});y+=8;
-    const few=g.rows.length<=PAL.length,rel=g.rows.every(o=>fin(o.bw)),lab=o=>xName(o.a)+(o.leg?' '+legAb(o.leg).toLowerCase():'')+(opt.all?' · '+fdS(o.t.date):'');
+    const few=g.rows.length<=PAL.length,rel=g.rows.every(o=>fin(o.bw)),lab=o=>xName(o.a)+(o.leg?' '+legAb(o.leg).toLowerCase():'')+(opt.all?' · '+fdS(o.t.date):''),
+      wide=(f,z,b,lo,hi)=>Math.min(hi,Math.max(lo,...g.rows.map(o=>pdfWidth(f(o),z,b)+8))),lw=wide(lab,8.5,false,150,250),nw=wide(o=>xName(o.a)+legT(o),7.5,false,110,180)+12;
     if(few){await chart(cmpCfg(g.rows.map(o=>({...o,label:lab(o)})),{ax:rel?'rel':'pct',vt:g.vt,pow:false},PC),230);if(g.rows.some(o=>o.leg==='I'))para('Derecha en línea continua e izquierda en línea discontinua.',{z:7.5,c:PC.mute})}
     // barras ordenadas, con la media en una línea
     (rel?[['rel','1RM / peso corporal (kg/kg)',2],['prel','Pmax / peso corporal (W/kg)',2]]:[['rm','1RM (kg)',1],['Pmax','Pmax (W)',0]]).forEach(([k,n,d])=>{
-      const bs=g.rows.filter(o=>fin(o.m[k])).sort((p,q)=>q.m[k]-p.m[k]);if(!bs.length)return;const mx=Math.max(...bs.map(o=>o.m[k])),bx=M+150,bw=CW-150-40,av=meanSd(bs.map(o=>o.m[k])).mean;
+      const bs=g.rows.filter(o=>fin(o.m[k])).sort((p,q)=>q.m[k]-p.m[k]);if(!bs.length)return;const mx=Math.max(...bs.map(o=>o.m[k])),bx=M+lw,bw=CW-lw-40,av=meanSd(bs.map(o=>o.m[k])).mean;
       y+=6;h3(n+' · media '+fmt(av,d),bs.length*14+17<B-M-6?bs.length*14+17:59);
-      bs.forEach(o=>{if(y+14>B)page();const w=Math.max(1,bw*o.m[k]/mx);T(lab(o),M,y+9.5,{z:8.5,w:144});D.rect(bx,y+1.5,w,10,few?o.color:PC.slate);D.rect(bx+bw*av/mx-.5,y,1,14,PC.ink);T(fmt(o.m[k],d),bx+Math.max(w,bw*av/mx)+5,y+9.5,{z:8.5,b:true});y+=14});
+      bs.forEach(o=>{if(y+14>B)page();const w=Math.max(1,bw*o.m[k]/mx);T(lab(o),M,y+9.5,{z:8.5,w:lw-6});D.rect(bx,y+1.5,w,10,few?o.color:PC.slate);D.rect(bx+bw*av/mx-.5,y,1,14,PC.ink);T(fmt(o.m[k],d),bx+Math.max(w,bw*av/mx)+5,y+9.5,{z:8.5,b:true});y+=14});
     });
     y+=10;h3('Resultados',120);
     const body=g.rows.slice().sort((p,q)=>byName({name:xName(p.a)},{name:xName(q.a)})||byDate(p.t,q.t)||0).map(o=>[{s:xName(o.a)+legT(o),dot:few?o.color:null},fdate(o.t.date),fmt(o.bw,1),{s:rmStar(o),b:true},...RMET.slice(1).map(([k,,d])=>val(o.m[k],d))]);
     g.stats.forEach(s=>[['Media','mean'],['DE','sd']].forEach(([n,q])=>body.push([n+(s.leg?' '+LEG[s.leg].toLowerCase():''),'','',...RMET.map(([k,,d])=>k==='r2'?'':fmt(s[k][q],d))])));
-    table([['Deportista',130],['Fecha',50],['Peso (kg)',36,'r'],...RMET.map(([,n])=>[n,(CW-216)/7,'r'])],body,{z:7.5,foot:g.stats.length*2});
+    table([['Deportista',nw],['Fecha',50],['Peso (kg)',36,'r'],...RMET.map(([,n])=>[n,(CW-86-nw)/7,'r'])],body,{z:7.5,foot:g.stats.length*2});
     y+=3;para('DE: desviación estándar. '+(g.rows.some(o=>rmBad(o.r))?STAR+' ':''),{z:7.5,c:PC.mute});
   }
   /* índice y pies */
