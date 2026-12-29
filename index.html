@@ -1713,9 +1713,10 @@ async function saveAll(){
   });
   if(noAth.length)active=slots.indexOf(noAth[0]);
   const writes=[...changed].map(a=>store.put(a));
+  showSlot(); // el formulario pasa a mostrar la pestaña activa antes de cerrar otras: si no, sus datos se copiarían encima
   // lo guardado se cierra; si no queda nada abierto, la pestaña vuelve a estar en blanco. Si el navegador no deja guardar, no se cierra
   const shut=done.length>0&&!store.failed;
-  if(shut){dropSlots(d=>done.some(o=>o[0]===d));renderPicker();if(slots.length===1&&!hasData(slots[0])&&!slotAth(slots[0]))scrollTo(0,0)}else showSlot();
+  if(shut){dropSlots(d=>done.some(o=>o[0]===d));renderPicker();if(slots.length===1&&!hasData(slots[0])&&!slotAth(slots[0]))scrollTo(0,0)}
   const empty=slots.filter(d=>!hasData(d)).length;
   let m=!n?'':n===1?(upd?'Prueba actualizada':'Prueba guardada en '+nameOf([...changed][0])):n+' pruebas guardadas';
   if(noAth.length)m+=(m?'. ':'')+'Falta elegir deportista en '+(noAth.length===1?'una pestaña':noAth.length+' pestañas');
@@ -2016,7 +2017,7 @@ function delAth(ids){
 }
 
 /* ficha del deportista: se guarda sola */
-let editId=null,fNew=null,fOld=null,fTimer=0,fMore=false;
+let editId=null,fNew=null,fPick=false,fOld=null,fTimer=0,fMore=false;
 const FTXT={fName:'name',fNac:'nac',fSexo:'sexo',fDep:'dep',fPos:'pos',fNota:'nota'};
 const fA=()=>fNew||athletes.find(a=>a.id===editId);
 const PROF=['name','peso','edad','nac','sexo','dep','pos','talla','nota','teams','pesos'];
@@ -2024,8 +2025,9 @@ const snapA=a=>JSON.stringify(PROF.map(k=>a[k]??null));
 function fSave(now){clearTimeout(fTimer);const a=fA();if(!a||fNew)return;a.updated=later(a.updated);
   const go=()=>{fTimer=0;if(athletes.includes(a))store.put(a);renderAthletes();renderHist();update();renderDList()};if(now)go();else fTimer=setTimeout(go,350)}
 const fFlush=()=>{if(fTimer)fSave(true)};
-function openFicha(id){
-  fFlush();const a=athletes.find(x=>x.id===id);fNew=a?null:{id:uid(),name:'',tests:[],teams:dTeam&&dTeam!==NONE?[dTeam]:[]};editId=a?a.id:null;fMore=false;
+// team: grupo en el que nace una ficha nueva (en «Deportistas y grupos», el que se está viendo). pick: al crearla, pasa a ser el deportista de la evaluación
+function openFicha(id,{team=view==='deportistas'?dTeam:'',pick=false}={}){
+  fFlush();const a=athletes.find(x=>x.id===id);fNew=a?null:{id:uid(),name:'',tests:[],teams:team&&team!==NONE?[team]:[]};fPick=pick;editId=a?a.id:null;fMore=false;
   fOld=snapA(fA());$('fErr').textContent='';document.querySelectorAll('#aBox details').forEach(d=>d.open=!!(a&&(d.id==='fMoreD'?a.nac||a.sexo||a.dep||a.pos||a.talla:d.id==='fNotaD'?a.nota:true)));
   renderF(true);if(!$('aBox').open)$('aBox').showModal();$('aBox').scrollTop=0;if(!a)$('fName').focus();else $('aBox').focus();
 }
@@ -2063,7 +2065,7 @@ const nameErr=(n,id)=>!n?'Escribe el nombre':athletes.some(a=>a.id!==id&&a.name.
 // Crea el deportista nuevo si el nombre vale. Devuelve false si falta algo
 function createNew(){
   if(!fNew)return true;const n=$('fName').value.trim(),e=nameErr(n,fNew.id);if(e){$('fErr').textContent=e;return false}
-  const a=fNew;fNew=null;a.name=n;athletes.push(a);editId=a.id;store.put(a);if(view==='prueba'&&!athletes.some(x=>x.id===curAth)){curAth=a.id;const s=slots[active];if(s&&!hasData(s))s.curAth=a.id}
+  const a=fNew;fNew=null;a.name=n;athletes.push(a);editId=a.id;store.put(a);if(fPick||view==='prueba'&&!ath())setAth(a.id);
   renderAthletes();update();redoD();return true;
 }
 $('aBox').addEventListener('close',()=>{
@@ -2146,14 +2148,14 @@ function renderAthPick(){
 }
 function openPick(){if(!athletes.length){openFicha(null);return}$('pQ').value='';renderAthPick();$('pBox').showModal();$('pBox').scrollTop=0;
   $('pG').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});if(matchMedia('(pointer:fine)').matches)$('pQ').focus();else $('pBox').focus()}
-const pickAth=id=>{$('pBox').close();if(id===curAth)return;$('athSel').value=id;$('athSel').onchange()};
+const pickAth=id=>{$('pBox').close();if(id!==curAth)setAth(id)};
 $('athBtn').onclick=openPick;$('pX').onclick=()=>$('pBox').close();
 $('pQ').addEventListener('input',renderAthPick);
 $('pQ').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const l=pFound();if($('pQ').value.trim()&&l.length===1)pickAth(l[0].id);else $('pQ').blur()});
 $('pG').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;pTeam=b.dataset.pg;const x=$('pG').scrollLeft;renderAthPick();$('pG').scrollLeft=x});
 $('pList').addEventListener('click',e=>{const id=e.target.closest('[data-pa]')?.dataset.pa;if(id)pickAth(id)});
 $('pBox').addEventListener('click',e=>{if(e.target===$('pBox'))$('pBox').close()});
-$('pNew').onclick=()=>{const q=$('pQ').value.trim(),n=pFound().length;$('pBox').close();openFicha(null);if(q&&!n){$('fName').value=q;fNew.name=q}};
+$('pNew').onclick=()=>{const q=$('pQ').value.trim(),n=pFound().length;$('pBox').close();openFicha(null,{team:pTeam,pick:true});if(q&&!n){$('fName').value=q;fNew.name=q}};
 
 /* editar un grupo */
 let gName=null;
@@ -2424,13 +2426,15 @@ $('legBox').addEventListener('click',e=>{
 });
 $('legCopy').onclick=()=>{readRows();const l=draft.leg,o=l==='D'?'I':'D';draft.rows=[...draft.rows.filter(r=>r.leg!==l),...rowsWithData(draft.rows.filter(r=>r.leg===o)).map(r=>({...blankRows(1)[0],load:r.load,leg:l}))];fixLegs();renderRows();update();const i=draft.rows.findIndex(seen);$('v'+i)?.focus()};
 $('athEdit').onclick=()=>{if(!ath()&&athletes.length){openPick();toast('Elige antes un deportista');return}openFicha(curAth)};
-$('athSel').onchange=()=>{
+// Cambia el deportista de la pestaña abierta. El peso escrito se borra si era de otro; si aún no había nadie elegido, se queda
+function setAth(id){
   const d=slots[active],clean=isSaved(d);
-  curAth=$('athSel').value||null;curTest=null;d.auto=false;
-  $('bw').value='';
+  if(ath())$('bw').value='';
+  curAth=id||null;curTest=null;d.auto=false;
   if(clean){draft.rows=blankRows();draft.leg='';fixLegs();$('notes').value='';$('date').value=today();renderRows()} // ya guardada: empieza de cero para el nuevo deportista
   renderAthletes();renderHist();update();renderPicker();
-};
+}
+$('athSel').onchange=()=>setAth($('athSel').value);
 $('sTabs').addEventListener('click',e=>{
   const c=e.target.closest('[data-close]'),g=e.target.closest('[data-tab]');
   if(g){activate(+g.dataset.tab);return}
