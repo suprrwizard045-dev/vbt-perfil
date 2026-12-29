@@ -225,7 +225,7 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
     <textarea id="notes" rows="2" placeholder="Condiciones, sensaciones, material…"></textarea>
     <div class="rowbtns">
       <button class="pri" id="saveTest">Guardar prueba</button>
-      <button class="sec" id="xlsTest">Exportar a Excel</button>
+      <button class="sec" id="xpTest">Exportar</button>
       <button id="shareBtn">Compartir imagen</button>
     </div>
   </div>
@@ -298,6 +298,7 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
   <p class="hint" style="margin:12px 0 0">Las 10 últimas evaluaciones. Toca el nombre para abrirla en Evaluación, o marca varias y pulsa «Comparar seleccionadas».</p>
   <ul id="hList"></ul>
   <div class="hBar"><button class="pri" id="hCmpBtn">Comparar seleccionadas</button><button id="hSelClear">Quitar selección</button><span class="hint" id="hSelInfo"></span></div>
+  <div class="rowbtns"><button class="sec" id="xpHist">Exportar pruebas</button></div>
 </section>
 <section class="band"><div class="wrap">
   <div class="onlyApp" id="dvPanel"><div id="dvBox" hidden style="margin-bottom:28px">
@@ -308,14 +309,14 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
   <h2>Archivo con tus datos</h2>
   <p style="margin:0" id="bkInfo"></p>
   <p class="hint" id="bkPend" style="color:var(--red);margin:4px 0 0" hidden></p>
-  <div class="rowbtns"><button class="pri" id="bkOut">Descargar archivo con los datos</button><button class="sec" id="xlsAll">Descargar todas en Excel</button><button id="bkEmpty">Descargar herramienta vacía</button></div>
+  <div class="rowbtns"><button class="pri" id="bkOut">Descargar archivo con los datos</button><button id="bkEmpty">Descargar herramienta vacía</button></div>
   <p class="hint">El archivo .html lleva la herramienta y los datos juntos: ábrelo en cualquier dispositivo y estará todo. Para pasar la herramienta a otra persona sin tus deportistas, usa la vacía.</p>
   <div style="margin-top:14px;max-width:340px">
     <label for="bkIn">Añadir datos de otro archivo</label>
-    <input id="bkIn" type="file" accept=".html,.htm,.json,text/html,application/json">
+    <input id="bkIn" type="file" accept=".html,.htm,.json,.csv,text/html,application/json,text/csv,application/vnd.ms-excel">
   </div>
   <p id="bkRes" role="status" style="margin:10px 0 0;font-weight:600" hidden></p>
-  <p class="hint">No se borra ni se duplica nada: las evaluaciones repetidas se saltan y, si una se modificó, queda la versión más reciente. También admite las copias .json antiguas.</p>
+  <p class="hint">No se borra ni se duplica nada: las evaluaciones repetidas se saltan y, si una se modificó, queda la versión más reciente. También admite los CSV que te pase otra persona desde «Exportar» y las copias .json antiguas.</p>
 </div></section>
 </div>
 <div id="subC" hidden>
@@ -388,8 +389,8 @@ select.dsel{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
 <section class="band"><div class="wrap">
   <h2>Tabla comparativa</h2>
   <div class="scroll"><table id="cmpTable"></table></div>
-  <div class="rowbtns"><button class="sec" id="xlsCmp">Exportar a Excel</button></div>
-  <p class="hint">El Excel se abre con esta misma comparación en la hoja «Comparar» (hasta 8 pruebas), con todas las cargas y velocidades de cada una.</p>
+  <div class="rowbtns"><button class="sec" id="xpCmp">Exportar</button></div>
+  <p class="hint">Salen marcadas las pruebas de esta comparación. El Excel se abre con ella en la hoja «Comparar» (hasta 8 pruebas).</p>
 </div></section>
 </div>
 </div>
@@ -442,12 +443,12 @@ select.dsel{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
       <input id="dGQ" type="search" placeholder="Buscar…" autocomplete="off" aria-label="Buscar grupo">
       <div class="dHead"><button class="lk" id="gOrd" hidden>Ordenar</button></div>
       <div id="dChips" aria-label="Filtrar deportistas por grupo" role="group"></div>
-      <div id="dGroup" hidden><button id="dGEdit">Editar</button><button id="dGEval">Evaluar</button><button id="dGCmp">Comparar</button></div>
+      <div id="dGroup" hidden><button id="dGEdit">Editar</button><button id="dGEval">Evaluar</button><button id="dGCmp">Comparar</button><button id="dGExp">Exportar</button></div>
     </div>
   </div>
   <div id="dBar" hidden>
     <div class="dBarT"><b id="dBarN"></b><button class="lk" id="dAll"></button></div>
-    <div class="g2"><select id="dAddG" aria-label="Añadir los seleccionados a un grupo"></select><select id="dRemG" aria-label="Quitar los seleccionados de un grupo"></select><button id="dEvalS">Evaluar</button><button id="dDelS">Borrar</button></div>
+    <div class="g2"><select id="dAddG" aria-label="Añadir los seleccionados a un grupo"></select><select id="dRemG" aria-label="Quitar los seleccionados de un grupo"></select><button id="dEvalS">Evaluar</button><button id="dExpS">Exportar</button><button id="dDelS" style="grid-column:1/-1">Borrar</button></div>
   </div>
 </section>
 </div>
@@ -539,6 +540,50 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
   <div class="scroll"><table id="tCmp"></table></div>
   <p class="hint">Si las unes, queda una ficha con las pruebas, los pesos y las notas de las dos. Cuando un dato no coincide, se queda el de la ficha modificada más tarde y el otro se apunta en las notas. No se puede deshacer.</p>
   <div class="rowbtns"><button class="sec" id="tNo">Son personas distintas</button><button id="tYes">Es la misma: unir</button><button id="tLater">Decidir luego</button></div></dialog>
+<style>
+#xBox{width:min(600px,100vw)}#xBox[open]{display:flex;flex-direction:column}#xBox .shB{flex:1}#xBox .shF{align-items:center;flex-wrap:wrap}#xBox .shF p{flex:1 1 100%;margin:0}
+.xSt{font-size:16px;font-weight:600;color:var(--ink);margin:18px 0 6px;padding:0}#xBox fieldset{border:0;margin:0;padding:0}
+.xF{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.xF label,.xO label{display:flex;align-items:flex-start;gap:8px;margin:0;color:var(--ink);cursor:pointer;font-size:15px;line-height:1.3}
+.xF label{border:1px solid var(--line);border-radius:8px;padding:10px}.xF label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.xF b,.xF small{display:block}.xF small{color:var(--mute);font-weight:400;font-size:13px;margin-top:2px}
+#xBox input[type=checkbox],#xBox input[type=radio]{width:22px;height:22px;min-height:22px;flex:none;margin:0;accent-color:var(--red)}
+@media(max-width:520px){.xF{grid-template-columns:minmax(0,1fr)}}
+.xO{display:grid;gap:10px;margin-top:12px}.xO:empty{display:none}.xO .xR{margin-left:30px;display:grid;gap:10px}
+.xBar{display:flex;justify-content:space-between;align-items:center;gap:4px 14px;flex-wrap:wrap;margin-top:8px}
+#xList{border-top:1px solid var(--line)}
+.xa{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.xa label,.xt label{flex:1;display:flex;align-items:center;gap:12px;margin:0;padding:9px 2px;min-height:48px;color:var(--ink);font-size:16px;cursor:pointer;overflow-wrap:anywhere}
+.xa b{display:block;font-weight:600}.xa small,.xt small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.xa button{border:0;width:48px;padding:0;display:grid;place-items:center}.xa button svg{transition:transform .15s}.xa button[aria-expanded=true] svg{transform:rotate(180deg)}
+.xt{padding-left:34px;border-bottom:1px solid var(--line)}.xt label{font-weight:500;font-size:15px;min-height:44px;padding:7px 2px}
+#iMap .im{border-bottom:1px solid var(--line);padding:12px 0}#iMap .im b,#iMap .im small{display:block}#iMap .im small{color:var(--mute);margin-bottom:6px}
+</style>
+<dialog class="sh" id="xBox" aria-labelledby="xT" tabindex="-1">
+  <div class="shT"><h2 id="xT">Exportar pruebas</h2><button class="x" id="xX" aria-label="Cerrar">×</button></div>
+  <div class="shB">
+    <fieldset><legend class="xSt">1. Formato</legend><div class="xF">
+      <label><input type="radio" name="xFmt" value="pdf"><span><b>PDF</b><small>Informe con gráficas, tablas y notas</small></span></label>
+      <label><input type="radio" name="xFmt" value="xlsx"><span><b>Excel</b><small>Libro con las fórmulas activas</small></span></label>
+      <label><input type="radio" name="xFmt" value="csv"><span><b>CSV</b><small>Para otra persona que tenga la app</small></span></label></div></fieldset>
+    <div class="xO" id="xOpt"></div>
+    <h3 class="xSt">2. Pruebas</h3>
+    <div class="g2">
+      <div><label for="xTeam" style="margin-top:0">Grupo</label><select id="xTeam"></select></div>
+      <div><label for="xEx" style="margin-top:0">Ejercicio</label><select id="xEx"></select></div>
+      <div><label for="xD1">Desde</label><input id="xD1" type="date"></div>
+      <div><label for="xD2">Hasta</label><input id="xD2" type="date"></div>
+    </div>
+    <label for="xQ">Buscar deportista</label><input id="xQ" type="search" placeholder="Nombre…" autocomplete="off">
+    <div class="xBar"><button class="lk" id="xAll"></button><button class="lk" id="xLast">Solo la última de cada uno</button><button class="lk" id="xNone">Quitar todas</button></div>
+    <div id="xList"></div>
+  </div>
+  <div class="shF"><p class="hint" id="xInfo" role="status"></p><button class="pri" id="xGo">Exportar</button></div>
+</dialog>
+<dialog class="pop" id="iBox" aria-labelledby="iT"><h2 id="iT">¿Son las mismas personas?</h2>
+  <p class="hint" style="margin:0">En tu aplicación ya hay fichas con estos nombres. Di dónde van las pruebas del archivo: no se junta nada sin que lo confirmes.</p>
+  <div id="iMap"></div><div class="er" id="iErr" role="alert"></div>
+  <div class="rowbtns"><button class="pri" id="iOk">Añadir</button><button id="iNo">Cancelar</button></div></dialog>
 <dialog class="pop" id="oBox" aria-label="Ordenar grupos"><h2>Ordenar grupos</h2><ul class="ls" id="oList"></ul><div class="rowbtns"><button class="pri" id="oOk">Listo</button></div></dialog>
 <dialog class="pop" id="nBox" aria-label="Nuevo grupo"><h2>Nuevo grupo</h2><label for="nN">Nombre</label><input id="nN" autocomplete="off" placeholder="Ej. Sub-18"><div class="er" id="nErr" role="alert"></div><div class="rowbtns"><button class="pri" id="nOk">Crear</button><button id="nNo">Cancelar</button></div></dialog>
 
@@ -547,6 +592,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 .gui{padding-top:22px;padding-bottom:34px;max-width:860px}
 .gHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .gHead h2{margin:0;font-size:28px}
+.gui h3{font-size:16px;margin:18px 0 6px}
 .gui details{border-bottom:1px solid var(--line)}
 .gui summary{cursor:pointer;font-weight:600;font-size:18px;padding:14px 4px;min-height:52px}
 .gui summary:focus-visible{outline:3px solid var(--slate)}
@@ -627,9 +673,22 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <p><b>Para no perder datos:</b></p>
 <ol><li>Pulsa «Guardar todas» al terminar cada sesión.</li><li>Comprueba que arriba no queda ningún aviso en rojo.</li><li>Guarda el archivo en una carpeta con copia, como Drive u OneDrive.</li></ol></div></div></details>
   <details><summary>Pasar el archivo a otra persona u otro dispositivo</summary><div><p>Envía el archivo .html y ya está: quien lo abra verá tus deportistas y tus pruebas. Lleva todo lo que hay en las fichas, notas incluidas, así que envíalo solo a quien deba verlos. Si solo quieres pasar la herramienta, usa Historial › <b>Descargar herramienta vacía</b>. Si compartes el artifact, no se ven tus datos.</p>
+<p>Para pasar solo algunas pruebas, usa <b>Exportar</b> › CSV.</p>
 <p>Cada archivo es independiente: los cambios de uno no le llegan al otro. Para juntar dos, abre uno y elige el otro en Historial › «Añadir datos de otro archivo». Se suma lo que falte, sin borrar ni duplicar. Dos deportistas con el mismo nombre se tratan como la misma persona, salvo que ya haya varios con ese nombre: entonces se añade una ficha aparte. Una evaluación que borraste vuelve si está en el otro archivo.</p>
 <div class="rowbtns"><button id="gBk">Descargar archivo con los datos</button></div></div></details>
-  <details><summary>Excel</summary><div><p><b>Exportar a Excel</b> crea un libro sin macros, con funciones equivalentes y las fórmulas activas. Lleva la evaluación abierta, las demás pestañas con datos, todas las pruebas guardadas con sus cargas y velocidades, los deportistas y los grupos. <b>Plantilla Excel vacía</b> da el mismo libro sin datos. En Historial, <b>Descargar todas en Excel</b> saca el historial completo.</p>
+  <details id="gExp"><summary>Exportar en PDF, Excel y CSV</summary><div><p>Pulsa <b>Exportar</b> en Evaluación, Historial, Comparar o Deportistas y grupos. En la ventana eliges el formato y marcas las pruebas: una sola, varias de distintos deportistas o las de un grupo entero. Puedes filtrar por grupo, ejercicio, fechas y nombre: lo que ya has marcado sigue marcado al cambiar los filtros.</p>
+<h3>PDF</h3>
+<p>Un informe para imprimir o enviar. Cada deportista empieza en una hoja nueva, con sus datos, las notas de su ficha, su evolución si hay varias pruebas del mismo ejercicio y, de cada prueba, la gráfica, los resultados, las cargas, la tabla de %1RM y las notas. Al final va la comparación entre deportistas, una por cada ejercicio y velocidad que compartan al menos dos. Puedes quitar las notas y la comparación.</p>
+<dl><dt>Con qué se compara</dt><dd>Con la última prueba seleccionada de cada uno, y así cada deportista cuenta una vez, o con todas las seleccionadas. Entonces la media cuenta cada prueba y pesa más quien tiene más.</dd>
+<dt>Cambio</dt><dd>En la evolución, de la primera a la última prueba seleccionada.<span class="fx">Cambio = valor de la última − valor de la primera</span><span class="fx">Cambio (%) = (valor de la última / valor de la primera − 1) × 100</span><span class="ej">De 100 a 107 kg: +7 kg y +7 %.</span></dd>
+<dt>Media y desviación estándar (DE)</dt><dd>La DE dice cuánto se separan los deportistas de la media. En la sentadilla búlgara se calculan aparte para cada pierna.<span class="fx">Media = suma de los valores / número de valores</span><span class="fx">DE = √(suma de (valor − media)² / (número de valores − 1))</span><span class="ej">1RM / peso de 1,20, 1,40 y 1,60: media 1,40 y DE √(0,08 / 2) = 0,20.</span></dd></dl>
+<h3>CSV</h3>
+<p>Para pasar pruebas a otra persona que tenga la aplicación. Quien lo recibe lo elige en Historial › «Añadir datos de otro archivo». Lleva una fila por carga, con los datos de la ficha y sus grupos, y sirve en Performance Lab y en VBT Perfil.</p>
+<ul><li><b>Notas:</b> no van, salvo que marques «Incluir las notas».</li>
+<li><b>Mismo nombre:</b> si quien lo recibe ya tiene una ficha con ese nombre, la aplicación le pregunta si es la misma persona. No junta nada sin confirmarlo.</li>
+<li><b>Sin duplicados:</b> si se añade dos veces, las pruebas repetidas se saltan. De una prueba modificada queda la versión más reciente.</li></ul>
+<h3>Excel</h3>
+<p>Un libro sin macros, con funciones equivalentes y las fórmulas activas. Lleva las pruebas elegidas con sus cargas y velocidades, sus deportistas y sus grupos. <b>Plantilla Excel vacía</b>, en Evaluación, da el mismo libro sin datos.</p>
 <dl><dt>Evaluación</dt><dd>Rellena las celdas amarillas. Debajo están las cargas de la prueba anterior: copia A27:A38 y pégala como valores en A11 para repetirlas. En J6 eliges otra prueba de referencia.</dd>
 <dt>Varios a la vez</dt><dd>Un bloque por deportista, hasta 8.</dd>
 <dt>Guardar</dt><dd>Copia la fila entera y pégala en la primera fila libre de «Registro» con Pegado especial › Valores. Se guarda cada carga, no solo el resumen.</dd>
@@ -638,7 +697,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <p>Lo que cambies en el Excel no vuelve a esta página. Caben 300 pruebas y 100 deportistas.</p></div></details>
   <details><summary>Si algo no va</summary><div><dl><dt>No sale la 1RM</dt><dd>Hacen falta 2 cargas con la velocidad elegida (VMP o VM), con «Usar» marcado, y una MVT.</dd>
 <dt>«La recta no corta la MVT»</dt><dd>La velocidad no baja al subir la carga, o hay un dato mal escrito.</dd>
-<dt>No se descarga el Excel</dt><dd>En algunas versiones de la app de Claude no se pueden guardar archivos: abre la página en el navegador, en claude.ai.</dd>
+<dt>No se descarga el archivo</dt><dd>En algunas versiones de la app de Claude no se pueden guardar archivos: abre la página en el navegador, en claude.ai.</dd>
 <dt>No veo mis pruebas</dt><dd>Comprueba que la abres igual que siempre: misma cuenta, o mismo navegador y dispositivo si usas el archivo .html.</dd>
 <dt>Excel muestra celdas vacías</dt><dd>Las fórmulas se calculan al abrirlo en Excel. Algunas vistas previas del móvil no lo hacen.</dd></dl></div></details>
 </section>
@@ -1844,9 +1903,9 @@ function renderCmp(){
   $('cmpBars').innerHTML=bs.length?bs.map(o=>`<div class="bar"><span class="n" title="${esc(o.label)}">${esc(o.label)}</span><div class="t"><div class="f" style="width:${Math.max(2,Math.abs(o.m[mk])/mx*100).toFixed(1)}%;background:${o.color};opacity:.35"></div><span class="v">${fmt(o.m[mk],md)}</span></div></div>`).join(''):'<p class="hint">Sin datos para esta métrica.</p>';
   drawCmp(sel);renderPick();
 }
-function drawCmp(sel){
-  if(!window.Chart||$('viewH').hidden||$('subC').hidden)return;
-  const c=colors(),ax=$('cmpX').value,vt=$('cmpV').value,pow=$('cmpG').value==='p',ds=[];
+// Gráfica con varias pruebas a la vez, en la pantalla y en el PDF. ax: eje horizontal; pow: curva de potencia
+function cmpCfg(sel,{ax,vt,pow},c){
+  const ds=[];
   const AX={rel:['Carga / peso corporal (kg/kg)','kg/kg',2],pct:['%1RM','%',0],kg:['Carga (kg)','kg',1]}[ax];
   let xmax=ax==='pct'?100:0;
   sel.forEach(o=>{
@@ -1868,11 +1927,15 @@ function drawCmp(sel){
     }
   });
   const step=ax==='rel'?.25:5;
-  const cfg={type:'scatter',data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,
+  return{type:'scatter',data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,
     plugins:{legend:{position:'bottom',labels:{color:c.ink,font:FONT,usePointStyle:true,boxWidth:8,filter:i=>!i.text.endsWith(' · cargas')}},
       tooltip:{callbacks:{label:t=>`${t.dataset.label.replace(' · cargas','')}: ${pow?fmt(t.parsed.y,2)+' W/kg':fmt(t.parsed.y,3)+' m/s'} @ ${fmt(t.parsed.x,AX[2])} ${AX[1]}`}}},
     scales:{x:{type:'linear',min:0,max:Math.max(step,Math.ceil(xmax*1.04/step)*step),title:{display:true,text:AX[0],color:c.ink,font:FONT},ticks:{color:c.mute,font:FONT},grid:{color:c.line}},
       y:{min:0,title:{display:true,text:pow?'Potencia media (W/kg)':vt+' (m/s)',color:c.ink,font:FONT},ticks:{color:c.mute,font:FONT},grid:{color:c.line}}}}};
+}
+function drawCmp(sel){
+  if(!window.Chart||$('viewH').hidden||$('subC').hidden)return;
+  const cfg=cmpCfg(sel,{ax:$('cmpX').value,vt:$('cmpV').value,pow:$('cmpG').value==='p'},colors());
   if(cmpChart){cmpChart.data=cfg.data;cmpChart.options=cfg.options;cmpChart.update('none')}else cmpChart=new Chart($('cmpChart'),cfg);
 }
 
@@ -1906,7 +1969,7 @@ function fillHFilters(){
 function renderBk(){
   const n=athletes.reduce((k,a)=>k+(a.tests||[]).length,0),g=allTeams().length,p=slots.filter(pending).length,pl=(k,a,b)=>k+' '+(k===1?a:b);
   $('bkInfo').textContent=athletes.length?`Incluye todo el historial, sin filtros: ${pl(n,'evaluación','evaluaciones')}, ${pl(athletes.length,'deportista','deportistas')} y ${pl(g,'grupo','grupos')}.`:'Aún no hay datos.';
-  $('bkOut').disabled=!athletes.length;$('xlsAll').disabled=!n;
+  $('bkOut').disabled=!athletes.length;$('xpHist').disabled=!n;
   $('bkPend').hidden=!p;$('bkPend').textContent=p===1?'Hay 1 evaluación sin guardar: va en el archivo como pestaña pendiente, pero no en el historial.':`Hay ${p} evaluaciones sin guardar: van en el archivo como pestañas pendientes, pero no en el historial.`;
 }
 function renderHList(){
@@ -1999,7 +2062,7 @@ function renderDList(){
   const tw=demo?[]:twins(),tn=new Set(tw.map(([a])=>low(a.name))).size;$('dTwin').hidden=!tw.length;
   if(tw.length)$('dTwinT').textContent=tn===1?`Hay ${new Set(tw.flat()).size} fichas con el nombre «${tw[0][0].name.trim()}». No se han unido: di si son la misma persona.`:`Hay ${tn} nombres repetidos en fichas distintas. No se han unido: di si son la misma persona.`;
   const g=dTeam&&dTeam!==NONE?dTeam:'',n=g?members(g).length:0;
-  dGrp.hidden=!g;if(g){[...$('dChips').children].find(b=>b.dataset.gc===g)?.after(dGrp);$('dGEval').disabled=!n;$('dGCmp').disabled=!members(g).some(a=>(a.tests||[]).length)}
+  dGrp.hidden=!g;if(g){[...$('dChips').children].find(b=>b.dataset.gc===g)?.after(dGrp);$('dGEval').disabled=!n;$('dGCmp').disabled=$('dGExp').disabled=!members(g).some(a=>(a.tests||[]).length)}
   const list=dRows();
   $('dList').innerHTML=list.length?list.map(a=>{const w=a.peso>0?fmt(a.peso,1)+' kg':'Sin peso',ag=ageOf(a),l=lastTest(a);
     return`<button type="button" data-ed="${esc(a.id)}" ${dMulti?`role="checkbox" aria-checked="${dSel.has(a.id)}"`:''}>${dMulti?`<span class="ck">${dSel.has(a.id)?'✓':''}</span>`:''}<span class="dm"><b>${esc(nameOf(a))}</b><small>${esc([w,fin(ag)?ag+' años':''].filter(Boolean).join(' · '))}<span class="wd">${esc(['',a.dep,l?'Última prueba '+fdate(l.date):'Sin pruebas'].filter((x,i)=>x||!i).join(' · '))}</span></small>${(a.teams||[]).length&&(a.teams.length>1||a.teams[0]!==g)?`<span class="gt">${ts.filter(t=>inTeam(a,t)&&t!==g).map(t=>`<span title="${esc(t)}">${dot(t)}<b>${esc(t)}</b></span>`).join('')}</span>`:''}</span>${dMulti?'':'<span class="cv" aria-hidden="true">›</span>'}</button>`}).join('')
@@ -2011,7 +2074,7 @@ function renderDList(){
     $('dBarN').textContent=s?s+(s===1?' seleccionado':' seleccionados'):'Toca los que quieras';$('dAll').textContent=all?'Quitar todos':'Todos los de la lista';
     $('dAddG').innerHTML='<option value="">Añadir a un grupo…</option>'+ts.map(t=>`<option value="g${esc(t)}">${esc(t)}</option>`).join('')+'<option value="+">+ Crear grupo nuevo…</option>';
     $('dRemG').innerHTML='<option value="">Quitar de un grupo…</option>'+has.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
-    ['dAddG','dEvalS','dDelS'].forEach(i=>$(i).disabled=!s);$('dRemG').disabled=!has.length;
+    ['dAddG','dEvalS','dDelS'].forEach(i=>$(i).disabled=!s);$('dExpS').disabled=!sel.some(a=>(a.tests||[]).length);$('dRemG').disabled=!has.length;
   }
 }
 function renderD(){fillTeams();renderDList();if($('tBox').open)renderT();if($('aBox').open)renderF();if($('gBox').open)renderG();if($('oBox').open)renderO()}
@@ -2238,13 +2301,14 @@ $('dFil').onclick=()=>{dTeam='';renderDList();$('dQ').focus({preventScroll:true}
 $('dList').addEventListener('click',e=>{const id=e.target.closest('[data-ed]')?.dataset.ed;if(!id)return;if(!dMulti){openFicha(id);return}if(!dSel.delete(id))dSel.add(id);renderDList();[...$('dList').querySelectorAll('[data-ed]')].find(b=>b.dataset.ed===id)?.focus()});
 $('gNew').onclick=()=>askTeam(n=>{dTeam=n;$('dGQ').value='';redoD();if(athletes.length)openGroup(n);else toast('Grupo creado: '+n)});
 $('gOrd').onclick=()=>{renderO();$('oBox').showModal()};
-$('dGEdit').onclick=()=>openGroup(dTeam);$('dGEval').onclick=()=>evalMany(members(dTeam));$('dGCmp').onclick=()=>compareTeam(dTeam);
+$('dGEdit').onclick=()=>openGroup(dTeam);$('dGEval').onclick=()=>evalMany(members(dTeam));$('dGCmp').onclick=()=>compareTeam(dTeam);$('dGExp').onclick=()=>exportOf(members(dTeam),{team:dTeam});
 $('dMul').onclick=()=>{if(dMulti)endMulti();else dMulti=true;renderDList()};
 $('dAll').onclick=()=>{const l=dRows(),all=l.every(a=>dSel.has(a.id));l.forEach(a=>all?dSel.delete(a.id):dSel.add(a.id));renderDList()};
 const many=(t,on)=>{const r=setMembers([...dSel],t,on);toast(r.n?(r.n===1?'1 deportista ':r.n+' deportistas ')+(on?'en ':'fuera de ')+t:'Ya estaba hecho',6000,r.n?r.undo:null)};
 $('dAddG').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v==='+')askTeam(n=>many(n,true));else if(v)many(v.slice(1),true)});
 $('dRemG').addEventListener('change',e=>{const v=e.target.value;if(v)many(v,false)});
 $('dEvalS').onclick=()=>evalMany(athletes.filter(a=>dSel.has(a.id)).sort(byName));
+$('dExpS').onclick=()=>exportOf(athletes.filter(a=>dSel.has(a.id)));
 $('dDelS').onclick=e=>{const n=dSel.size;confirmBtn(e.target,'¿Borrar '+n+' y sus pruebas? Toca otra vez',()=>{const ids=[...dSel];endMulti();delAth(ids)})};
 addEventListener('pagehide',fFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)fFlush()});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.contains($('toast')))document.body.append($('toast'))}));
@@ -2305,28 +2369,29 @@ function cellXml(ref,s,v){
 }
 // En el Excel no hay selector de pierna: cada una va como un ejercicio con su nombre
 const split=t=>legsOf(t).length?legsOf(t).map(l=>({...t,leg:l,exName:t.exName+(l?' · '+LEG[l]:''),rows:t.rows.filter(r=>(r.leg||'')===l)})):[t];
-async function exportXlsx(fromCmp){
-  const whole=fromCmp==='all';if(whole)fromCmp=false;
-  if(!window.XLSX_B64||!window.JSZip){toast('Falta el generador de Excel');return}
+const xBw=(a,t)=>{const w=bwOf(a,t);return fin(w)?w:null};
+// sel: pruebas elegidas, [{a,t,dr}]. fromCmp: con las opciones de «Comparar»
+async function exportXlsx(sel,fromCmp){
+  if(!window.XLSX_B64||!window.JSZip){toast('Falta el generador de Excel');return false}
   toast('Preparando el Excel…');
   try{
-    syncSlot();
-    const T0=split(testFromForm()),t=T0.find(x=>x.leg===draft.leg)||T0[0],a=ath(),zip=await JSZip.loadAsync(XLSX_B64,{base64:true}),F=n=>`xl/worksheets/sheet${n}.xml`;
+    // la que abre el libro: la evaluación abierta o, si no va, la más reciente del ejercicio que comparten más deportistas
+    const main=sel.find(o=>o.dr)||[...xGroups(sel)[0].items].sort((p,q)=>byDate(p.t,q.t))[0],T0=split(main.t),t=T0[0],a=main.a,zip=await JSZip.loadAsync(XLSX_B64,{base64:true}),F=n=>`xl/worksheets/sheet${n}.xml`;
     const edit=async(n,cells)=>{let x=await zip.file(F(n)).async('string');cells.forEach(([r,v])=>{x=setC(x,r,v)});zip.file(F(n),x)};
     const loads=(t,ref)=>{const o=[];for(let i=0;i<MAXROWS;i++){const r=t.rows[i]||{};KEYS.forEach((k,b)=>o.push([ref(b,i),num(r[k])]));o.push([ref(5,i),r.inc===false?'No':'Sí'])}return o};
-    // 1 Evaluación: la pestaña abierta
-    await edit(1,[['B3',a?nameOf(a):''],['B4',t.exName],['B5',serial(t.date)],['C6',t.mvt],['B7',t.vtype],['B8',t.notes],['B9',t.peso],['J7',showPrev?'Sí':'No'],...loads(t,(b,i)=>colL(1+b)+(11+i))]);
-    // 2 Varios a la vez: todas las pestañas con datos
-    const every=(slots.length>1||T0.length>1?slots:[]).filter(d=>hasData(d)&&slotAth(d)).flatMap(d=>split(testFromState(d)).map(x=>[d,x])),two=every.slice(0,8),tabs=two.map(x=>x[0]);
+    // 1 Evaluación
+    await edit(1,[['B3',a?nameOf(a):''],['B4',t.exName],['B5',serial(t.date)],['C6',t.mvt],['B7',t.vtype],['B8',t.notes],['B9',xBw(a,t)],['J7',showPrev?'Sí':'No'],...loads(t,(b,i)=>colL(1+b)+(11+i))]);
+    // 2 Varios a la vez: la última de cada deportista en ese ejercicio
+    const near=xLatest(sel.filter(o=>o.a&&exKey(o.t)===exKey(main.t)&&tv(o.t)===tv(main.t))),every=(near.length>1||T0.length>1?near:[]).flatMap(o=>split(o.t).map(x=>[o.a,x])),two=every.slice(0,8),tabs=two.map(x=>x[0]);
     if(tabs.length){
       const T=two.map(x=>x[1]),c=T[0],cells=[['B3',c.exName],['B4',serial(c.date)],['B5',c.vtype],['B6',c.mvt]];
       tabs.forEach((d,j)=>{const x=T[j],r=8+j*12,oe=x.exName!==c.exName,om=oe||x.mvt!==c.mvt;
-        cells.push(['B'+r,nameOf(slotAth(d))],['U'+(r+1),oe?x.exName:''],['U'+(r+2),x.date!==c.date?serial(x.date):null],['U'+(r+3),x.vtype!==c.vtype?x.vtype:''],['U'+(r+4),om?x.mvt:null],['U'+(r+5),x.peso],['U'+(r+6),x.notes],
+        cells.push(['B'+r,nameOf(d)],['U'+(r+1),oe?x.exName:''],['U'+(r+2),x.date!==c.date?serial(x.date):null],['U'+(r+3),x.vtype!==c.vtype?x.vtype:''],['U'+(r+4),om?x.mvt:null],['U'+(r+5),xBw(d,x)],['U'+(r+6),x.notes],
           ...loads(x,(b,i)=>colL(2+i)+(r+2+b)))});
       await edit(2,cells);
     }
-    // 6 Registro: todas las pruebas guardadas, con todas sus cargas
-    const all=[];athletes.forEach(a=>(a.tests||[]).forEach(t=>split(t).forEach(x=>all.push([a,x]))));
+    // 6 Registro: las pruebas elegidas, con todas sus cargas. Una sin guardar y sin deportista solo va en «Evaluación»
+    const all=sel.filter(o=>o.a).flatMap(({a,t})=>split(t).map(x=>[a,x]));
     all.sort((p,q)=>byName(p[0],q[0])||(p[1].date||'').localeCompare(q[1].date||''));
     const list=all.length>300?[...all].sort((p,q)=>byDate(p[1],q[1])).slice(0,300):all; // si no caben, las más recientes
     let h=await zip.file(F(6)).async('string');
@@ -2336,29 +2401,411 @@ async function exportXlsx(fromCmp){
     zip.file(F(6),h);
     // 5 Comparar
     const seen={},label=new Map(list.map(([a,t])=>{const l=[nameOf(a),fdate(t.date)==='—'?'sin fecha':fdate(t.date),t.exName,tv(t)].join(' · '),n=seen[l]=(seen[l]||0)+1;return[t.id+(t.leg||''),l+(n>1?` (${n})`:'')]}));
-    const ser=fromCmp?cmpRows().map(o=>({t:o.t.id+(o.leg||''),n:split(o.t).find(x=>(x.leg||'')===(o.leg||''))?.exName})):[],ce=fromCmp?ser[0]?.n||$('cmpEx').selectedOptions[0]?.textContent:t.exName;
-    const cells=[['B3',ce||t.exName],['B4',fromCmp?$('cmpV').value:t.vtype],['B7',ser.length?'Elegidas a mano':'Última de cada deportista'],
+    const mine=new Set(sel.map(o=>o.k)),ser=fromCmp?cmpRows().filter(o=>mine.has(xKey(o.a,o.t))).map(o=>({t:o.t.id+(o.leg||''),n:split(o.t).find(x=>(x.leg||'')===(o.leg||''))?.exName})):[],ce=ser[0]?.n||t.exName;
+    const cells=[['B3',ce||t.exName],['B4',ser.length?$('cmpV').value:t.vtype],['B7',ser.length?'Elegidas a mano':'Última de cada deportista'],
       ['B8',{rel:'Carga / peso corporal',pct:'%1RM',kg:'Carga (kg)'}[$('cmpX').value]],
       ['B9',{rel:'1RM / peso (kg/kg)',prel:'Pmax / peso (W/kg)',rm:'1RM (kg)',Pmax:'Pmax (W)',V0:'V0 (m/s)',L0:'L0 (kg)',slope:'Pendiente (kg·s/m)',r2:'R²',Lp:'Carga Pmax (kg)',LpPct:'Carga Pmax (%1RM)',rom:'ROM medio (cm)'}[$('cmpM').value]]];
     ser.slice(0,8).forEach((x,i)=>cells.push(['B'+(12+i),label.get(x.t)||'']));
     await edit(5,cells);
     // 7 Deportistas y grupos
-    const dep=[];athletes.slice().sort(byName).slice(0,100).forEach((a,i)=>dep.push(['A'+(2+i),nameOf(a)],['B'+(2+i),(a.teams||[]).join(', ')],['C'+(2+i),a.peso],['D'+(2+i),fin(ageOf(a))?ageOf(a):null]));
-    allTeams().slice(0,30).forEach((g,i)=>dep.push(['H'+(2+i),g]));
+    const who=athletes.filter(a=>sel.some(o=>o.a===a)),dep=[];who.sort(byName).slice(0,100).forEach((a,i)=>dep.push(['A'+(2+i),nameOf(a)],['B'+(2+i),(a.teams||[]).join(', ')],['C'+(2+i),a.peso],['D'+(2+i),fin(ageOf(a))?ageOf(a):null]));
+    allTeams().filter(g=>who.some(a=>inTeam(a,g))).slice(0,30).forEach((g,i)=>dep.push(['H'+(2+i),g]));
     await edit(7,dep);
     // 8 Ejercicios: añade los escritos a mano, con su última MVT, para poder elegirlos en los desplegables
     const own=new Map();
-    [...all.map(x=>x[1]).sort((p,q)=>(p.date||'').localeCompare(q.date||'')),...slots.filter(hasData).flatMap(d=>split(testFromState(d)))].forEach(t=>{if((t.exId==='custom'||t.leg)&&t.exName)own.set(t.exName,fin(t.mvt)?t.mvt:own.get(t.exName)??null)});
+    [...all.map(x=>x[1]).sort((p,q)=>(p.date||'').localeCompare(q.date||'')),...T0].forEach(t=>{if((t.exId==='custom'||t.leg)&&t.exName)own.set(t.exName,fin(t.mvt)?t.mvt:own.get(t.exName)??null)});
     const more=[...own].filter(([n])=>!EX.some(e=>e[1]===n)).slice(0,59-EX.length);
     if(more.length)await edit(8,more.flatMap(([n,v],i)=>[['A'+(2+EX.length+i),n],['B'+(2+EX.length+i),v]]));
     const blob=await zip.generateAsync({type:'blob',mimeType:XMIME,compression:'DEFLATE'});
-    await saveFile(whole?`Historial_CV_completo_${today()}.xlsx`:fromCmp?`Comparativa_CV_${safe(ce)}_${today()}.xlsx`:`Perfil_CV_${safe(a?.name)}_${safe(t.exName)}_${t.date}.xlsx`,blob);
-    if(every.length>8&&!fromCmp&&!whole)toast(`En «Varios a la vez» caben 8 perfiles y hay ${every.length}: se han incluido los 8 primeros`,7000);
-    else if(athletes.length>100)toast('En el Excel caben 100 deportistas: se han incluido los 100 primeros por orden alfabético',6000);
+    if(!await saveFile((ser.length?`Comparativa_CV_${safe(ce)}_${today()}`:xFile(sel,sel.length===1?'Perfil_CV':'Pruebas_CV'))+'.xlsx',blob))return false;
+    if(every.length>8&&!ser.length)toast(`En «Varios a la vez» caben 8 perfiles y hay ${every.length}: se han incluido los 8 primeros. En «Registro» están todos`,7000);
+    else if(who.length>100)toast('En el Excel caben 100 deportistas: se han incluido los 100 primeros por orden alfabético',6000);
     else if(all.length>300)toast('En el Excel caben 300 pruebas: se han incluido las más recientes',6000);
     else if(ser.length>8)toast('En el Excel se comparan hasta 8 pruebas: se han incluido las 8 primeras',6000);
-  }catch(e){toast('No se pudo crear el Excel ('+(e?.message||e)+')',8000)}
+    return true;
+  }catch(e){toast('No se pudo crear el Excel ('+(e?.message||e)+')',8000);return false}
 }
+
+const mnum=s=>{s=String(s??'').trim();const c=s.lastIndexOf(','),p=s.lastIndexOf('.');s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');return s&&fin(+s)?+s:NaN};
+function mdate(s){
+  const m=/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:\D+(\d{1,2}):(\d{2}))?/.exec(String(s||'').trim());if(!m)return null;
+  const [y,mo,d]=[+m[3],+m[2],+m[1]],t=new Date(Date.UTC(y,mo-1,d));if(t.getUTCMonth()!==mo-1||t.getUTCDate()!==d)return null;
+  return{d:t.toISOString().slice(0,10),h:m[4]?m[4].padStart(2,'0')+':'+m[5]:''};
+}
+function csvRows(txt){
+  const head=txt.split(/\r?\n/,1)[0],sep=[';','\t',','].sort((x,y)=>head.split(y).length-head.split(x).length)[0],out=[];
+  let row=[],f='',q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"'&&!f)q=true;
+    else if(c===sep){row.push(f.trim());f=''}
+    else if(c==='\n'){row.push(f.trim());out.push(row);row=[];f=''}
+    else f+=c}
+  row.push(f.trim());out.push(row);
+  return out.filter(r=>r.some(Boolean));
+}
+const legDiff=asym; // el nombre que tiene en Performance Lab
+/* ---------- exportar: elegir las pruebas y el formato ---------- */
+// Este bloque es igual en Performance Lab y en VBT Perfil: si cambia en una, cópialo entero en la otra
+const APPN=document.title; // nombre de la aplicación, para los PDF
+const xS={sel:new Set(),open:new Set(),fmt:'pdf',notes:{pdf:true,csv:false},cmp:true,all:false,dr:[],from:''};
+const xKey=(a,t)=>(a?.id||'')+'|'+t.id;
+// Todas las pruebas que se pueden exportar: {a ficha, t prueba, k clave, dr si es una evaluación abierta sin guardar}
+function xAll(){
+  const dr=xS.dr.map(o=>({...o,a:athletes.find(a=>a.id===o.aid)||null,dr:true})).map(o=>({...o,k:xKey(o.a,o.t)})),on=new Set(dr.map(o=>o.k));
+  return[...dr.filter(o=>!o.a),...athletes.slice().sort((x,y)=>byName(x,y)||byId(x,y)).flatMap(a=>[...dr.filter(o=>o.a===a),...(a.tests||[]).slice().sort(byDate).map(t=>({a,t,k:xKey(a,t)})).filter(o=>!on.has(o.k))])];
+}
+const xSel=()=>xAll().filter(o=>xS.sel.has(o.k));
+function xShown(l){
+  const tm=$('xTeam').value,ex=$('xEx').value,q=norm($('xQ').value.trim()),d1=$('xD1').value,d2=$('xD2').value;
+  return l.filter(({a,t})=>(!tm||a&&inTeam(a,tm))&&(!ex||exKey(t)===ex)&&(!q||a&&norm(a.name).includes(q))&&(!d1||(t.date||'')>=d1)&&(!d2||t.date&&t.date<=d2));
+}
+// La prueba más reciente de cada deportista en cada ejercicio y velocidad
+function xLatest(l){const m=new Map();l.forEach(o=>{const k=[o.a?.id,exKey(o.t),tv(o.t)].join('|'),p=m.get(k);if(!p||byDate(o.t,p.t)<0)m.set(k,o)});return l.filter(o=>[...m.values()].includes(o))}
+const xName=a=>a?nameOf(a):'Sin deportista';
+function openExport({sel=[],team='',ex='',q='',fmt,from='',dr=[]}={}){
+  Object.assign(xS,{sel:new Set(sel),open:new Set(),dr,from});if(fmt)xS.fmt=fmt;
+  const all=xAll();if(!all.length){toast('Aún no hay pruebas para exportar');return}
+  const ts=allTeams(),m=new Map();all.forEach(o=>{if(!m.has(exKey(o.t)))m.set(exKey(o.t),o.t.exName)});
+  $('xTeam').innerHTML='<option value="">Todos los deportistas</option>'+ts.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');$('xTeam').value=ts.includes(team)?team:'';
+  $('xEx').innerHTML='<option value="">Todos los ejercicios</option>'+[...m].sort((x,y)=>x[1].localeCompare(y[1],'es')).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');$('xEx').value=m.has(ex)?ex:'';
+  $('xQ').value=q;$('xD1').value=$('xD2').value='';
+  new Set(all.filter(o=>xS.sel.has(o.k)).map(o=>o.a?.id||'')).forEach((id,i,s)=>{if(s.size<3)xS.open.add(id)});
+  renderX();$('xBox').showModal();$('xBox').scrollTop=0;$('xBox').focus();
+}
+function renderXOpt(){
+  const f=xS.fmt,n=(id,on,txt,h)=>`<label><input type="checkbox" id="${id}" ${on?'checked':''}><span>${txt}${h?`<small class="hint" style="display:block">${h}</small>`:''}</span></label>`;
+  $('xOpt').innerHTML=f==='xlsx'?'':f==='csv'?n('xNt',xS.notes.csv,'Incluir las notas','Las de las pruebas y las de la ficha. Van sin marcar porque el archivo es para otras personas.')
+    :n('xNt',xS.notes.pdf,'Incluir las notas','Las de las pruebas y las de la ficha.')+n('xCm',xS.cmp,'Incluir la comparación entre deportistas','Una por cada ejercicio que tengan al menos dos de los elegidos.')
+      +(xS.cmp?`<div class="xR"><label><input type="radio" name="xCa" value="" ${xS.all?'':'checked'}><span>Con la última prueba seleccionada de cada uno</span></label><label><input type="radio" name="xCa" value="1" ${xS.all?'checked':''}><span>Con todas las seleccionadas</span></label></div>`:'');
+  document.querySelectorAll('[name=xFmt]').forEach(r=>r.checked=r.value===f);
+}
+function renderX(){
+  renderXOpt();
+  const all=xAll(),l=xShown(all),n=all.filter(o=>xS.sel.has(o.k)).length,hid=n-l.filter(o=>xS.sel.has(o.k)).length,by=new Map();
+  l.forEach(o=>{const k=o.a?.id||'';by.set(k,[...(by.get(k)||[]),o])});
+  $('xList').innerHTML=by.size?[...by].map(([id,ts],i)=>{const on=ts.filter(o=>xS.sel.has(o.k)).length,op=xS.open.has(id);
+    return`<div class="xa"><label><input type="checkbox" data-xa="${esc(id)}" ${on===ts.length?'checked':''} ${on&&on<ts.length?'data-some':''}><span><b>${esc(xName(ts[0].a))}</b><small>${on?on+' de ':''}${ts.length} ${ts.length===1?'prueba':'pruebas'}</small></span></label>
+      <button type="button" data-xo="${esc(id)}" aria-expanded="${op}" aria-controls="xt${i}" aria-label="Pruebas de ${esc(xName(ts[0].a))}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button></div>
+      <div class="xt" id="xt${i}" ${op?'':'hidden'}>${op?ts.map(o=>`<label><input type="checkbox" data-xk="${esc(o.k)}" ${xS.sel.has(o.k)?'checked':''}><span>${esc(o.t.exName)} · ${tv(o.t)}<small>${fdate(o.t.date)} · 1RM ${rmText(o.t)}${o.dr?' · sin guardar':''}</small></span></label>`).join(''):''}</div>`}).join('')
+    :'<p class="hint" style="padding:14px 0">Ninguna prueba con estos filtros.</p>';
+  $('xList').querySelectorAll('[data-some]').forEach(c=>c.indeterminate=true);
+  const every=l.length&&l.every(o=>xS.sel.has(o.k));
+  $('xAll').textContent=every?'Desmarcar las de la lista':`Marcar todas las de la lista (${l.length})`;$('xAll').disabled=$('xLast').disabled=!l.length;$('xNone').hidden=!n;
+  $('xInfo').textContent=!n?'Marca al menos una prueba.':[(n===1?'1 prueba':n+' pruebas')+' de '+(p=>p===1?'1 deportista':p+' deportistas')(new Set(all.filter(o=>xS.sel.has(o.k)).map(o=>o.a?.id)).size),hid?(hid===1?'1 no se ve':hid+' no se ven')+' con estos filtros':''].filter(Boolean).join(' · ')+'.';
+  $('xGo').disabled=!n;$('xGo').textContent='Exportar en '+{pdf:'PDF',xlsx:'Excel',csv:'CSV'}[xS.fmt];
+}
+async function runExport(){
+  const l=xSel();if(!l.length)return;
+  if(xS.fmt==='csv'&&l.some(o=>!o.a)){toast('Elige antes el deportista de la evaluación abierta: sin él no se puede pasar a otra persona',6000);return}
+  $('xGo').disabled=true;let ok=false;
+  try{ok=xS.fmt==='xlsx'?await exportXlsx(l,xS.from==='comparar'):xS.fmt==='csv'?await exportCsv(l,xS.notes.csv):await exportPdf(l,{notes:xS.notes.pdf,cmp:xS.cmp,all:xS.all})}
+  finally{$('xGo').disabled=false}
+  if(ok)$('xBox').close();
+}
+const xFile=(l,p)=>{const o=l[0],who=new Set(l.map(o=>o.a?.id)).size===1;return l.length===1?`${p}_${safe(xName(o.a))}_${safe(o.t.exName)}_${o.t.date||today()}`:`${p}_${who?safe(xName(o.a)):'varios_deportistas'}_${today()}`};
+
+/* CSV para pasar pruebas a otra persona: una fila por carga */
+const CSVSX={M:'Mujer',H:'Hombre',O:'Otro'};
+const CSVN='Nota de la ficha',CSVT='Nota de la prueba';
+function csvText(l,notes){
+  const rows=l.flatMap(({a,t})=>{
+    const w=bwOf(a,t),base={'Id deportista':a.id,'Deportista':a.name.trim(),'Sexo':CSVSX[a.sexo]||'','Fecha de nacimiento':isDate(a.nac)?fdate(a.nac):'','Edad':ageOf(a),'Talla (cm)':a.talla,'Deporte':a.dep,'Posición':a.pos,'Grupos':(a.teams||[]).join(' | '),'Peso actual (kg)':a.peso,...(notes?{[CSVN]:a.nota}:{}),
+      'Id prueba':t.id,'Fecha':isDate(t.date)?fdate(t.date):'','Guardada':t.saved?new Date(t.saved).toISOString():'','Id ejercicio':t.exId,'Ejercicio':t.exName,'Velocidad':tv(t),'MVT (m/s)':t.mvt,'Peso en la prueba (kg)':w,'Peso medido ese día':fin(w)?t.peso>0&&t.bwDay!==false?'Sí':'No':'',...(notes?{[CSVT]:t.notes}:{})};
+    const r=rowsWithData(t.rows||[]);
+    return(r.length?r:[{}]).map(x=>({...base,'Pierna':x.leg?LEG[x.leg]:'','Carga (kg)':num(x.load),'VMP (m/s)':num(x.v),'VM (m/s)':num(x.vm),'Potencia media (W)':num(x.p),'ROM (cm)':num(x.rom),'Usar':r.length?x.inc===false?'No':'Sí':''}));
+  });
+  // un texto que empieza como una fórmula lleva un apóstrofo delante, para que Excel no lo ejecute
+  const cell=v=>{if(typeof v==='number')return fin(v)?raw(v):'';let s=String(v??'');if(/^['=+\-@\t\r]/.test(s))s="'"+s;return/[";\r\n\t]|^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},h=Object.keys(rows[0]||{});
+  return'\ufeff'+[h.map(cell).join(';'),...rows.map(o=>h.map(k=>cell(o[k])).join(';'))].join('\r\n')+'\r\n';
+}
+const isCsv=txt=>/^\ufeff?"?Id deportista"?[;,\t]/i.test(txt);
+// Lee ese archivo y lo devuelve como una copia de datos: {athletes, teams}. Admite que se haya abierto y guardado con Excel
+function readCsv(txt){
+  const [head,...body]=csvRows(txt.replace(/^\ufeff/,'')),at=new Map(head.map((h,i)=>[norm(h),i])),has=k=>at.has(norm(k)),m=new Map(),tm=new Map();let bad=0;
+  if(!['Deportista','Id prueba','Ejercicio','Carga (kg)'].every(has))throw new Error('columnas');
+  body.forEach(r=>{
+    const s=(k,n=200)=>String(r[at.get(norm(k))]??'').replace(/^'(?=['=+\-@\t\r])/,'').trim().slice(0,n),v=k=>{const x=mnum(s(k));return fin(x)?x:null},pos=k=>v(k)>0?v(k):null,d=k=>{const x=s(k).slice(0,10);return isDate(x)?x:mdate(x)?.d||''};
+    const name=s('Deportista'),tid=s('Id prueba',80);if(!name||!tid){bad++;return}
+    const aid=s('Id deportista',80)||'csv-'+low(name);let a=m.get(aid);
+    if(!a){const nac=d('Fecha de nacimiento');a={id:aid,name,peso:pos('Peso actual (kg)'),...(nac?{nac}:{edad:pos('Edad')}),sexo:Object.keys(CSVSX).find(k=>low(CSVSX[k])===low(s('Sexo')))||'',dep:s('Deporte'),pos:s('Posición'),talla:pos('Talla (cm)'),nota:s(CSVN,4000),teams:s('Grupos',2000).split('|').map(x=>x.trim()).filter(Boolean),tests:[]};m.set(aid,a)}
+    let t=tm.get(aid+'|'+tid);
+    if(!t){
+      const id=s('Id ejercicio'),nm=s('Ejercicio'),e=EX.find(e=>e[0]===id)||EX.find(e=>low(e[1])===low(nm))||exById('custom'),w=pos('Peso en la prueba (kg)');
+      t={id:tid,date:d('Fecha'),exId:e[0],exName:nm||e[1],mvt:v('MVT (m/s)')??NaN,vtype:s('Velocidad').toUpperCase()==='VM'?'VM':'VMP',method:'LV',notes:s(CSVT,4000),peso:w,bwDay:!!w&&norm(s('Peso medido ese día'))!=='no',rows:[],saved:Date.parse(s('Guardada'))||0,...(has(CSVT)?{}:{noNotes:true})};
+      tm.set(aid+'|'+tid,t);a.tests.push(t);
+    }
+    const n=k=>raw(v(k)??NaN),leg={derecha:'D',izquierda:'I'}[low(s('Pierna'))],x={load:n('Carga (kg)'),v:n('VMP (m/s)'),vm:n('VM (m/s)'),p:n('Potencia media (W)'),rom:n('ROM (cm)'),inc:norm(s('Usar'))!=='no',...(leg?{leg}:{})};
+    if([x.load,x.v,x.vm,x.p,x.rom].some(Boolean))t.rows.push(x);
+  });
+  const l=[...m.values()];return{athletes:l,teams:[...new Set(l.flatMap(a=>a.teams))],bad};
+}
+// Fichas del archivo que se llaman como otra de aquí y no se sabe si son la misma persona: hay que preguntarlo
+const csvKnown=x=>athletes.find(a=>a.id===x.id)||athletes.find(a=>(a.from||[]).includes(x.id));
+const csvAsk=d=>d.athletes.filter(x=>!csvKnown(x)&&homon(x).length);
+// Prepara la copia con lo que se ha contestado. map: id del archivo → id de la ficha, «+» para crear una aparte o «-» para no añadirla
+function csvMap(d,map={}){
+  const l=d.athletes.filter(x=>map[x.id]!=='-').map(x=>{
+    const v=map[x.id],ex=csvKnown(x)||athletes.find(a=>a.id===v);
+    // la próxima vez que llegue esa ficha ya se sabrá de quién es
+    if(ex){if(ex.id!==x.id)ex.from=[...new Set([...(ex.from||[]),x.id])];x={...x,id:ex.id}}
+    else if(homon(x).length)x={...x,dist:homon(x).map(a=>a.id)};
+    return{...x,tests:x.tests.map(({noNotes,...t})=>{const o=ex?.tests?.find(y=>y.id===t.id);return noNotes&&o?{...t,notes:o.notes||''}:t})};
+  });
+  return{athletes:l,teams:[...new Set(l.flatMap(a=>a.teams))]};
+}
+async function exportCsv(l,notes){
+  const ok=await saveFile(xFile(l,'Pruebas')+'.csv',new Blob([csvText(l,notes)],{type:'text/csv;charset=utf-8'}));
+  if(ok)toast('Quien lo reciba lo añade en «Añadir datos de otro archivo»',6000);return ok;
+}
+let iPend=null;
+async function importCsv(txt){
+  let d;try{d=readCsv(txt)}catch(e){toast('A ese CSV le faltan columnas: pide que lo exporten otra vez desde la aplicación',7000);return}
+  if(!d.athletes.length){toast('Ese archivo no tiene pruebas',5000);return}
+  const ask=csvAsk(d);if(!ask.length){await addCopy(csvMap(d));return}
+  iPend=d;const n=k=>k+(k===1?' prueba':' pruebas'),who=a=>[fin(ageOf(a))?ageOf(a)+' años':'',(a.teams||[]).join(', '),n((a.tests||[]).length)].filter(Boolean).join(' · ');
+  $('iMap').innerHTML=ask.map((x,i)=>`<div class="im"><label for="im${i}" style="color:var(--ink);font-size:16px;margin:0"><b>${esc(x.name)}</b><small>En el archivo: ${esc(who(x))}</small></label><select id="im${i}" data-ikey="${esc(x.id)}"><option value="">Elige…</option>${homon(x).map(a=>`<option value="${esc(a.id)}">Es ${esc(nameOf(a))} (${esc(who(a))})</option>`).join('')}<option value="+">Es otra persona: crear una ficha aparte</option><option value="-">No añadir sus pruebas</option></select></div>`).join('');
+  $('iErr').textContent='';$('iBox').showModal();
+}
+$('iNo').onclick=()=>{iPend=null;$('iBox').close()};
+$('iOk').onclick=async()=>{
+  const s=[...document.querySelectorAll('[data-ikey]')];if(s.some(x=>!x.value)){$('iErr').textContent='Contesta por cada persona';return}
+  const d=iPend;iPend=null;$('iBox').close();await addCopy(csvMap(d,Object.fromEntries(s.map(x=>[x.dataset.ikey,x.value]))));
+};
+
+/* PDF: un generador pequeño. Textos con las letras Helvetica de cualquier lector y gráficas como imagen */
+const PDFW=[
+  '278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500',
+  '278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556'
+].map(s=>s.split(',').map(Number));
+const PDFX={'€':128,'…':133,'Š':138,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'™':153,'š':154,'œ':156,'ž':158,'Ÿ':159,'−':150,'\u202f':32,'\u2009':32};
+// Códigos de cada letra; null en las que el PDF no puede escribir como texto
+const pdfCodes=s=>[...String(s).replace(/\s/g,' ').normalize('NFC')].map(c=>{const n=c.codePointAt(0);return PDFX[c]??(n>=32&&n<127||n>=160&&n<256?n:null)});
+const pdfWidth=(s,z,b)=>pdfCodes(s).reduce((w,c)=>w+PDFW[b?1:0][(c??109)-32],0)*z/1000;
+function pdfWrap(s,w,z,b){
+  const out=[];
+  String(s).split(/\r?\n/).forEach(p=>{let l='';
+    p.split(/\s+/).filter(Boolean).forEach(x=>{const n=l?l+' '+x:x;if(pdfWidth(n,z,b)<=w){l=n;return}if(l)out.push(l);
+      while(pdfWidth(x,z,b)>w&&x.length>1){let k=x.length;while(k>1&&pdfWidth(x.slice(0,k),z,b)>w)k--;out.push(x.slice(0,k));x=x.slice(k)}l=x});
+    out.push(l)});
+  return out;
+}
+const pdfFit=(s,w,z,b)=>{s=String(s);if(!w||pdfWidth(s,z,b)<=w)return s;while(s.length>1&&pdfWidth(s+'…',z,b)>w)s=s.slice(0,-1).trimEnd();return s+'…'};
+const pdfRGB=c=>[1,3,5].map(i=>(parseInt(c.slice(i,i+2),16)/255).toFixed(3)).join(' ');
+// Hojas A4 con el origen arriba a la izquierda, en puntos. glyph dibuja como imagen los textos con letras que Helvetica no tiene
+function pdfDoc(title,glyph){
+  const pages=[],imgs=[],W=595,H=842,f=n=>(Math.round(n*100)/100).toString(),y0=y=>f(H-y);let p=null;
+  const d={W,H,pages,imgs,
+    add(){p=[];pages.push(p)},on(i){p=pages[i]},
+    rect(x,y,w,h,c){p.push(`${pdfRGB(c)} rg ${f(x)} ${y0(y+h)} ${f(w)} ${f(h)} re f`)},
+    img(im,x,y,w,h){let i=imgs.indexOf(im);if(i<0)i=imgs.push(im)-1;p.push(`q ${f(w)} 0 0 ${f(h)} ${f(x)} ${y0(y+h)} cm /I${i} Do Q`)},
+    // z tamaño, b negrita, c color, al alineación, w ancho máximo
+    text(s,x,y,{z=9,b=false,c='#121212',al='l',w=0}={}){
+      s=pdfFit(s,w,z,b);const g=pdfCodes(s).includes(null)&&glyph?glyph(s,z,b,c):null,tw=g?g.tw:pdfWidth(s,z,b),X=al==='r'?x-tw:al==='c'?x-tw/2:x;
+      if(g){d.img(g,X,y-z,tw,z*1.35);return}
+      p.push(`BT /F${b?2:1} ${f(z)} Tf ${pdfRGB(c)} rg ${f(X)} ${y0(y)} Td <${pdfCodes(s).map(k=>(k??63).toString(16).padStart(2,'0')).join('')}> Tj ET`)},
+    async bytes(){
+      const parts=[],off=[],L=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};let n=0;
+      const put=x=>{const u=typeof x==='string'?L(x):x;parts.push(u);n+=u.length},obj=(i,...x)=>{off[i]=n;put(i+' 0 obj\n');x.forEach(put);put('\nendobj\n')},hex='<feff'+[...Array(title.length).keys()].map(i=>title.charCodeAt(i).toString(16).padStart(4,'0')).join('')+'>';
+      const stream=async(i,dict,u,ya)=>{const z=ya||await deflate(u);obj(i,`<<${dict}${z?'/Filter/FlateDecode':''}/Length ${(z||u).length}>>stream\n`,z||u,'\nendstream')};
+      const I=7,P=I+imgs.length;put('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
+      obj(1,'<</Type/Catalog/Pages 2 0 R/Lang(es-ES)/ViewerPreferences<</DisplayDocTitle true>>>>');
+      obj(2,`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>P+2*i+' 0 R').join(' ')}]>>`);
+      [['Helvetica',3],['Helvetica-Bold',4]].forEach(([k,i])=>obj(i,`<</Type/Font/Subtype/Type1/BaseFont/${k}/Encoding/WinAnsiEncoding>>`));
+      obj(5,`<</Title${hex}/Producer(${APPN})>>`);
+      obj(6,`<</Font<</F1 3 0 R/F2 4 0 R>>${imgs.length?`/XObject<<${imgs.map((_,i)=>`/I${i} ${I+i} 0 R`).join('')}>>`:''}>>`);
+      for(let i=0;i<imgs.length;i++){const m=imgs[i],D=`/Type/XObject/Subtype/Image/Width ${m.w}/Height ${m.h}/ColorSpace/DeviceRGB/BitsPerComponent 8`;
+        if(m.jpg)obj(I+i,`<<${D}/Filter/DCTDecode/Length ${m.jpg.length}>>stream\n`,m.jpg,'\nendstream');else await stream(I+i,D,m.rgb,m.z)}
+      for(let i=0;i<pages.length;i++){obj(P+2*i,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources 6 0 R/Contents ${P+2*i+1} 0 R>>`);await stream(P+2*i+1,'',L(pages[i].join('\n')))}
+      const N=P+2*pages.length,x=n;put(`xref\n0 ${N}\n0000000000 65535 f \n`+Array.from({length:N-1},(_,i)=>String(off[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R/Info 5 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+      const out=new Uint8Array(n);let k=0;parts.forEach(u=>{out.set(u,k);k+=u.length});return out;
+    }};
+  return d;
+}
+const canDeflate=typeof CompressionStream==='function';
+async function deflate(u){if(!canDeflate)return null;return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer())}
+// Pasa un dibujo a imagen del PDF: sin pérdida si el navegador sabe comprimir y, si no, en JPEG
+function pdfImg(cv){
+  const w=cv.width,h=cv.height;
+  if(!canDeflate){const o=document.createElement('canvas'),g=o.getContext('2d');o.width=w;o.height=h;g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(cv,0,0);return{w,h,jpg:b64bytes(o.toDataURL('image/jpeg',.93).split(',')[1])}}
+  const s=cv.getContext('2d').getImageData(0,0,w,h).data,rgb=new Uint8Array(w*h*3);
+  for(let i=0,j=0;i<s.length;i+=4){const a=s[i+3]/255;for(let k=0;k<3;k++)rgb[j++]=s[i+k]*a+255*(1-a)}
+  return{w,h,rgb};
+}
+function pdfGlyph(s,z,b,c){
+  const cv=document.createElement('canvas'),g=cv.getContext('2d'),k=4,F=`${b?700:400} ${z*k}px Inter, system-ui, sans-serif`;g.font=F;
+  const w=Math.ceil(g.measureText(s).width)+2;cv.width=w;cv.height=Math.ceil(z*k*1.35);g.fillStyle='#fff';if(c==='#ffffff')g.fillStyle='#121212';g.fillRect(0,0,w,cv.height);g.font=F;g.fillStyle=c;g.fillText(s,0,z*k);
+  return{...pdfImg(cv),tw:w/k};
+}
+// La imagen se comprime en cuanto se dibuja: con muchas pruebas no cabrían todas en memoria
+async function pdfChart(cfg,w,h){
+  if(!window.Chart)return null;
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;Object.assign(cfg.options,{responsive:false,devicePixelRatio:2.5,events:[]});
+  const ch=new Chart(cv,cfg),im=pdfImg(ch.canvas);ch.destroy();if(im.rgb){im.z=await deflate(im.rgb);delete im.rgb}return im;
+}
+
+/* informe en PDF */
+const PC={ink:'#121212',mute:'#5b646b',red:'#e3120b',slate:'#2e6f8e',line:'#cfd9df',bg:'#ffffff',panel:'#e9f0f3'};
+const RMET=[['rm','1RM (kg)',1],['rel','1RM / peso (kg/kg)',2],['Pmax','Pmax (W)',0],['prel','Pmax / peso (W/kg)',2],['V0','V0 (m/s)',2],['L0','L0 (kg)',1],['r2','R²',3]];
+const metricsOf=(r,bw)=>({rel:r.ok?r.rm/bw:NaN,prel:r.Pmax/bw,rm:r.ok?r.rm:NaN,Pmax:r.Pmax,V0:r.ok?r.V0:NaN,L0:r.ok?r.L0:NaN,slope:r.ok?r.lv.slope:NaN,r2:r.ok?r.r2:NaN,Lp:r.Lp,LpPct:r.ok&&fin(r.Lp)?r.Lp*100/r.rm:NaN,rom:r.rom});
+// Media y desviación estándar (muestral) de los valores que existen
+function meanSd(xs){xs=xs.filter(fin);const n=xs.length,m=n?xs.reduce((s,x)=>s+x,0)/n:NaN;return{n,mean:m,sd:n>1?Math.sqrt(xs.reduce((s,x)=>s+(x-m)**2,0)/(n-1)):NaN}}
+// Agrupa por ejercicio y velocidad, en orden de más a menos deportistas
+function xGroups(l){
+  const m=new Map();l.forEach(o=>{const k=exKey(o.t)+'|'+tv(o.t);if(!m.has(k))m.set(k,{k,name:o.t.exName,vt:tv(o.t),items:[]});m.get(k).items.push(o)});
+  return[...m.values()].map(g=>({...g,n:new Set(g.items.map(o=>o.a?.id)).size})).sort((x,y)=>y.n-x.n||x.name.localeCompare(y.name,'es'));
+}
+// Una fila por prueba y pierna, con sus resultados
+const xRows=items=>items.flatMap(({a,t},i)=>{const bw=bwOf(a,t);return profs(t).map(({leg,r})=>({i,a,t,leg,r,bw,color:PAL[i%PAL.length],m:metricsOf(r,bw)}))});
+// Lo que se compara entre deportistas en cada ejercicio: hacen falta dos. all: todas las pruebas o solo la última de cada uno
+function xCompare(l,all){
+  return xGroups(all?l:xLatest(l)).filter(g=>g.n>1).map(g=>{const rows=xRows(g.items);
+    return{...g,rows,stats:[...new Set(rows.map(o=>o.leg))].map(leg=>({leg,...Object.fromEntries(RMET.map(([k])=>[k,meanSd(rows.filter(o=>o.leg===leg).map(o=>o.m[k]))]))}))}});
+}
+async function exportPdf(l,opt){
+  toast('Preparando el PDF…',15000);await wait(30);
+  try{
+    try{await Promise.all(['400 12px Inter','700 12px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
+    const u=await reportPdf(l,opt);return await saveFile(xFile(l,'Informe')+'.pdf',new Blob([u],{type:'application/pdf'}));
+  }catch(e){toast('No se pudo crear el PDF ('+(e?.message||e)+')',8000);return false}
+}
+async function reportPdf(l,opt){
+  const by=new Map();l.forEach(o=>{const k=o.a?.id||'';by.set(k,[...(by.get(k)||[]),o])});
+  const one=by.size===1,cmp=opt.cmp?xCompare(l,opt.all):[],D=pdfDoc(one?'Informe de '+xName(l[0].a):'Informe de pruebas',pdfGlyph),M=40,R=D.W-M,CW=R-M,B=D.H-46;let y=0;
+  const T=(s,x,yy,o)=>D.text(s,x,yy,o),page=()=>{D.add();D.rect(0,0,D.W,6,PC.red);y=M+6},need=h=>{if(y+h>B)page()};
+  const h2=(s,min=60)=>{need(min);T(s,M,y+16,{z:15,b:true,w:CW});y+=26},h3=(s,min=40)=>{need(min);T(s,M,y+10,{z:10.5,b:true,w:CW});y+=17};
+  const para=(s,o={})=>{const z=o.z||9,x=o.x||M;pdfWrap(s,R-x,z,o.b).forEach(k=>{need(z*1.4);T(k,x,y+z,{...o,z});y+=z*1.4})};
+  // tabla: cols [título, ancho, alineación]; cada celda es un texto o {s,b,c}. Si no cabe, sigue en otra hoja con la cabecera repetida
+  const table=(cols,rows,{x=M,z=8,rh=14,foot=0,hh=0}={})=>{
+    const w=cols.reduce((s,c)=>s+c[1],0),hs=cols.map(c=>pdfWrap(c[0],c[1]-8,z,true)),hn=hh||Math.max(...hs.map(h=>h.length)),HH=hn*z*1.2+7;
+    const cell=(s,i,yy,X,o)=>{const [,cw,al='l']=cols[i];T(s,al==='r'?X+cw-4:X+4,yy,{z,al,w:cw-6,...o})};
+    const head=()=>{D.rect(x,y,w,HH,PC.ink);let X=x;hs.forEach((h,i)=>{h.forEach((s,k)=>cell(s,i,y+z+3+(hn-h.length+k)*z*1.2,X,{b:true,c:'#ffffff'}));X+=cols[i][1]});y+=HH};
+    need(HH+rh*Math.min(3,rows.length));head();
+    rows.forEach((r,k)=>{if(y+rh>B){page();head()}const ft=foot&&k>=rows.length-foot;if(ft)D.rect(x,y,w,rh,PC.panel);let X=x;
+      r.forEach((v,i)=>{const o=v&&typeof v==='object'?v:{s:v};if(o.dot)D.rect(X+4,y+rh/2-3.5,7,7,o.dot);const pad=o.dot?11:0;if(o.s!=null)T(o.s,(cols[i][2]==='r'?X+cols[i][1]-4:X+4+pad),y+rh/2+z*.36,{z,al:cols[i][2]||'l',w:cols[i][1]-7-pad,b:o.b||ft,c:o.c});X+=cols[i][1]});
+      D.rect(x,y+rh-.5,w,.5,PC.line);y+=rh});
+  };
+  const chart=async(cfg,h)=>{const im=await pdfChart(cfg,Math.round(CW*1.35),Math.round(h*1.35));if(!im)return;need(h+8);D.img(im,M,y,CW,h);y+=h+8};
+  const val=(v,d)=>fmt(v,d),rmStar=o=>fmt(o.m.rm,1)+(rmBad(o.r)?' *':''),STAR='* 1RM poco fiable: R² bajo o cargas muy próximas entre sí.',legT=o=>o.leg?' · '+LEG[o.leg].toLowerCase():'';
+  const facts=a=>[fin(ageOf(a))?ageOf(a)+' años':'',{M:'Mujer',H:'Hombre'}[a.sexo]||'',a.peso>0?fmt(a.peso,1)+' kg':'',a.talla>0?raw(a.talla)+' cm':'',a.dep,a.pos,(a.teams||[]).length?(a.teams.length>1?'Grupos: ':'Grupo: ')+a.teams.join(', '):''].filter(Boolean).join(' · ');
+  const index=[];let yIdx=0,done=0;
+  /* portada, si hay más de un deportista */
+  if(!one){
+    page();T('Informe de pruebas',M,y+26,{z:26,b:true});y+=44;
+    const ds=l.map(o=>o.t.date).filter(Boolean).sort(),ts=allTeams().filter(t=>[...by.values()].every(v=>v[0].a&&inTeam(v[0].a,t)));
+    para([by.size+' deportistas',l.length+' pruebas',ds.length?ds[0]===ds[ds.length-1]?fdate(ds[0]):'del '+fdate(ds[0])+' al '+fdate(ds[ds.length-1]):'',ts.length?'Grupo: '+ts.join(', '):''].filter(Boolean).join(' · '),{z:10.5,c:PC.mute});y+=14;yIdx=y;
+    // se dejan escritas las hojas del índice y se rellenan al final, cuando ya se sabe en qué página cae cada uno
+    const rows=by.size+cmp.length,first=Math.floor((B-y-20)/15),per=Math.floor((B-M-26)/15);let left=rows-first;while(left>0){page();left-=per}
+  }
+  /* cada deportista */
+  for(const items of by.values()){
+    const a=items[0].a;page();index.push([xName(a),items.length===1?'1 prueba':items.length+' pruebas',D.pages.length]);
+    pdfWrap(xName(a),CW,22,true).forEach(s=>{T(s,M,y+22,{z:22,b:true});y+=26});y+=3;
+    if(a&&facts(a)){para(facts(a),{z:9.5,c:PC.mute})}
+    if(opt.notes&&a?.nota){y+=4;para('Notas de la ficha',{z:8.5,b:true});para(a.nota,{z:9})}
+    y+=12;
+    const gs=xGroups(items).map(g=>({...g,its:g.items.slice().sort((p,q)=>byDate(q.t,p.t))}));
+    /* evolución, si hay varias pruebas del mismo ejercicio */
+    for(const {its,...g} of gs)if(its.length>1){
+      const rows=xRows(its),two=[...new Set(rows.map(o=>o.leg))].filter(leg=>rows.filter(o=>o.leg===leg).length>1).length;h2('Evolución · '+g.name+' · '+g.vt,Math.min(B-M-6,26+(its.length<=PAL.length?198:0)+27+(rows.length+two*2)*14+14));
+      if(its.length<=PAL.length)await chart(cmpCfg(rows.map(o=>({...o,label:fdate(o.t.date)+(o.leg?' '+legAb(o.leg).toLowerCase():'')})),{ax:'kg',vt:g.vt,pow:false},PC),190);
+      const body=rows.map(o=>[{s:fdate(o.t.date)+(o.leg?' '+legAb(o.leg).toLowerCase():''),dot:its.length<=PAL.length?o.color:null},fmt(o.bw,1),{s:rmStar(o),b:true},...RMET.slice(1).map(([k,,d])=>val(o.m[k],d))]),legs=[...new Set(rows.map(o=>o.leg))],nf=two*2;
+      legs.forEach(leg=>{const r=rows.filter(o=>o.leg===leg),p=r[0],q=r[r.length-1];if(r.length<2)return;
+        const sg=(x,d)=>{const r=fin(x)?+x.toFixed(d)+0:x;return(r>0?'+':'')+fmt(r,d)},df=(k,d)=>sg(q.m[k]-p.m[k],d);body.push(['Cambio'+(leg?' '+legAb(leg).toLowerCase():''),sg(q.bw-p.bw,1),...RMET.map(([k,,d])=>df(k,d))]);
+        const pc=k=>{const x=(q.m[k]/p.m[k]-1)*100;return fin(x)?sg(x,1)+' %':'—'};body.push(['Cambio (%)'+(leg?' '+legAb(leg).toLowerCase():''),'',...RMET.map(([k])=>k==='r2'?'':pc(k))])});
+      table([['Fecha',95],['Peso (kg)',46,'r'],...RMET.map(([,n])=>[n,(CW-141)/7,'r'])],body,{foot:nf});
+      y+=3;para((nf?'Cambio: de la primera a la última prueba. ':'')+(rows.some(o=>rmBad(o.r))?STAR:''),{z:7.5,c:PC.mute});y+=14;
+    }
+    /* cada prueba */
+    for(const {its} of gs){
+      for(const {t,dr} of its.slice().reverse()){
+        if(++done%5===0){toast(`Preparando el PDF… ${done} de ${l.length} pruebas`,15000);await wait(0)}
+        const U=isUni(t.exId),P=profs(t),bw=bwOf(a,t),r=P[0]?.r||summary(t),vt=tv(t),rows=rowsWithData(t.rows||[]),has=k=>rows.some(x=>fin(num(x[k])));
+        need(U?660:640);h2(t.exName);y-=4;
+        para([fdate(t.date)+(dr?' (sin guardar)':''),'perfil con '+vt,'velocidad de la 1RM '+fmt(t.mvt,2)+' m/s',fin(bw)?'peso '+fmt(bw,1)+' kg':'sin peso corporal'].join(' · '),{c:PC.mute});y+=4;
+        P.forEach(o=>{if(o.r.ok)para((o.leg?LEG[o.leg]+': ':'')+eqText(o.r)+' · R² = '+fmt(o.r.r2,4),{b:true});o.r.warn.forEach(w=>para((o.leg?LEG[o.leg]+', ':'')+warnTit(o.r)+': '+w.text,{z:8.5,c:PC.red}))});
+        if(!P.some(o=>o.r.ok))para('Sin 1RM calculable: hacen falta 2 cargas con '+vt+' y una velocidad de la 1RM.',{c:PC.red});
+        if(opt.notes&&String(t.notes||'').trim()){y+=3;para('Notas: '+String(t.notes).trim())}
+        y+=6;
+        await chart(U?legChart(Object.fromEntries(P.map(o=>[o.leg,o.r])),PC,null,'',vt,t.mvt):chartConfig(r,PC,null),U?170:205);
+        if(U){
+          const R0=P.map(o=>legRows(o.r,bw)),both=P.find(o=>o.leg==='D')&&P.find(o=>o.leg==='I'),n=P.length+(both?1:0),cw=(CW-150)/n;
+          table([['Resultado',150],...P.map(o=>[LEG[o.leg],cw,'r']),...(both?[['Diferencia',cw,'r']]:[])],R0[0].map((x,i)=>[x[0],...R0.map(q=>({s:fmt(q[i][1],x[2]),b:!!x[4]})),...(both?[(s=>s?s.pc<.05?'Iguales':fmt(s.pc,1)+' %, más la '+LEG[s.leg].toLowerCase():'')(x[5]?legDiff(R0[0][i][1],R0[1][i][1]):null)]:[])]),{rh:12,z:7.5});
+          y+=6;
+        }else{
+          const K=[[r.real?'1RM levantada':'1RM estimada'+(rmBad(r)?' (poco fiable)':''),r.ok?r.rm:NaN,1,' kg',PC.red],['1RM / peso corporal',r.ok?r.rm/bw:NaN,2,' kg/kg',PC.red],['Potencia máxima',r.Pmax,0,' W',PC.slate],['Pmax / peso corporal',r.Pmax/bw,2,' W/kg',PC.slate],['Carga en Pmax',r.Lp,1,' kg'],
+            ['V0',r.ok?r.V0:NaN,2,' m/s'],['L0',r.ok?r.L0:NaN,1,' kg'],['Pendiente (kg·s/m)',r.ok?r.lv.slope:NaN,2,''],['R²',r.ok?r.r2:NaN,4,''],['ROM medio',r.rom,1,' cm']],kw=CW/5;
+          need(84);K.forEach(([n,v,d,u,c],i)=>{const x=M+(i%5)*kw,yy=y+Math.floor(i/5)*40;D.rect(x,yy,kw-8,.8,PC.line);T(fin(v)?fmt(v,d)+u:'—',x,yy+17,{z:13,b:true,c:c||PC.ink,w:kw-8});T(n,x,yy+28,{z:7.5,c:PC.mute,w:kw-8})});y+=84;
+        }
+        // cargas y tabla de %1RM. Con una pierna van juntas; con dos, una debajo de otra
+        const cl=[['Carga (kg)','load',1],['VMP (m/s)','v',2],['VM (m/s)','vm',2],[U?'Pot. (W)':'Potencia (W)','p',0],['ROM (cm)','rom',1]].filter(c=>c[1]==='load'||has(c[1])),col=cl.length+2;
+        const loads=(ls,rr,x,w)=>table([...cl.map(c=>[c[0],w/col,'r']),['%1RM',w/col,'r'],['Usada',w/col,'r']],ls.slice().sort((p,q)=>num(p.load)-num(q.load)).map(q=>[...cl.map(c=>{const v=num(q[c[1]]);return fin(v)?fmt(v,Math.max(c[1]==='load'||c[1]==='rom'?1:c[2],0)):'—'}),rr?.ok&&fin(num(q.load))?fmt(num(q.load)*100/rr.rm,1):'—',q.inc===false?'No':'Sí'].map(s=>q.inc===false?{s,c:PC.mute}:s)),{x,hh:2,rh:13.5,z:7.5});
+        const pcts=P.map(o=>pctRows(o.r,t.exId).filter(q=>q.p>=30)),ref=!U&&pcts[0]?.some(q=>q.ref!=null);
+        if(U){
+          const w=(CW-14)/2;P.filter(o=>o.leg==='').forEach(o=>{h3('Cargas sin pierna indicada');loads(rows.filter(q=>!q.leg),o.r,M,CW);y+=10});
+          const n=Math.max(...['D','I'].map(k=>rows.filter(q=>q.leg===k).length));h3('Cargas de cada pierna',17+28+n*13.5);const top=y;let end=y;
+          ['D','I'].forEach((k,i)=>{const o=P.find(o=>o.leg===k);if(!o)return;y=top;T(LEG[k],M+i*(w+14),y+8,{z:8.5,b:true,c:i?PC.slate:PC.red});y+=13;loads(rows.filter(q=>q.leg===k),o.r,M+i*(w+14),w);end=Math.max(end,y)});y=end+6;
+          if(P.some(o=>o.r.ok)){const rf=pcts[0].some(q=>q.ref!=null),cw=(CW-60)/(P.length*2+(rf?1:0));h3('Carga y velocidad para cada %1RM',205);table([['%1RM',60],...P.flatMap(o=>[[LEG[o.leg]+' (kg)',cw,'r'],[LEG[o.leg]+' (m/s)',cw,'r']]),...(rf?[['Referencia '+refV(t.exId),cw,'r']]:[])],pcts[0].map((q,i)=>[{s:q.p+' %',b:q.p%10===0},...pcts.flatMap(z=>[fmt(z[i].load,1),fmt(z[i].v,2)]),...(rf?[q.ref!=null?fmt(q.ref,2):'']:[])]),{rh:11.5,z:7.5});y+=8}
+        }else{
+          const w1=CW*.57,x2=M+w1+14,w2=CW-w1-14;need(17+28+Math.max(rows.length,r.ok?15:0)*13.5);const top=y;
+          T('Cargas de la prueba',M,y+10,{z:10.5,b:true});y+=17;loads(rows,r,M,w1);const e1=y;
+          if(r.ok){y=top;T('Carga y velocidad para cada %1RM',x2,y+10,{z:10.5,b:true,w:w2});y+=17;const n=ref?4:3;table([['%1RM',w2/n],['Carga (kg)',w2/n,'r'],[vt+' (m/s)',w2/n,'r'],...(ref?[['Referencia '+refV(t.exId),w2/n,'r']]:[])],pcts[0].map(q=>[{s:q.p+' %',b:q.p%10===0},fmt(q.load,1),fmt(q.v,2),...(ref?[q.ref!=null?fmt(q.ref,2):'']:[])]),{x:x2,rh:13.5,z:7.5,hh:2})}
+          y=Math.max(y,e1)+8;
+        }
+        y+=16;
+      }
+    }
+  }
+  /* comparación entre deportistas */
+  for(const g of cmp){
+    page();index.push(['Comparación · '+g.name+' · '+g.vt,g.n+' deportistas',D.pages.length]);
+    pdfWrap('Comparación · '+g.name,CW,18,true).forEach(s=>{T(s,M,y+18,{z:18,b:true});y+=22});
+    para([g.n+' deportistas','perfil con '+g.vt,opt.all?'todas las pruebas seleccionadas':'última prueba seleccionada de cada uno'].join(' · '),{c:PC.mute});y+=8;
+    const few=g.rows.length<=PAL.length,rel=g.rows.every(o=>fin(o.bw)),lab=o=>xName(o.a)+(o.leg?' '+legAb(o.leg).toLowerCase():'')+(opt.all?' · '+fdS(o.t.date):'');
+    if(few){await chart(cmpCfg(g.rows.map(o=>({...o,label:lab(o)})),{ax:rel?'rel':'pct',vt:g.vt,pow:false},PC),230);if(g.rows.some(o=>o.leg==='I'))para('Derecha en línea continua e izquierda en línea discontinua.',{z:7.5,c:PC.mute})}
+    // barras ordenadas, con la media en una línea
+    (rel?[['rel','1RM / peso corporal (kg/kg)',2],['prel','Pmax / peso corporal (W/kg)',2]]:[['rm','1RM (kg)',1],['Pmax','Pmax (W)',0]]).forEach(([k,n,d])=>{
+      const bs=g.rows.filter(o=>fin(o.m[k])).sort((p,q)=>q.m[k]-p.m[k]);if(!bs.length)return;const mx=Math.max(...bs.map(o=>o.m[k])),bx=M+150,bw=CW-150-40,av=meanSd(bs.map(o=>o.m[k])).mean;
+      y+=6;h3(n+' · media '+fmt(av,d),bs.length*14+17<B-M-6?bs.length*14+17:59);
+      bs.forEach(o=>{if(y+14>B)page();const w=Math.max(1,bw*o.m[k]/mx);T(lab(o),M,y+9.5,{z:8.5,w:144});D.rect(bx,y+1.5,w,10,few?o.color:PC.slate);D.rect(bx+bw*av/mx-.5,y,1,14,PC.ink);T(fmt(o.m[k],d),bx+Math.max(w,bw*av/mx)+5,y+9.5,{z:8.5,b:true});y+=14});
+    });
+    y+=10;h3('Resultados',120);
+    const body=g.rows.slice().sort((p,q)=>byName({name:xName(p.a)},{name:xName(q.a)})||byDate(p.t,q.t)||0).map(o=>[{s:xName(o.a)+legT(o),dot:few?o.color:null},fdate(o.t.date),fmt(o.bw,1),{s:rmStar(o),b:true},...RMET.slice(1).map(([k,,d])=>val(o.m[k],d))]);
+    g.stats.forEach(s=>[['Media','mean'],['DE','sd']].forEach(([n,q])=>body.push([n+(s.leg?' '+LEG[s.leg].toLowerCase():''),'','',...RMET.map(([k,,d])=>k==='r2'?'':fmt(s[k][q],d))])));
+    table([['Deportista',130],['Fecha',50],['Peso (kg)',36,'r'],...RMET.map(([,n])=>[n,(CW-216)/7,'r'])],body,{z:7.5,foot:g.stats.length*2});
+    y+=3;para('DE: desviación estándar. '+(g.rows.some(o=>rmBad(o.r))?STAR+' ':''),{z:7.5,c:PC.mute});
+  }
+  /* índice y pies */
+  if(yIdx){D.on(0);y=yIdx;let q=0;const hd=()=>{D.rect(M,y,CW,18,PC.ink);T('Contenido',M+4,y+12.5,{b:true,c:'#ffffff'});T('Página',R-4,y+12.5,{b:true,c:'#ffffff',al:'r'});y+=20};hd();
+    index.forEach(([n,s,p])=>{if(y+15>B){D.on(++q);y=M+6;hd()}T(n,M+4,y+10.5,{w:CW-140});T(s,R-60,y+10.5,{c:PC.mute,al:'r'});T(String(p),R-4,y+10.5,{b:true,al:'r'});D.rect(M,y+14.5,CW,.5,PC.line);y+=15})}
+  D.pages.forEach((_,i)=>{D.on(i);T(APPN+' · '+fdate(today())+(one?' · '+xName(l[0].a):''),M,D.H-22,{z:7.5,c:PC.mute,w:CW-90});T(`Página ${i+1} de ${D.pages.length}`,R,D.H-22,{z:7.5,c:PC.mute,al:'r'})});
+  return D.bytes();
+}
+
+/* ventana de exportar */
+$('xX').onclick=()=>$('xBox').close();$('xBox').addEventListener('click',e=>{if(e.target===$('xBox'))$('xBox').close()});
+document.querySelectorAll('[name=xFmt]').forEach(r=>r.onchange=()=>{xS.fmt=r.value;renderX()});
+$('xOpt').addEventListener('change',e=>{const c=e.target;if(c.id==='xNt')xS.notes[xS.fmt]=c.checked;else if(c.id==='xCm'){xS.cmp=c.checked;renderXOpt();$('xCm').focus()}else if(c.name==='xCa')xS.all=!!c.value});
+['xTeam','xEx','xD1','xD2'].forEach(i=>$(i).addEventListener('change',renderX));$('xQ').addEventListener('input',renderX);
+$('xAll').onclick=()=>{const l=xShown(xAll()),all=l.every(o=>xS.sel.has(o.k));l.forEach(o=>all?xS.sel.delete(o.k):xS.sel.add(o.k));renderX()};
+$('xLast').onclick=()=>{const l=xShown(xAll());l.forEach(o=>xS.sel.delete(o.k));xLatest(l).forEach(o=>xS.sel.add(o.k));renderX()};
+$('xNone').onclick=()=>{xS.sel.clear();renderX();$('xAll').focus()};
+$('xList').addEventListener('change',e=>{const {xa,xk}=e.target.dataset;
+  if(xk!==undefined)xS.sel[e.target.checked?'add':'delete'](xk);else xShown(xAll()).filter(o=>(o.a?.id||'')===xa).forEach(o=>xS.sel[e.target.checked?'add':'delete'](o.k));
+  renderX();[...$('xList').querySelectorAll('input')].find(i=>xk!==undefined?i.dataset.xk===xk:i.dataset.xa===xa)?.focus({preventScroll:true})});
+$('xList').addEventListener('click',e=>{const b=e.target.closest('[data-xo]');if(!b)return;const id=b.dataset.xo;if(!xS.open.delete(id))xS.open.add(id);renderX();[...$('xList').querySelectorAll('[data-xo]')].find(x=>x.dataset.xo===id)?.focus({preventScroll:true})});
+$('xGo').onclick=runExport;
+// Desde Evaluación: la que está abierta, aunque no se haya guardado, y las demás pestañas con cambios, sin marcar
+function exportEval(){
+  syncSlot();const dr=slots.filter(d=>hasData(d)&&(pending(d)||!slotAth(d))).map(d=>({aid:slotAth(d)?.id||'',t:testFromState(d),d})),cur=slots[active],o=dr.find(o=>o.d===cur);
+  const sel=o?[o.aid+'|'+o.t.id]:hasData(cur)&&cur.curTest?[cur.curAth+'|'+cur.curTest]:[];
+  openExport({sel,dr:dr.map(({aid,t})=>({aid,t})),q:sel.length&&slotAth(cur)?slotAth(cur).name.trim():''});
+}
+function exportHist(){
+  const f={team:$('hTeam').value,ex:$('hEx').value,q:$('hQ').value};
+  openExport({...f,sel:hSel.map(s=>s.a+'|'+s.t)});
+}
+const exportOf=(l,o={})=>openExport({...o,sel:l.flatMap(a=>(a.tests||[]).map(t=>xKey(a,t)))});
 
 /* ---------- tablas de la guía ---------- */
 // Artículo de cada fuente de EX, para poder consultarlo
@@ -2507,13 +2954,13 @@ $('histList').addEventListener('click',e=>{
     if(slots.some(d=>d.gone))dropSlots(d=>d.gone);else showSlot();
     await w});
 });
-$('xlsTest').onclick=()=>exportXlsx(false);
+$('xpTest').onclick=exportEval;
 $('demoBtn').onclick=startDemo;
 $('demoExit').onclick=stopDemo;
 $('gBk').onclick=()=>$('bkOut').click();
 $('gAll').onclick=()=>{const d=[...document.querySelectorAll('#viewG details')],o=d.some(x=>!x.open);d.forEach(x=>x.open=o);$('gAll').textContent=o?'Cerrar todos':'Abrir todos'};
-$('xlsCmp').onclick=()=>exportXlsx(true);
-$('xlsAll').onclick=()=>exportXlsx('all');
+$('xpCmp').onclick=()=>openExport({sel:getSeries().map(s=>s.a+'|'+s.t),ex:$('cmpEx').value,from:'comparar'});
+$('xpHist').onclick=exportHist;
 $('xlsBlank').onclick=()=>{if(window.XLSX_B64)saveFile('Plantilla_perfil_carga_velocidad.xlsx',new Blob([b64bytes(XLSX_B64)],{type:XMIME}))};
 $('bkOut').onclick=()=>{if(demo){toast('Sal antes de la demostración: aquí los datos son inventados',5000);return}file.download()};
 $('bkEmpty').onclick=()=>saveFile('Perfil_carga-velocidad_vacio.html',new Blob([buildPage(null)],{type:'text/html'}));
@@ -2561,17 +3008,24 @@ function mergeCopy(d){
   [...(Array.isArray(d.teams)?d.teams.map(String):[]),...[...touched].flatMap(a=>a.teams)].forEach(n=>{if(!teams.includes(n))teams.push(n);if(tlog[n]<0)tlog[n]=Date.now();const m=d.gmeta?.[n];if(m&&typeof m==='object'&&!gmeta[n])gmeta[n]={c:/^#[0-9a-f]{6}$/i.test(m.c||'')?m.c:undefined,o:fin(m.o)?m.o:undefined,at:+m.at||1}});
   return{c,touched};
 }
+// Texto de un archivo; Excel puede guardar los CSV con la codificación antigua de Windows
+const readTxt=async f=>{const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return new TextDecoder('windows-1252').decode(b)}};
 $('bkIn').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   if(demo){toast('Sal antes de la demostración: aquí no se guarda nada',5000);e.target.value='';return}
-  let d;try{d=readData(await f.text());if(!d){toast('Ese archivo no lleva datos dentro',5000);e.target.value='';return}if(!Array.isArray(d.athletes))throw 0}catch(err){toast(/perfilesCV/.test(await f.text())?'Es una versión antigua, que no lleva los datos dentro. Ábrela, descarga la copia .json en Historial y elige aquí esa copia.':'Ese archivo no es de esta herramienta',9000);e.target.value='';return}
-  e.target.value='';syncSlot();
+  const txt=await readTxt(f);if(isCsv(txt)){e.target.value='';await importCsv(txt);return}
+  let d;try{d=readData(txt);if(!d){toast('Ese archivo no lleva datos dentro',5000);e.target.value='';return}if(!Array.isArray(d.athletes))throw 0}catch(err){toast(/perfilesCV/.test(txt)?'Es una versión antigua, que no lleva los datos dentro. Ábrela, descarga la copia .json en Historial y elige aquí esa copia.':'Ese archivo no es de esta herramienta',9000);e.target.value='';return}
+  e.target.value='';await addCopy(d);
+};
+// Suma una copia a lo que ya hay y cuenta el resultado
+async function addCopy(d){
+  syncSlot();
   const {c,touched}=mergeCopy(d),writes=[...touched].map(a=>store.put(a)).concat(store.putTeams());
   refreshAll();
   const pl=(k,a,b)=>k+' '+(k===1?a:b);
   $('bkRes').hidden=false;$('bkRes').textContent=`Datos añadidos: ${pl(c.add,'evaluación nueva','evaluaciones nuevas')}, ${pl(c.upd,'actualizada','actualizadas')} y ${pl(c.same,'que ya estaba','que ya estaban')}. ${pl(c.ath,'deportista nuevo','deportistas nuevos')}.${twins().length?' Hay fichas con el mismo nombre: revísalas en Deportistas.':''}`;
   toast('Datos añadidos');await Promise.all(writes);
-};
+}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 addEventListener('hashchange',()=>show(hashView()));
 ['cmpEx','cmpV','cmpG','cmpX','cmpM','cmpC'].forEach(id=>$(id).addEventListener('change',renderCmp));

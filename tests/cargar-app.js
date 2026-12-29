@@ -7,15 +7,17 @@ const lineas = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
 
 // Lo que se prueba. Las funciones y constantes que estas necesiten se añaden solas
 const PROBADAS = ['compute', 'absorb', 'twins', 'joinAth', 'setApart', 'nameOf', 'getSeries', 'sigOf', 'isSaved', 'mergeCopy',
-  'slotFromTest', 'testFromState', 'later', 'setPeso', 'fdate', 'pctRows', 'refV'];
+  'slotFromTest', 'testFromState', 'later', 'setPeso', 'fdate', 'pctRows', 'refV',
+  'xKey', 'csvText', 'isCsv', 'readCsv', 'csvAsk', 'csvMap', 'testKey', 'xCompare', 'meanSd', 'fmt', 'pdfDoc', 'pdfWrap', 'pdfWidth', 'pdfCodes'];
 
 // Memoria de la aplicación y piezas que en la página dependen de los desplegables de «Comparar»
 // (aquí, una sola comparación con todas las pruebas) o que guardan los datos (aquí, solo en memoria)
 const PREPARACION = `
   let {athletes=[],teams=[],tlog={},dath={},gmeta={},slots=[],hSel=[],curAth=null,editId=null,cmpStore={}}=estado;
   const cmpKey=()=>'comparación',testsOf=a=>a.tests;
+  const APPN='App';
   const store={put(a){a.updated=later(a.updated)},del(id,at){dath[id]=Math.max(Date.now(),at||0)}};`;
-const PREPARADAS = ['cmpKey', 'testsOf', 'store'];
+const PREPARADAS = ['cmpKey', 'testsOf', 'store', 'APPN'];
 // Constantes que se definen en la misma línea que otra: se saca la línea entera
 const JUNTAS = { isUni: 'UNI', LEGO: 'LEG' };
 
