@@ -1,7 +1,7 @@
 // Pestañas de la evaluación: guardar, cerrar y elegir deportista sin perder ni mezclar lo que se ha escrito
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { nuevaEvaluacion } = require('./cargar-app');
+const { nuevaApp, nuevaEvaluacion } = require('./cargar-app');
 
 // Datos inventados
 const ficha = (id, name, mas = {}) => ({ id, name, peso: 70, teams: [], tests: [], updated: 1, ...mas });
@@ -139,4 +139,25 @@ test('velocidades de la 1RM, de la sentadilla al 40 % y de la dominada según lo
   assert.equal(e('prensa')[4], 'Conceição et al. 2016');
   // Sánchez-Moreno 2017, tabla 1: el estudio solo cubre del 65 al 95 %, así que no hay referencia por debajo del 70 %
   assert.deepEqual(e('domin')[3], [0.39, 0.57, 0.75]);
+  // García-Ramos 2018, tabla 1. Pérez-Castilla 2021 solo da la de la 1RM
+  assert.deepEqual(e('pb_sin').slice(2, 5), [0.18, [0.35, 0.52, 0.70, 0.87, 1.05, 1.22], 'García-Ramos et al. 2018']);
+  assert.deepEqual(e('remo_polea').slice(2, 5), [0.40, [], 'Pérez-Castilla et al. 2021']);
+  assert.deepEqual(e('jalon').slice(2, 5), [0.47, [], 'Pérez-Castilla et al. 2021']);
+  // Kasovic 2019 (hombres), tablas 2 y 3, en cm/s: cada %1RM es el punto medio de dos tramos seguidos (90-99, 80-89… 30-39 %)
+  const tramos = { sq_front: [32, [36, 48, 58, 64, 71, 81, 82]], dm_sumo: [24, [26, 35, 43, 58, 55, 68, 78]] };
+  for (const [id, [rm, t]] of Object.entries(tramos))
+    assert.deepEqual(e(id).slice(2, 4), [rm / 100, t.slice(1).map((v, i) => Math.round((t[i] + v) / 2) / 100)], id);
+});
+
+test('las referencias de cada %1RM salen con la velocidad que midió el estudio, y la de la 1RM siempre', () => {
+  const app = nuevaApp({});
+  const refs = (id, vtype) => app.pctRows({ vtype }, id).filter(o => o.ref != null).map(o => [o.p, o.ref]);
+  for (const id of ['sq_front', 'dm_sumo', 'remo_polea', 'jalon', 'militar', 'pb_sin']) assert.equal(app.refV(id), 'VM', id);
+  assert.equal(app.refV('sq_prof'), 'VMP');
+  assert.deepEqual(refs('dm_sumo', 'VM'), [[100, 0.24], [90, 0.31], [80, 0.39], [70, 0.51], [60, 0.57], [50, 0.62], [40, 0.73]]);
+  assert.deepEqual(refs('dm_sumo', 'VMP'), [[100, 0.24]]);
+  assert.deepEqual(refs('remo_polea', 'VM'), [[100, 0.40]]);
+  assert.deepEqual(refs('domin', 'VMP'), [[100, 0.20], [90, 0.39], [80, 0.57], [70, 0.75]]);
+  assert.deepEqual(refs('domin', 'VM'), [[100, 0.20]]);
+  assert.deepEqual(refs('custom', 'VMP'), []);
 });
