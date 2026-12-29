@@ -574,7 +574,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <li><b>Velocidad del perfil:</b> VMP (media propulsiva) o VM (media). La MVT es la misma para las dos.</li>
 <li><b>Sentadilla búlgara:</b> sobre la tabla eliges la pierna que estás anotando, con hasta 12 cargas en cada una. La gráfica, los resultados y la tabla de %1RM muestran las dos a la vez, derecha en rojo e izquierda en azul, con la diferencia entre ellas: (mayor − menor) / mayor × 100. Se guardan juntas en una sola prueba. En el Excel, cada pierna sale como un ejercicio aparte.</li>
 <li><b>Peso corporal del día de la prueba:</b> si lo dejas vacío, se usa el que tenía en esa fecha. Si lo escribes, queda guardado con la prueba, pasa a su historial de peso y, si es el más reciente, actualiza el perfil.</li>
-<li><b>Cargas:</b> hasta 12. Hacen falta al menos 2 con velocidad para la recta (mejor 3 o más: con 2 la 1RM sale como poco fiable) y 3 con potencia para el ajuste de potencia. La potencia media y el ROM se meten a mano.</li>
+<li><b>Cargas:</b> hasta 12. Hacen falta al menos 2 con velocidad para la recta y 3 con potencia para el ajuste de potencia. La potencia media y el ROM se meten a mano.</li>
 <li><b>Usar:</b> desmarca una carga para dejarla fuera de los cálculos sin borrarla.</li>
 <li>En dominadas, escribe la masa corporal más el lastre.</li></ul></div></details>
   <details><summary>Varios deportistas a la vez</summary><div><ol><li>Pon el ejercicio en la primera pestaña.</li>
@@ -588,7 +588,8 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <dt>MVT</dt><dd>Velocidad a la que se levanta la 1RM en ese ejercicio.</dd>
 <dt>1RM / peso y Pmax / peso</dt><dd>La 1RM (kg/kg) y la potencia máxima (W/kg) divididas entre el peso corporal. Sirven para comparar a personas de distinto peso.</dd>
 <dt>R²</dt><dd>Cuánto se ajustan los puntos a la recta. Cuanto más cerca de 1, más fiable la estimación. Con solo 2 cargas sale 1 o casi 1 y no dice nada.</dd>
-<dt>1RM poco fiable</dt><dd>La página avisa si solo hay 2 cargas distintas, si la 1RM sale menor que una carga ya levantada, si R² baja de 0,95 o si la carga más alta no llega al 70 % de la 1RM. En la sentadilla búlgara lo mira en cada pierna. El número se sigue mostrando, pero no lo uses para programar sin revisarlo.</dd>
+<dt>1RM levantada</dt><dd>Si la carga más alta se levantó más lento que la MVT, esa carga se toma como 1RM en lugar de la estimada. Las cargas sin marcar y las de velocidad 0 no cuentan.</dd>
+<dt>1RM o perfil poco fiable</dt><dd>La página avisa si R² baja de 0,95 o si las cargas están muy próximas: entre la más baja y la más alta hay menos del 25 % de la 1RM. El número se sigue mostrando, pero no lo uses para programar sin revisarlo. Si la 1RM es una carga levantada, lo poco fiable es el resto del perfil. En la sentadilla búlgara lo mira en cada pierna.</dd>
 <dt>V0 y L0</dt><dd>Velocidad teórica sin carga y carga teórica a velocidad cero: los dos extremos de la recta.</dd>
 <dt>Pendiente</dt><dd>Kilos que cambian por cada m/s.</dd>
 <dt>Pmax y carga en Pmax</dt><dd>Máximo de la curva de potencia y carga en la que aparece. Si pone «sin máximo antes de la 1RM», la potencia aún no baja en las cargas medidas: añade cargas más altas.</dd>
@@ -767,7 +768,8 @@ function joinAth(a,x){
   const [n,o]=(x.updated||0)>(a.updated||0)?[x,a]:[a,x],SX={M:'mujer',H:'hombre',O:'otro'};
   const old=[['nac','nacimiento',fdate],['edad','edad',v=>v+' años'],['sexo','sexo',v=>SX[v]||v],['dep','deporte',v=>v],['pos','posición',v=>v],['talla','talla',v=>raw(v)+' cm']]
     .filter(([k])=>o[k]!=null&&o[k]!==''&&n[k]!=null&&String(n[k])!==String(o[k])).map(([k,l,f])=>l+' '+f(o[k]));
-  const nota=[...new Set([a.nota,x.nota].map(t=>String(t||'').trim()).filter(Boolean)),...(old.length?['Datos de la ficha unida: '+old.join(', ')+'.']:[])].join('\n\n');
+  const nota=[x.nota,old.length?'Datos de la ficha unida: '+old.join(', ')+'.':''].reduce((t,y)=>{const ps=u=>String(u||'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean),ya=ps(t);
+    return[t,...ps(y).filter(p=>!ya.includes(p))].filter(Boolean).join('\n\n')},String(a.nota||'').trim()); // sin repetir lo que ya estaba, por si se une otra vez
   intoAth(a,x);a.nota=nota||null;if(a.pesos)syncPeso(a);
   a.updated=Math.max(a.updated||0,(x.updated||0)+1);athletes=athletes.filter(y=>y!==x);
   return Promise.all([store.del(x.id,x.updated),store.put(a)]);
@@ -961,7 +963,7 @@ async function connect(){
     store.mode='db';
     absorb({...meta,athletes:remote});store.writeLocal();refreshAll();
     // sube solo lo que la cuenta no tenía y quita lo que se borró desde aquí
-    athletes.forEach(a=>{const r=remote.find(x=>x.id===a.id);if(!r||(a.updated||0)>(r.updated||0)||(a.tests||[]).length!==(r.tests||[]).length||(a.delTests||[]).length!==(r.delTests||[]).length||a.tests.some(t=>!(r.tests||[]).some(x=>x.id===t.id&&(x.saved||0)===(t.saved||0))))store.put(a)});
+    athletes.forEach(a=>{const r=remote.find(x=>x.id===a.id);if(!r||dataSig({athletes:[a]})!==dataSig({athletes:[r]}))store.put(a)});
     remote.filter(r=>!athletes.some(a=>a.id===r.id)).forEach(r=>store.job(r.id,ref=>ref.delete(),'No se pudo borrar en la nube'));
     const same=(a,b)=>JSON.stringify(Object.entries(a||{}).sort())===JSON.stringify(Object.entries(b||{}).sort());
     if(teams.some(t=>!(meta.teams||[]).includes(t))||(meta.teams||[]).some(t=>!teams.includes(t))||!same(tlog,meta.tlog)||!same(dath,meta.dath)||!same(gmeta,meta.gmeta))store.putTeams();
@@ -987,21 +989,18 @@ function quadfit(x,y){
   const col=j=>M.map((r,i)=>r.map((v,k)=>k===j?Y[i]:v));
   return{a:det(col(0))/D,b:det(col(1))/D,c:det(col(2))/D};
 }
-// Motivos para no fiarse de la 1RM. No cambian ningún cálculo: solo se muestran como aviso
-const R2_MIN=.95,PCT_MIN=70; // límites: R² mínimo y %1RM mínimo de la carga más alta
-function rmWarn(used,rm,mvt,r2){
-  const w=[],n=new Set(used.map(r=>r.load)).size;
-  if(n<3)w.push({k:'pocas',short:'solo '+n+' cargas distintas',text:`Solo hay ${n} cargas distintas. Así la recta siempre encaja y R² sale 1 o casi 1, por lo que no indica si la estimación es buena. Añade al menos una carga más.`});
-  const top=used.filter(r=>r.v>0).reduce((a,b)=>!a||b.load>a.load?b:a,null);
-  if(top&&top.load-rm>=.05)w.push({k:'menor',short:`menor que los ${raw(top.load)} kg ya levantados`,text:`La 1RM estimada (${fmt(rm,1)} kg) es menor que una carga ya levantada (${raw(top.load)} kg a ${fmt(top.v,2)} m/s). `+
-    (top.v<mvt?`Esa carga se movió más lento que la MVT (${raw(mvt)} m/s): puede que la MVT sea demasiado alta para este deportista o que haya un dato mal escrito.`:'Revisa si hay algún dato mal escrito.')});
+// Motivos para no fiarse de la recta y, si la 1RM sale de ella, tampoco de la 1RM. No cambian ningún cálculo: solo se muestran como aviso
+const R2_MIN=.95,SEP_MIN=25; // límites: R² mínimo y separación mínima entre la carga más baja y la más alta (en % de la 1RM)
+function rmWarn(used,rm,r2,real){
+  const w=[],l=used.map(r=>r.load),lo=Math.min(...l),hi=Math.max(...l),sep=Math.round((hi-lo)*1000/rm)/10; // redondeado como en la tabla
   if(r2<R2_MIN)w.push({k:'r2',short:`R² bajo (${fmt(Math.floor(r2*1000)/1000,3)})`,text:`R² es bajo (${fmt(Math.floor(r2*1000)/1000,3)}, por debajo de ${raw(R2_MIN)}): los puntos se separan bastante de la recta. Revisa las velocidades o desmarca la carga que no encaje.`});
-  const pct=top?Math.round(top.load*1000/rm)/10:NaN; // redondeado como en la tabla, para que el límite coincida con lo que se ve
-  if(pct<PCT_MIN)w.push({k:'ligeras',short:`la carga más alta es solo el ${fmt(pct,1)} % de la 1RM`,text:`La carga más alta (${raw(top.load)} kg) es solo el ${fmt(pct,1)} % de la 1RM estimada, por debajo del ${PCT_MIN} %. La 1RM queda lejos de lo medido: añade cargas más altas.`});
+  if(sep<SEP_MIN)w.push({k:'juntas',short:`cargas muy próximas (de ${raw(lo)} a ${raw(hi)} kg)`,text:`Las cargas están muy próximas: de ${raw(lo)} a ${raw(hi)} kg hay solo un ${fmt(sep,1)} % de la 1RM, por debajo del ${SEP_MIN} %. Un pequeño error en la velocidad cambia mucho ${real?'la recta':'la 1RM'}. Añade una carga más alejada.`});
   return w;
 }
 const warnTxt=r=>new Intl.ListFormat('es').format(r.warn.map(w=>w.short));
-const rmTxt=r=>r.ok?fmt(r.rm,1)+' kg'+(r.warn.length?' (poco fiable)':''):'—';
+const rmBad=r=>r.warn.length>0&&!r.real; // una 1RM levantada es fiable aunque la recta no lo sea
+const warnTit=r=>r.real?'Perfil poco fiable':'1RM poco fiable';
+const rmTxt=r=>r.ok?fmt(r.rm,1)+' kg'+(rmBad(r)?' (poco fiable)':''):'—';
 function compute(rows,mvt,vtype){
   const vt=vtype==='VM'?'VM':'VMP';
   const all=rows.map(r=>({load:num(r.load),v:num(vt==='VM'?r.vm:r.v),p:num(r.p),rom:num(r.rom),inc:r.inc!==false})).filter(r=>fin(r.load));
@@ -1015,11 +1014,13 @@ function compute(rows,mvt,vtype){
   const top=rm=>{const L=q&&q.a<0?-q.b/(2*q.a):NaN;if(L>0&&(!fin(rm)||L<=rm)){out.Lp=L;out.Pmax=q.c-q.b*q.b/(4*q.a)}};
   const lv=linreg(used.map(r=>r.v),used.map(r=>r.load)),vl=linreg(used.map(r=>r.load),used.map(r=>r.v));
   if(!lv||!vl||!fin(mvt)){top();return out}
-  const p=1/lv.slope,qq=-lv.int/lv.slope,rm=lv.slope*mvt+lv.int;
-  if(!(rm>0)||lv.slope>=0){out.bad=true;top();return out}
+  const p=1/lv.slope,qq=-lv.int/lv.slope,est=lv.slope*mvt+lv.int;
+  if(!(est>0)||lv.slope>=0){out.bad=true;top();return out}
+  // Si la carga más alta se levantó más lento que la MVT, esa carga es la 1RM (real); si no, la estima la recta
+  const lift=used.filter(r=>r.v>0),hi=Math.max(...lift.map(r=>r.load)),slow=Math.min(...lift.filter(r=>r.load===hi).map(r=>r.v)),real=slow<mvt,rm=real?hi:est;
   top(rm);
   const vpct=linreg(used.map(r=>r.load*100/rm),used.map(r=>r.v));
-  return Object.assign(out,{ok:true,lv,vl,p,q0:qq,rm,r2:lv.r2,V0:qq,L0:lv.int,vpct,warn:rmWarn(used,rm,mvt,lv.r2)});
+  return Object.assign(out,{ok:true,lv,vl,p,q0:qq,rm,real,vrm:real?slow:mvt,r2:lv.r2,V0:qq,L0:lv.int,vpct,warn:rmWarn(used,rm,lv.r2,real)});
 }
 
 /* ---------- ejercicios ---------- */
@@ -1112,7 +1113,7 @@ function renderLegs(){
   const n={D:legData('D'),I:legData('I'),'':legData('')},o=draft.leg==='D'?'I':'D';
   document.querySelectorAll('#legBox [data-leg]').forEach(b=>{const l=b.dataset.leg;b.hidden=!l&&!n[''];b.style.setProperty('--lc',legCol(l));b.setAttribute('aria-pressed',l===draft.leg);
     b.innerHTML=`<span class="ld"></span>${LEG[l]} <small>${n[l]?n[l]+(n[l]===1?' carga':' cargas'):'sin datos'}</small>`});
-  $('legAsk').hidden=draft.leg!=='';$('legCopy').hidden=!(draft.leg&&!n[draft.leg]&&draft.rows.some(r=>r.leg===o&&fin(num(r.load))));
+  $('legAsk').hidden=draft.leg!==''||!n[''];$('legCopy').hidden=!(draft.leg&&!n[draft.leg]&&draft.rows.some(r=>r.leg===o&&fin(num(r.load))));
   $('legCopy').textContent=`Usar las mismas cargas que en la ${LEG[o].toLowerCase()}`;
 }
 function renderRows(){
@@ -1154,7 +1155,7 @@ function chartConfig(r,c,pr){
     const line=[];for(let i=0;i<=60;i++){const L=xmax*i/60,v=r.p*L+r.q0;if(v<0)break;line.push({x:L,y:v})}
     ds.push({label:'Recta de regresión',data:line,showLine:true,pointRadius:0,pointStyle:'line',borderColor:c.ink,borderWidth:2,yAxisID:'y',order:3});
     ds.push({label:'MVT',data:[{x:0,y:r.mvt},{x:xmax,y:r.mvt}],showLine:true,pointRadius:0,borderColor:c.mute,borderWidth:1,borderDash:[2,4],yAxisID:'y',order:5});
-    ds.push({label:'1RM estimada',data:[{x:r.rm,y:r.mvt}],pointStyle:'rectRot',pointRadius:9,backgroundColor:c.red,borderColor:c.red,yAxisID:'y',order:0});
+    ds.push({label:r.real?'1RM levantada':'1RM estimada',data:[{x:r.rm,y:r.vrm}],pointStyle:'rectRot',pointRadius:9,backgroundColor:c.red,borderColor:c.red,yAxisID:'y',order:0});
   }
   const pc=powerPath(r,xmax);
   if(pc.length)ds.push({label:'Curva de potencia',data:pc,showLine:true,pointRadius:0,pointStyle:'line',borderColor:c.slate,borderWidth:2.5,yAxisID:'y2',order:4});
@@ -1162,7 +1163,7 @@ function chartConfig(r,c,pr){
   if(pr){
     if(pr.ok){const pl=[];for(let i=0;i<=60;i++){const L=xmax*i/60,v=pr.p*L+pr.q0;if(v<0)break;pl.push({x:L,y:v})}
       ds.push({label:'Anterior ('+pr.date+')',data:pl,showLine:true,pointRadius:0,pointStyle:'line',borderColor:c.mute,borderWidth:2,borderDash:[7,4],yAxisID:'y',order:6});
-      ds.push({label:'1RM anterior',data:[{x:pr.rm,y:pr.mvt}],pointStyle:'rectRot',pointRadius:8,backgroundColor:'transparent',borderColor:c.mute,borderWidth:2,yAxisID:'y',order:0})}
+      ds.push({label:'1RM anterior',data:[{x:pr.rm,y:pr.vrm}],pointStyle:'rectRot',pointRadius:8,backgroundColor:'transparent',borderColor:c.mute,borderWidth:2,yAxisID:'y',order:0})}
     ds.push({label:'Cargas anteriores',data:pr.used.map(p=>({x:p.load,y:p.v})),pointRadius:5,backgroundColor:'transparent',borderColor:c.mute,borderWidth:1.5,yAxisID:'y',order:2});
     const ppc=powerPath(pr,xmax);
     if(ppc.length)ds.push({label:'Potencia anterior',data:ppc,showLine:true,pointRadius:0,pointStyle:'line',borderColor:c.mute,borderWidth:2,borderDash:[2,3],yAxisID:'y2',order:7});
@@ -1188,14 +1189,14 @@ function legChart(P,c,pr,pdate,vt,mvt){
   if(fin(mvt)&&L.some(l=>P[l].ok))ds.push({label:'·MVT',data:[{x:0,y:mvt},{x:xmax,y:mvt}],showLine:true,pointRadius:0,borderColor:c.mute,borderWidth:1,borderDash:[2,4],yAxisID:'y',order:9});
   L.forEach(l=>{const r=P[l],k=col[l],n=LEG[l],o=pr?.[l];
     if(r.ok){ds.push({label:n+' · velocidad',data:line(r),showLine:true,pointRadius:0,pointStyle:'line',borderColor:k,borderWidth:2.5,yAxisID:'y',order:3});
-      ds.push({label:'·1RM '+n.toLowerCase(),data:[{x:r.rm,y:r.mvt}],pointStyle:'rectRot',pointRadius:9,backgroundColor:k,borderColor:c.bg,borderWidth:1.5,yAxisID:'y',order:0})}
+      ds.push({label:'·1RM '+n.toLowerCase(),data:[{x:r.rm,y:r.vrm}],pointStyle:'rectRot',pointRadius:9,backgroundColor:k,borderColor:c.bg,borderWidth:1.5,yAxisID:'y',order:0})}
     const pc=powerPath(r,(r.ok?Math.min(xmax,r.rm*1.06):xmax));
     if(pc.length)ds.push({label:n+' · potencia',data:pc,showLine:true,pointRadius:0,pointStyle:'line',borderColor:k,borderWidth:2,borderDash:[2,4],yAxisID:'y2',order:4});
     if(fin(r.Pmax))ds.push({label:'·Pmax '+n.toLowerCase(),data:[{x:r.Lp,y:r.Pmax}],pointStyle:'triangle',pointRadius:8,backgroundColor:k,borderColor:c.bg,borderWidth:1.5,yAxisID:'y2',order:0});
     ds.push({label:'·Cargas '+n.toLowerCase(),data:r.pts.map(p=>({x:p.load,y:p.v})),pointRadius:5.5,backgroundColor:r.pts.map(p=>p.inc?k:'transparent'),borderColor:k,borderWidth:2,yAxisID:'y',order:1});
     if(r.pw.length)ds.push({label:'·Potencia media '+n.toLowerCase(),data:r.pw.map(p=>({x:p.load,y:p.p})),pointRadius:4.5,pointStyle:'rect',backgroundColor:r.pw.map(p=>p.inc?k:'transparent'),borderColor:k,borderWidth:1.5,yAxisID:'y2',order:2});
     if(o?.ok){const q=fade(k);ds.push({label:`${n} · anterior (${pdate})`,data:line(o),showLine:true,pointRadius:0,pointStyle:'line',borderColor:q,borderWidth:2,borderDash:[8,5],yAxisID:'y',order:6});
-      ds.push({label:'·1RM anterior '+n.toLowerCase(),data:[{x:o.rm,y:o.mvt}],pointStyle:'rectRot',pointRadius:7,backgroundColor:'transparent',borderColor:q,borderWidth:2,yAxisID:'y',order:1})}
+      ds.push({label:'·1RM anterior '+n.toLowerCase(),data:[{x:o.rm,y:o.vrm}],pointStyle:'rectRot',pointRadius:7,backgroundColor:'transparent',borderColor:q,borderWidth:2,yAxisID:'y',order:1})}
   });
   const vmax=Math.max(.5,...all.flatMap(r=>r.pts.map(p=>p.v).concat(r.ok?[r.q0]:[])))*1.08,name=t=>t.dataset.label.replace(/^·/,'');
   return{type:'scatter',data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,
@@ -1205,7 +1206,7 @@ function legChart(P,c,pr,pdate,vt,mvt){
       y:{min:0,max:Math.ceil(vmax*10)/10,title:{display:true,text:vt+' (m/s) · línea continua',color:c.ink,font:FONT},ticks:{color:c.mute,font:FONT},grid:{color:c.line}},
       y2:{position:'right',min:0,display:L.some(l=>P[l].pw.length),title:{display:true,text:'Potencia media (W) · puntos',color:c.ink,font:FONT},ticks:{color:c.mute,font:FONT},grid:{drawOnChartArea:false}}}}};
 }
-const fade=k=>/^#[0-9a-f]{6}$/i.test(k)?k+'80':k;
+const fade=k=>/^#[0-9a-f]{6}$/i.test(k)?k+'80':String(k).replace(/^rgb\((.+)\)$/,'rgba($1, 0.5)');
 const drawChart=(r,pr)=>drawCfg(chartConfig(r,colors(),pr));
 function drawCfg(cfg){
   if(!window.Chart)return;
@@ -1403,7 +1404,7 @@ async function shareImage(){
   try{await Promise.all(['600 40px "Source Serif 4"','400 24px Inter','700 24px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
   const pt=showPrev?prevTest():null,PV=U&&pt?byLeg(pt):null,pr=pt&&!U?summary(pt):null;if(pr)pr.date=fdate(pt.date);
   const C={ink:'#121212',mute:'#5b646b',red:'#e3120b',slate:'#2e6f8e',line:'#cfd9df',bg:'#ffffff'},SANS='Inter, system-ui, sans-serif',SERIF='"Source Serif 4", Georgia, serif';
-  const W=1080,P=56,cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=W;cv.height=2400;
+  const W=1080,P=56,cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=W;cv.height=3000;
   g.fillStyle=C.bg;g.fillRect(0,0,W,cv.height);g.textBaseline='alphabetic';
   const T=(s,x,y,font,col=C.ink,al='left')=>{g.font=font;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y)};
   const fit=(s,max,wt,size,fam)=>{do{g.font=`${wt} ${size}px ${fam}`}while(g.measureText(s).width>max&&--size>18);let o=s;while(g.measureText(o).width>max&&o.length>4)o=o.slice(0,-2).trimEnd()+'…';return[o,g.font]};
@@ -1424,19 +1425,19 @@ async function shareImage(){
       y+=rh});y+=14;
     if(PV&&LL.some(l=>PV[l])){T('Comparado con la prueba del '+fdate(pt.date),P,y+22,`400 23px ${SANS}`,C.mute);y+=44}
   }else{
-  const K=[['1RM estimada',r.rm,O?pr.rm:NaN,1,' kg',C.red],['1RM / peso corporal',r.rm/bw,O?pr.rm/pb:NaN,2,' kg/kg',C.red],['Potencia máxima',r.Pmax,pr?pr.Pmax:NaN,0,' W',C.slate],['Potencia / peso corporal',r.Pmax/bw,pr?pr.Pmax/pb:NaN,2,' W/kg',C.slate]];
+  const K=[[r.real?'1RM levantada':'1RM estimada',r.rm,O?pr.rm:NaN,1,' kg',C.red],['1RM / peso corporal',r.rm/bw,O?pr.rm/pb:NaN,2,' kg/kg',C.red],['Potencia máxima',r.Pmax,pr?pr.Pmax:NaN,0,' W',C.slate],['Potencia / peso corporal',r.Pmax/bw,pr?pr.Pmax/pb:NaN,2,' W/kg',C.slate]];
   K.forEach(([n,v,pv,d,u,col],i)=>{const x=P+(i%2)*(cw+32),yy=y+Math.floor(i/2)*150;
     g.fillStyle=C.line;g.fillRect(x,yy,cw,2);T(fin(v)?fmt(v,d)+u:'—',x,yy+62,`700 50px ${SANS}`,col);T(n,x,yy+96,`400 25px ${SANS}`,C.mute);
     if(pr)T(fin(pv)?`Antes ${fmt(pv,d)}${fin(v)?' · '+dif(v,pv,d):''}`:'Antes —',x,yy+128,`600 24px ${SANS}`)});
   y+=2*150+6;
   if(pr){T('Comparado con la prueba del '+pr.date,P,y+22,`400 23px ${SANS}`,C.mute);y+=44}
   }
-  if(U)LL.filter(l=>PL[l].warn.length).forEach(l=>{X(LEG[l]+', 1RM poco fiable: '+warnTxt(PL[l]),P,y+22,W-2*P,600,26,SANS,C.red);y+=40});
-  else if(r.warn.length){X('1RM poco fiable: '+warnTxt(r),P,y+22,W-2*P,600,26,SANS,C.red);y+=44}
   // gráfica
   if(U)LL.filter(l=>PL[l].ok).forEach(l=>{disc(l,P+9,y+27);T(eqText(PL[l])+' · R² = '+fmt(PL[l].r2,4),P+32,y+36,`600 29px ${SERIF}`);y+=46});
   else{T(eqText(r)+' · R² = '+fmt(r.r2,4),P,y+36,`600 30px ${SERIF}`);y+=46}
   y+=10;
+  if(U)LL.filter(l=>PL[l].warn.length).forEach(l=>{X(LEG[l]+', '+warnTit(PL[l]).replace('Perfil','perfil')+': '+warnTxt(PL[l]),P,y+22,W-2*P,600,26,SANS,C.red);y+=44});
+  else if(r.warn.length){X(warnTit(r)+': '+warnTxt(r),P,y+22,W-2*P,600,26,SANS,C.red);y+=44}
   if(window.Chart){
     const c2=document.createElement('canvas');c2.width=W-2*P;c2.height=620;const cfg=U?legChart(PL,C,PV,pt&&fdate(pt.date),tv(t),t.mvt):chartConfig(r,C,pr),k=2;
     Object.assign(cfg.options,{responsive:false,devicePixelRatio:k,events:[]});c2.width=(W-2*P)/k;c2.height=620/k;
@@ -1473,7 +1474,7 @@ function update(){
   draft.rows.forEach((row,i)=>{const L=num(row.load);if($('p'+i))$('p'+i).textContent=r.ok&&fin(L)?fmt(L*100/r.rm,1)+' %':'—'});
   if(r.ok){
     $('eq').innerHTML=`${esc(eqText(r))} <span class="r2">· R² = ${fmt(r.r2,4)}</span>`;
-    $('eq2').textContent=`V0 = ${fmt(r.V0,2)} m/s · 1RM = carga a la que la recta llega a la MVT (${raw(r.mvt)} m/s) · ${r.used.length} cargas usadas · perfil con ${vt==='VM'?'velocidad media':'velocidad media propulsiva'}`;
+    $('eq2').textContent=`V0 = ${fmt(r.V0,2)} m/s · 1RM = ${r.real?`carga levantada a ${fmt(r.vrm,2)} m/s, más lento que la MVT (${raw(r.mvt)} m/s)`:`carga a la que la recta llega a la MVT (${raw(r.mvt)} m/s)`} · ${r.used.length} cargas usadas · perfil con ${vt==='VM'?'velocidad media':'velocidad media propulsiva'}`;
   }else{
     $('eq').textContent=r.bad?'La recta no corta la MVT: revisa los datos':'Introduce al menos 2 cargas con '+vt;
     $('eq2').textContent='';
@@ -1491,9 +1492,9 @@ function update(){
   const O=x=>x&&x.ok,bw=num($('bw').value)>0?num($('bw').value):wAt(ath(),$('date').value||today())??NaN,hasBw=fin(bw),pbw=pt?bwOf(ath(),pt):NaN,noBw=hasBw?'':' · añade el peso corporal';
   bwHint();
   const k=[
-    ['1RM estimada'+(r.warn.length?' · poco fiable':''),r.ok?r.rm:NaN,O(pr)?pr.rm:NaN,1,' kg','hot'],
+    [r.real?'1RM levantada':'1RM estimada'+(rmBad(r)?' · poco fiable':''),r.ok?r.rm:NaN,O(pr)?pr.rm:NaN,1,' kg','hot'],
     ['1RM / peso corporal'+noBw,hasBw&&r.ok?r.rm/bw:NaN,O(pr)?pr.rm/pbw:NaN,2,' kg/kg','hot'],
-    ['R²'+(r.warn.some(w=>w.k==='pocas')?' · no valorable con tan pocas cargas':''),r.ok?r.r2:NaN,O(pr)?pr.r2:NaN,4,''],
+    ['R²',r.ok?r.r2:NaN,O(pr)?pr.r2:NaN,4,''],
     ['Pendiente (kg·s/m)',r.ok?r.lv.slope:NaN,O(pr)?pr.lv.slope:NaN,2,''],
     ['V0 (m/s)',r.ok?r.V0:NaN,O(pr)?pr.V0:NaN,2,''],['L0 (kg)',r.ok?r.L0:NaN,O(pr)?pr.L0:NaN,1,''],
     [r.qf&&!fin(r.Pmax)?'Pmax (W) · sin máximo antes de la 1RM':'Pmax (W)',r.Pmax,pr?pr.Pmax:NaN,0,''],
@@ -1520,7 +1521,7 @@ function updateLegs(){
   const cur=P[draft.leg];draft.rows.forEach((row,i)=>{const L=num(row.load);if($('p'+i))$('p'+i).textContent=cur?.ok&&fin(L)?fmt(L*100/cur.rm,1)+' %':'—'});
   $('eq').innerHTML=legs.map(l=>{const r=P[l];return r?.ok?`<span class="legEq">${ld(l)}${LEG[l]}: ${esc(eqText(r))} <span class="r2">· R² = ${fmt(r.r2,4)}</span></span>`
     :`<span class="legEq no">${ld(l)}${LEG[l]}: ${r?.bad?'la recta no corta la MVT, revisa los datos':'faltan al menos 2 cargas con '+vt}</span>`}).join('');
-  $('eq2').textContent=legs.some(l=>P[l]?.ok)?`1RM = carga a la que cada recta llega a la MVT (${raw(t.mvt)} m/s) · perfil con ${vt==='VM'?'velocidad media':'velocidad media propulsiva'}`:'';
+  $('eq2').textContent=legs.some(l=>P[l]?.ok)?`1RM = carga a la que cada recta llega a la MVT (${raw(t.mvt)} m/s) · perfil con ${vt==='VM'?'velocidad media':'velocidad media propulsiva'}`+legs.filter(l=>P[l]?.real).map(l=>` · ${LEG[l]}: carga levantada a ${fmt(P[l].vrm,2)} m/s, más lento que la MVT`).join(''):'';
   showWarn(legs.map(leg=>({leg,r:P[leg]})));
   const pt=prevTest(),Q=pt?byLeg(pt):null,pr=Q&&showPrev&&legs.some(l=>Q[l])?Q:null;
   $('prevBar').hidden=!pt;
@@ -1532,7 +1533,7 @@ function updateLegs(){
   $('kpis').innerHTML=`<table><thead><tr><th></th>${legs.map(l=>`<th>${ld(l)}${LEG[l]}</th>`).join('')}<th>Diferencia</th></tr></thead><tbody>`+R[0].map((x,i)=>{
     const s=both&&x[5]?asym(R[0][i][1],R[1][i][1]):null;
     return`<tr class="${x[4]?'hot':''}"><td>${x[0]}${/peso/.test(x[0])&&!fin(bw)?' · añade el peso corporal':''}</td>`+legs.map((l,j)=>{const v=R[j][i][1],pv=B[j]?.[i][1];
-      return`<td><b>${fin(v)?fmt(v,x[2])+x[3]:'—'}</b>${!i&&P[l]?.warn.length?'<small class="pf">poco fiable</small>':''}${pr&&fin(pv)?`<small>Ant. ${fmt(pv,x[2])}${fin(v)?` <span>(${v>pv?'+':''}${fmt(v-pv,x[2])})</span>`:''}</small>`:''}</td>`}).join('')
+      return`<td><b>${fin(v)?fmt(v,x[2])+x[3]:'—'}</b>${!i&&P[l]?.real?'<small>levantada</small>':!i&&P[l]&&rmBad(P[l])?'<small class="pf">poco fiable</small>':''}${pr&&fin(pv)?`<small>Ant. ${fmt(pv,x[2])}${fin(v)?` <span>(${v>pv?'+':''}${fmt(v-pv,x[2])})</span>`:''}</small>`:''}</td>`}).join('')
       +`<td class="df">${s?s.pc<.05?'Iguales':`${fmt(s.pc,1)} %<small>más la ${LEG[s.leg].toLowerCase()}</small>`:'—'}</td></tr>`}).join('')+'</tbody></table>'+(both?'<p class="hint" style="margin:6px 0 0">Diferencia = (mayor − menor) / mayor × 100.</p>':'');
   const T=legs.map(l=>pctRows(P[l]||{vtype:vt},t.exId));
   $('pct').innerHTML=`<thead><tr><th rowspan="2">%1RM</th>${legs.map(l=>`<th colspan="2" style="text-align:center">${ld(l)} ${LEG[l]}</th>`).join('')}<th rowspan="2">Referencia VMP</th></tr><tr>${legs.map(()=>`<th>${vt} (m/s)</th><th>Carga (kg)</th>`).join('')}</tr></thead><tbody>`+
@@ -1603,7 +1604,7 @@ const legAb=l=>l?l==='D'?'Der.':'Izq.':'';
 const rmText=t=>{const l=profs(t),f=rmTxt;return l.length&&l[0].leg!==null?l.map(o=>(legAb(o.leg)+' '+f(o.r)).trim()).join(' · ')||'—':f(summary(t))};
 // Aviso de la evaluación: un bloque por perfil con problemas. Solo se escribe si cambia, para que el lector de pantalla no lo repita
 function showWarn(l){
-  const h=l.filter(o=>o.r?.warn.length).map(o=>`<b>${o.leg?LEG[o.leg]+': ':''}1RM poco fiable</b>`+o.r.warn.map(w=>`<p>${esc(w.text)}</p>`).join('')).join('');
+  const h=l.filter(o=>o.r?.warn.length).map(o=>`<b>${o.leg?LEG[o.leg]+': '+warnTit(o.r).replace('Perfil','perfil'):warnTit(o.r)}</b>`+o.r.warn.map(w=>`<p>${esc(w.text)}</p>`).join('')).join('');
   $('rmWarn').hidden=!h;if($('rmWarn').innerHTML!==h)$('rmWarn').innerHTML=h;
 }
 // Diferencia entre piernas: (mayor − menor) / mayor
@@ -1711,7 +1712,7 @@ async function saveAll(){
     syncPeso(a);
     d.curTest=t.id;d.auto=false;d.sig=sigOf(d);changed.add(a);done.push([d,a.id,t.id]);n++;
     const ps=profs(t);ps.filter(o=>!o.r.ok).forEach(o=>noVel.push(nameOf(a)+(o.leg?` (${LEG[o.leg].toLowerCase()})`:'')));
-    ps.filter(o=>o.r.warn.length).forEach(o=>poor.push(nameOf(a)+(o.leg?` (${LEG[o.leg].toLowerCase()})`:'')));
+    ps.filter(o=>rmBad(o.r)).forEach(o=>poor.push(nameOf(a)+(o.leg?` (${LEG[o.leg].toLowerCase()})`:'')));
     if(isUni(t.exId))['D','I'].filter(l=>!ps.some(o=>o.leg===l)&&!ps.some(o=>!o.leg)).forEach(l=>noLeg.push((todo.length>1?nameOf(a)+', ':'')+'la '+LEG[l].toLowerCase()));
   });
   if(noAth.length)active=slots.indexOf(noAth[0]);
@@ -1755,7 +1756,7 @@ function newTest(){curTest=null;$('notes').value='';$('bw').value='';$('date').v
 
 /* ---------- comparar ---------- */
 const PAL=['#e3120b','#2e6f8e','#d08a00','#6a3d9a','#1b9e77','#e7298a','#7f7f7f','#8c564b','#17becf','#bcbd22'];
-const METRICS=[['rel','1RM / peso corporal (kg/kg)',2],['prel','Pmax / peso corporal (W/kg)',2],['rm','1RM estimada (kg)',1],['Pmax','Pmax (W)',0],['V0','V0 (m/s)',2],['L0','L0 (kg)',1],['slope','Pendiente (kg·s/m)',2],['r2','R²',3],['Lp','Carga en Pmax (kg)',1],['LpPct','Carga en Pmax (%1RM)',0],['rom','ROM medio (cm)',1]];
+const METRICS=[['rel','1RM / peso corporal (kg/kg)',2],['prel','Pmax / peso corporal (W/kg)',2],['rm','1RM (kg)',1],['Pmax','Pmax (W)',0],['V0','V0 (m/s)',2],['L0','L0 (kg)',1],['slope','Pendiente (kg·s/m)',2],['r2','R²',3],['Lp','Carga en Pmax (kg)',1],['LpPct','Carga en Pmax (%1RM)',0],['rom','ROM medio (cm)',1]];
 let cmpChart=null;
 const exKey=t=>t.exId==='custom'?'custom:'+t.exName:t.exId;
 const LSS='perfilesCV_cmpSeries';
@@ -1812,7 +1813,7 @@ function renderCmp(){
   $('cmpEmpty').hidden=any;$('cmpMain').hidden=!rows.length;$('cmpClear').disabled=!rows.length;
   const sel=rows,nb=[...new Set(rows.filter(o=>!fin(o.bw)).map(o=>nameOf(o.a)))];
   const poor=rows.filter(o=>o.r.warn.length);
-  $('cmpWarn').hidden=!poor.length;$('cmpWarn').innerHTML=poor.length?'<b>1RM poco fiable</b>'+poor.map(o=>`<p>${esc(o.label)}: ${esc(warnTxt(o.r))}.</p>`).join(''):'';
+  $('cmpWarn').hidden=!poor.length;$('cmpWarn').innerHTML=poor.length?poor.map(o=>`<p><b>${warnTit(o.r)}</b> · ${esc(o.label)}: ${esc(warnTxt(o.r))}.</p>`).join(''):'';
   $('cmpLegs').hidden=!rows.some(o=>o.leg==='I');$('cmpNoBw').hidden=!nb.length;$('cmpNoBw').textContent=nb.length?'Sin peso corporal: '+nb.join(', ')+'. Añádelo en su perfil para poder comparar su 1RM y su potencia relativas.':'';
   // tabla
   $('cmpTable').innerHTML='<thead><tr><th>Deportista</th><th>Fecha</th><th>Peso (kg)</th><th>1RM/peso (kg/kg)</th><th>Pmax/peso (W/kg)</th><th>1RM (kg)</th><th>Pmax (W)</th><th>Carga Pmax</th><th>R²</th><th>Pendiente</th><th>V0 (m/s)</th><th>L0 (kg)</th><th>ROM medio (cm)</th></tr></thead><tbody>'+
@@ -1845,7 +1846,7 @@ function drawCmp(sel){
       xmax=Math.max(xmax,X(Math.max(r.rm,...r.pts.map(p=>p.load))));
       ds.push({label:o.label,data:Array.from({length:41},(_,i)=>{const L=r.rm*i/40;return{x:X(L),y:r.p*L+r.q0}}),showLine:true,pointRadius:0,pointStyle:'line',borderColor:o.color,borderWidth:2.5,borderDash:o.leg==='I'?[7,5]:[]});
       ds.push({label:o.label+' · cargas',data:r.used.map(p=>({x:X(p.load),y:p.v})),pointRadius:5,backgroundColor:o.leg==='I'?c.bg:o.color,borderColor:o.color,borderWidth:2});
-      ds.push({label:o.label+' · cargas',data:[{x:X(r.rm),y:r.mvt}],pointRadius:8,pointStyle:'rectRot',backgroundColor:o.leg==='I'?c.bg:o.color,borderColor:o.color,borderWidth:2});
+      ds.push({label:o.label+' · cargas',data:[{x:X(r.rm),y:r.vrm}],pointRadius:8,pointStyle:'rectRot',backgroundColor:o.leg==='I'?c.bg:o.color,borderColor:o.color,borderWidth:2});
     }
   });
   const step=ax==='rel'?.25:5;
@@ -2298,7 +2299,7 @@ async function exportXlsx(fromCmp){
     // 1 Evaluación: la pestaña abierta
     await edit(1,[['B3',a?nameOf(a):''],['B4',t.exName],['B5',serial(t.date)],['C6',t.mvt],['B7',t.vtype],['B8',t.notes],['B9',t.peso],['J7',showPrev?'Sí':'No'],...loads(t,(b,i)=>colL(1+b)+(11+i))]);
     // 2 Varios a la vez: todas las pestañas con datos
-    const two=(slots.length>1||T0.length>1?slots:[]).filter(d=>hasData(d)&&slotAth(d)).flatMap(d=>split(testFromState(d)).map(x=>[d,x])).slice(0,8),tabs=two.map(x=>x[0]);
+    const every=(slots.length>1||T0.length>1?slots:[]).filter(d=>hasData(d)&&slotAth(d)).flatMap(d=>split(testFromState(d)).map(x=>[d,x])),two=every.slice(0,8),tabs=two.map(x=>x[0]);
     if(tabs.length){
       const T=two.map(x=>x[1]),c=T[0],cells=[['B3',c.exName],['B4',serial(c.date)],['B5',c.vtype],['B6',c.mvt]];
       tabs.forEach((d,j)=>{const x=T[j],r=8+j*12,oe=x.exName!==c.exName,om=oe||x.mvt!==c.mvt;
@@ -2334,7 +2335,8 @@ async function exportXlsx(fromCmp){
     if(more.length)await edit(8,more.flatMap(([n,v],i)=>[['A'+(2+EX.length+i),n],['B'+(2+EX.length+i),v]]));
     const blob=await zip.generateAsync({type:'blob',mimeType:XMIME,compression:'DEFLATE'});
     await saveFile(whole?`Historial_CV_completo_${today()}.xlsx`:fromCmp?`Comparativa_CV_${safe(ce)}_${today()}.xlsx`:`Perfil_CV_${safe(a?.name)}_${safe(t.exName)}_${t.date}.xlsx`,blob);
-    if(athletes.length>100)toast('En el Excel caben 100 deportistas: se han incluido los 100 primeros por orden alfabético',6000);
+    if(every.length>8&&!fromCmp&&!whole)toast(`En «Varios a la vez» caben 8 perfiles y hay ${every.length}: se han incluido los 8 primeros`,7000);
+    else if(athletes.length>100)toast('En el Excel caben 100 deportistas: se han incluido los 100 primeros por orden alfabético',6000);
     else if(all.length>300)toast('En el Excel caben 300 pruebas: se han incluido las más recientes',6000);
     else if(ser.length>8)toast('En el Excel se comparan hasta 8 pruebas: se han incluido las 8 primeras',6000);
   }catch(e){toast('No se pudo crear el Excel ('+(e?.message||e)+')',8000)}
@@ -2374,7 +2376,7 @@ function demoData(){
 function startDemo(){
   if(demo)return;
   syncSlot();demo={athletes,teams,tlog,dath,gmeta,slots,active,showPrev,mode:store.mode};
-  const d=demoData();athletes=d.athletes;teams=d.teams;tlog={};dath={};gmeta=d.gmeta;dTeam='';endMulti();store.mode='demo';
+  const d=demoData();athletes=d.athletes;teams=d.teams;tlog={};dath={};gmeta=d.gmeta;dTeam='';endMulti();store.mode='demo';cmpStore={};hSel=[];
   slots=d.drafts;active=0;showPrev=true;
   $('demoBar').hidden=false;$('demoBtn').hidden=true;$('sBox').hidden=true;$('sAdd').setAttribute('aria-expanded',false);
   showSlot();show('prueba');scrollTo(0,0);store.status();

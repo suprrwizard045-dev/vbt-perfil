@@ -53,6 +53,44 @@ describe('compute: recta carga-velocidad', () => {
   });
 });
 
+describe('compute: 1RM levantada', () => {
+  // con MVT 0,45 la recta da 105 kg, pero ya se han levantado 110 kg a 0,40 m/s
+  test('si la carga más alta va más lenta que la MVT, esa carga es la 1RM', () => {
+    const r = compute(RECTA, 0.45, 'VMP');
+    assert.deepEqual([r.rm, r.real, r.vrm], [110, true, 0.4]);
+    cerca(r.L0, 150);
+    cerca(r.V0, 1.5);
+    cerca(r.vpct.slope * 100 + r.vpct.int, 0.4);
+  });
+
+  test('también si la recta estimaba más que esa carga', () => {
+    const r = compute([{ load: 50, v: 1 }, { load: 90, v: 0.9 }, { load: 110, v: 0.28 }], 0.3, 'VMP');
+    assert.ok(r.lv.slope * 0.3 + r.lv.int > 110);
+    assert.equal(r.rm, 110);
+  });
+
+  test('a la misma velocidad que la MVT o más rápido, la 1RM la estima la recta', () => {
+    for (const mvt of [0.4, 0.3]) {
+      const r = compute(RECTA, mvt, 'VMP');
+      assert.deepEqual([r.real, r.vrm], [false, mvt]);
+      cerca(r.rm, 150 - 100 * mvt);
+    }
+  });
+
+  test('no cuentan las cargas sin marcar, las de velocidad 0 ni una lenta con otra más alta y rápida', () => {
+    for (const mas of [{ load: 130, v: 0.1, inc: false }, { load: 130, v: 0 }]) {
+      const r = compute([...RECTA, mas], 0.3, 'VMP');
+      assert.equal(r.real, false);
+    }
+    assert.equal(compute([...RECTA, { load: 80, v: 0.2 }], 0.3, 'VMP').real, false);
+  });
+
+  test('con la misma carga repetida cuenta el intento más lento', () => {
+    const r = compute([...RECTA, { load: 110, v: 0.25 }], 0.3, 'VMP');
+    assert.deepEqual([r.rm, r.vrm], [110, 0.25]);
+  });
+});
+
 describe('compute: qué filas y qué velocidad usa', () => {
   test('una carga desmarcada sale en la gráfica pero no cuenta en el cálculo', () => {
     const r = compute([...RECTA, { load: 100, v: 1.4, inc: false }], 0.3, 'VMP');
