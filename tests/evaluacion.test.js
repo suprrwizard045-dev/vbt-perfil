@@ -109,3 +109,32 @@ test('una ficha nueva entra en el grupo que se está viendo, no en el de otra pa
   assert.deepEqual(crear({}, { team: '', pick: true }), []);
   assert.deepEqual(crear({}), []);
 });
+
+test('una evaluación nueva no hereda la velocidad de la 1RM anterior al cambio, y las guardadas la conservan', () => {
+  const rows = L1.map(([load, v]) => ({ load, v }));
+  const t = { id: 't1', exId: 'sq_prof', mvt: 0.33, vtype: 'VMP', date: '2026-01-10', rows };
+  const vacia = { v: 2, active: 0, slots: [{ rows: [], ex: 'sq_prof', mvt: '0,33', auto: true }] };
+  const ev = nuevaEvaluacion(datos({ athletes: [ficha('a1', 'Ana', { tests: [t] }), ficha('b1', 'Bruno')], sesion: vacia }));
+  assert.equal(ev.$('mvt').value, '0,30');
+
+  // Una con cargas a medias se deja como estaba; la que se abre desde ella ya lleva la nueva
+  const aMedias = { v: 2, active: 0, slots: [{ ...ev.slotFromTest(ficha('a1', 'Ana'), t), curTest: null }] };
+  const ev2 = nuevaEvaluacion(datos({ sesion: aMedias }));
+  assert.equal(ev2.$('mvt').value, '0,33');
+  ev2.addAthletes(['b1']);
+  assert.deepEqual(ev2.estado().slots.map(s => s.mvt), ['0,33', '0,30']);
+  assert.equal(t.mvt, 0.33);
+
+  // La que escribe la persona y la de otros ejercicios no se tocan
+  for (const [ex, mvt] of [['sq_prof', '0,35'], ['sq_par', '0,33'], ['custom', '0,33']])
+    assert.equal(nuevaEvaluacion(datos({ sesion: { v: 2, active: 0, slots: [{ rows: [], ex, mvt }] } })).$('mvt').value, mvt, ex);
+});
+
+test('velocidades de la 1RM y de la sentadilla al 40 % según los estudios', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const EX = new Function(html.slice(html.indexOf('const EX=['), html.indexOf('];', html.indexOf('const EX=[')) + 2) + 'return EX')();
+  const e = id => EX.find(x => x[0] === id);
+  assert.deepEqual(['sq_prof', 'sq_par', 'prensa', 'domin', 'militar'].map(id => e(id)[2]), [0.30, 0.33, 0.21, 0.20, 0.22]);
+  assert.equal(e('sq_prof')[3][5], 1.12);
+  assert.equal(e('prensa')[4], 'Conceição et al. 2016');
+});
