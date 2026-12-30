@@ -161,3 +161,26 @@ test('las referencias de cada %1RM salen con la velocidad que midió el estudio,
   assert.deepEqual(refs('domin', 'VM'), [[100, 0.20]]);
   assert.deepEqual(refs('custom', 'VMP'), []);
 });
+
+test('al empezar de cero desde una prueba guardada con la velocidad anterior, se pone la nueva', () => {
+  const rows = L1.map(([load, v]) => ({ load: String(load), v: String(v), inc: true }));
+  const abrir = (mvt = 0.33) => {
+    const t = { id: 't1', exId: 'sq_prof', mvt, vtype: 'VMP', date: '2026-01-10', rows }, ana = ficha('a1', 'Ana', { tests: [t] });
+    const slot = nuevaEvaluacion(datos()).slotFromTest(ana, t);
+    return nuevaEvaluacion(datos({ athletes: [ana, ficha('b1', 'Bruno')], sesion: { v: 2, active: 0, slots: [slot] } }));
+  };
+  // otro deportista en la misma pestaña
+  const ev = abrir();
+  assert.equal(ev.$('mvt').value, '0,33');
+  ev.setAth('b1');
+  assert.equal(ev.$('mvt').value, '0,30');
+  // «Vaciar»
+  const ev2 = abrir();
+  ev2.newTest();
+  assert.equal(ev2.$('mvt').value, '0,30');
+  assert.equal(ev2.estado().athletes[0].tests[0].mvt, 0.33); // la guardada no cambia
+  // una velocidad escrita por la persona se queda
+  const ev3 = abrir(0.35);
+  ev3.setAth('b1');
+  assert.equal(ev3.$('mvt').value, '0,35');
+});

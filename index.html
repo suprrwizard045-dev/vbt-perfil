@@ -1831,7 +1831,7 @@ function confirmBtn(btn,label,fn){
   btn.dataset.orig=btn.textContent;btn.dataset.armed=1;btn.textContent=label;
   setTimeout(()=>resetBtn(btn),3500);
 }
-function newTest(){curTest=null;$('notes').value='';$('bw').value='';$('date').value=today();draft.rows=blankRows();draft.leg='';fixLegs();renderRows();update();renderHist()}
+function newTest(){curTest=null;$('mvt').value=mvtNow($('exSel').value,$('mvt').value);$('notes').value='';$('bw').value='';$('date').value=today();draft.rows=blankRows();draft.leg='';fixLegs();renderRows();update();renderHist()}
 
 /* ---------- comparar ---------- */
 const PAL=['#e3120b','#2e6f8e','#d08a00','#6a3d9a','#1b9e77','#e7298a','#7f7f7f','#8c564b','#17becf','#bcbd22'];
@@ -2916,7 +2916,7 @@ function setAth(id){
   const d=slots[active],clean=isSaved(d);
   if(ath())$('bw').value='';
   curAth=id||null;curTest=null;d.auto=false;
-  if(clean){draft.rows=blankRows();draft.leg='';fixLegs();$('notes').value='';$('date').value=today();renderRows()} // ya guardada: empieza de cero para el nuevo deportista
+  if(clean){draft.rows=blankRows();draft.leg='';fixLegs();$('notes').value='';$('date').value=today();$('mvt').value=mvtNow($('exSel').value,$('mvt').value);renderRows()} // ya guardada: empieza de cero para el nuevo deportista, sin heredar una MVT antigua
   renderAthletes();renderHist();update();renderPicker();
 }
 $('athSel').onchange=()=>setAth($('athSel').value);
