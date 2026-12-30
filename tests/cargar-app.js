@@ -75,8 +75,8 @@ const nuevaApp = (estado = {}) => crear(structuredClone(estado));
 
 // La pantalla de evaluación, con un formulario de mentira: los campos son objetos sueltos y no se dibuja nada.
 // Escribir en un campo es cambiar su «value»; las cargas se escriben con «escribir»
-const EVALUACION = ['prevTest', 'prevMvt', 'summary', 'saveAll', 'setAth', 'newTest', 'openFicha', 'createNew', 'activate', 'addAthletes', 'dropSlots', 'loadSession', 'showSlot', 'syncSlot', 'slotFromTest'];
-const DIBUJO = ['renderAthletes', 'renderRows', 'renderHist', 'renderPicker', 'renderF', 'renderDList', 'fSave', 'fFlush', 'redoD', 'fixLegs', 'exChanged', 'show', 'scrollTo'];
+const EVALUACION = ['prevTest', 'prevMvt', 'summary', 'saveAll', 'setAth', 'newTest', 'openFicha', 'createNew', 'activate', 'addAthletes', 'dropSlots', 'loadSession', 'showSlot', 'syncSlot', 'slotFromTest', 'openTest', 'delTest'];
+const DIBUJO = ['renderAthletes', 'renderRows', 'renderInfo', 'renderHList', 'renderPicker', 'renderF', 'renderDList', 'fSave', 'fFlush', 'redoD', 'fixLegs', 'exChanged', 'show', 'scrollTo'];
 const PREPARACION_EV = `
   let {athletes=[],teams=[],tlog={},dath={},gmeta={},view='prueba',dTeam=''}=estado;
   let slots=[],active=0,curAth=null,curTest=null,draft={rows:[]},demo=null,showPrev=true;
