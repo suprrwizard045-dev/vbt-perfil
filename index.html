@@ -220,7 +220,7 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
       <button id="addRow">+ Añadir carga</button>
       <button id="clearRows">Vaciar</button>
     </div>
-    <p class="hint">Marca «Usar» en las cargas que entran en la regresión, en el ajuste de potencia y en el ROM medio. Hasta 12 cargas, igual que la plantilla Excel. <span id="exHint"></span></p>
+    <p class="hint">Marca «Usar» en las cargas que entran en la regresión, en el ajuste de potencia y en el ROM medio. Hasta 12 cargas. <span id="exHint"></span></p>
     <label for="notes" style="margin-top:12px">Notas</label>
     <textarea id="notes" rows="2" placeholder="Condiciones, sensaciones, material…"></textarea>
     <div class="rowbtns">
@@ -592,107 +592,163 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 .gui p{margin:0 0 10px}.gui ul,.gui ol{margin:0 0 10px;padding-left:1.3em}.gui li{margin-bottom:6px}
 .gui .fx{display:block;margin:6px 0;padding:7px 10px;background:var(--panel);border-radius:6px;font-variant-numeric:tabular-nums}.gui .ej{display:block;margin:4px 0 6px;color:var(--mute)}.gui .ej::before{content:"Ejemplo: ";font-weight:600}.gui p.ej::before{content:none}
 .gui sub{font-size:.75em;line-height:0}.gui .scroll{margin:0 0 12px}.gui .scroll table{width:auto;font-size:14px}.gui .scroll td,.gui .scroll th{white-space:nowrap;padding-right:12px}.gui .scroll .an{white-space:normal;min-width:150px}
-.gui dl{margin:0}.gui dt{font-weight:600;margin-top:10px}.gui dd{margin:2px 0 0}
+.gui .gT{font-size:20px;margin:30px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}.gui details h3{font-size:16px;margin:18px 0 6px}.gui dl{margin:0}.gui dt{font-weight:600;margin-top:10px}.gui dd{margin:2px 0 0}
 </style>
 <section class="wrap gui">
   <div class="gHead"><h2>Guía</h2><button id="gAll">Abrir todos</button></div>
-  <details open><summary>Primeros pasos</summary><div><ol><li>En <b>Deportistas y grupos</b>, crea los grupos que uses y la ficha de cada deportista: basta con el nombre y el peso.</li>
-<li>En <b>Evaluación</b>, elige deportista y ejercicio y mete sus cargas y velocidades. La gráfica y los resultados salen al momento.</li>
-<li>Pulsa <b>Guardar prueba</b>.</li>
-<li>En <b>Historial</b> vuelves a abrir cualquier prueba o comparas varias.</li></ol>
-<p>Para probarlo todo sin tocar tus datos, usa <b>Probar con datos de ejemplo</b>, arriba. Nada de lo que hagas ahí se guarda.</p></div></details>
-  <details><summary>Deportistas y grupos</summary><div><ul><li><b>Dos columnas:</b> deportistas a un lado y grupos al otro, cada una con su buscador. Al tocar un grupo, los deportistas se filtran por él; el buscador de deportistas sigue funcionando dentro de ese grupo. Para quitar el filtro, toca la × del grupo o «Todos». Toca un deportista para abrir su ficha.</li>
-<li><b>Ficha:</b> todo se puede cambiar y se guarda solo. «Deshacer cambios» la deja como estaba al abrirla. En «Grupos», elige uno en el desplegable para añadirlo, o crea uno nuevo ahí mismo; con la × lo quitas.</li>
-<li><b>Peso:</b> cada valor se guarda con su fecha. El perfil tiene siempre el más reciente, venga de la ficha o del peso que escribes el día de una prueba. Las pruebas antiguas conservan el suyo.</li>
-<li><b>Editar un grupo:</b> tócalo y pulsa «Editar» para cambiar el nombre, el color y los integrantes. «Ordenar» cambia el orden en toda la herramienta.</li>
-<li><b>Evaluar</b> un grupo abre una pestaña por integrante. <b>Comparar</b> pone la última prueba de cada uno, en el ejercicio que más integrantes tengan hecho.</li>
-<li><b>Seleccionar:</b> marca varios para añadirlos a un grupo, quitarlos, evaluarlos o borrarlos de una vez.</li>
-<li>Al borrar un grupo no se borra ningún deportista ni prueba. Si borras algo sin querer, tienes unos segundos para pulsar «Deshacer».</li></ul></div></details>
-  <details><summary>Hacer una evaluación</summary><div><ul><li><b>Deportista:</b> la pestaña empieza en blanco y lo eliges tú. Al tocar «Elige deportista» sale la lista, con buscador, filtro por grupo y los últimos evaluados arriba. Al guardar, la prueba se cierra y la pestaña vuelve a quedar en blanco; pulsa «Ver» en el aviso si quieres mirar los resultados o compartirlos. Para cerrar una prueba sin guardarla, usa «Cerrar prueba» o la × de su pestaña.</li>
-<li><b>Ejercicio:</b> al elegirlo se pone sola la velocidad de la 1RM (MVT) publicada para ese ejercicio. Puedes cambiarla.</li>
-<li><b>Velocidad del perfil:</b> VMP (media propulsiva) o VM (media). La MVT es la misma para las dos. En el press banca sin pausa, el press militar, la sentadilla frontal, el peso muerto sumo, el remo sentado en polea y la polea al pecho, las velocidades publicadas son de VM: la columna «Referencia VM» solo se rellena con el perfil en VM. La fila de la 1RM sale siempre, porque ahí la VM y la VMP son la misma. En la sentadilla frontal y el sumo, las de cada %1RM están calculadas a partir de las medias del estudio, que van por tramos (90-99 %, 80-89 %…). En el remo en polea y la polea al pecho solo hay referencia para la 1RM.</li>
-<li><b>Sentadilla búlgara:</b> sobre la tabla eliges la pierna que estás anotando, con hasta 12 cargas en cada una. La gráfica, los resultados y la tabla de %1RM muestran las dos a la vez, derecha en rojo e izquierda en azul, con la diferencia entre ellas: (mayor − menor) / mayor × 100. Se guardan juntas en una sola prueba. En el Excel, cada pierna sale como un ejercicio aparte.</li>
-<li><b>Peso corporal del día de la prueba:</b> si lo dejas vacío, se usa el que tenía en esa fecha. Si lo escribes, queda guardado con la prueba, pasa a su historial de peso y, si es el más reciente, actualiza el perfil.</li>
-<li><b>Cargas:</b> hasta 12. Hacen falta al menos 2 con velocidad para la recta y 3 con potencia para el ajuste de potencia. La potencia media y el ROM se meten a mano.</li>
-<li><b>Usar:</b> desmarca una carga para dejarla fuera de los cálculos sin borrarla.</li>
-<li>En dominadas, escribe la masa corporal más el lastre.</li></ul></div></details>
-  <details><summary>Varios deportistas a la vez</summary><div><ol><li>Pon el ejercicio en la primera pestaña.</li>
-<li>Pulsa <b>+ Añadir deportistas</b> y tócalos uno a uno o añade un grupo entero. Cada uno tiene su pestaña.</li>
-<li>Rellena en el orden que quieras, cambiando de pestaña.</li>
-<li><b>Guardar todas</b> guarda de una vez todas las que tienen datos.</li></ol>
-<p>Cada pestaña indica si está sin datos, sin guardar o guardada. «Usar este ejercicio en las pestañas vacías» copia ejercicio, MVT, velocidad y fecha a las que no tienen cargas. Si cierras la página sin guardar, las pestañas siguen ahí al volver en ese mismo navegador.</p></div></details>
-  <details><summary>Comparar con la prueba anterior</summary><div><p>Si el deportista ya hizo ese ejercicio con la misma velocidad (VMP o VM), su última prueba aparece en gris en la gráfica. Debajo de cada resultado ves el valor anterior y la diferencia. Con <b>Ocultar prueba anterior</b> la quitas.</p>
-<p>Si la anterior se guardó con otra velocidad de la 1RM (MVT), aquí se recalcula con la de ahora y la página te avisa. La prueba guardada no cambia.</p>
-<p>Para ver con qué cargas y velocidades se hizo una prueba, ábrela desde Historial.</p></div></details>
-  <details id="gCalD"><summary>Qué significa y cómo se calcula cada resultado</summary><div><p>Cada carga marcada con «Usar» es un punto con dos datos: los kilos (C) y la velocidad (v, en m/s, la VMP o la VM según el perfil elegido). C<sub>m</sub> y v<sub>m</sub> son sus medias y Σ es la suma de todas las cargas usadas.</p>
-<p class="ej"><b>Ejemplo que se sigue en todo el apartado:</b> 60 kg a 0,98 m/s, 80 kg a 0,76, 100 kg a 0,55 y 110 kg a 0,44, con potencias medias de 530, 549, 500 y 453 W, una MVT de 0,30 m/s y un deportista de 75 kg.</p>
-<dl><dt>Recta carga-velocidad</dt><dd>La recta que pasa más cerca de todos los puntos (regresión lineal por mínimos cuadrados). Da la carga que corresponde a cada velocidad.
-<span class="fx">Carga = pendiente × velocidad + L0</span><span class="fx">pendiente = Σ[(v − v<sub>m</sub>) × (C − C<sub>m</sub>)] / Σ(v − v<sub>m</sub>)²</span><span class="fx">L0 = C<sub>m</sub> − pendiente × v<sub>m</sub></span>
-<span class="ej">Carga = −92,90 × velocidad + 150,91. Encima de la gráfica sale la misma recta despejada al revés: velocidad = 1,62 − 0,0108 × Carga.</span></dd>
-<dt>MVT</dt><dd>Velocidad a la que se levanta la 1RM en ese ejercicio. No se calcula: se pone sola la publicada para el ejercicio (están todas en «Velocidades de referencia de cada ejercicio») y puedes cambiarla.</dd>
-<dt>1RM estimada</dt><dd>Carga a la que la recta llega a la MVT.<span class="fx">1RM = pendiente × MVT + L0</span><span class="ej">−92,90 × 0,30 + 150,91 = 123,0 kg.</span></dd>
-<dt>1RM levantada</dt><dd>Si la carga más alta se levantó más lento que la MVT, la 1RM es esa carga y no la estimada. Las cargas sin marcar y las de velocidad 0 no cuentan. Si la carga más alta está repetida, se mira la repetición más lenta.<span class="ej">Si hubiera levantado 120 kg a 0,28 m/s, su 1RM sería 120 kg.</span></dd>
-<dt>V0 y L0</dt><dd>Los dos extremos de la recta: velocidad teórica sin carga y carga teórica a velocidad cero.<span class="fx">V0 = −L0 / pendiente</span><span class="ej">V0 = 150,91 / 92,90 = 1,62 m/s y L0 = 150,9 kg.</span></dd>
-<dt>Pendiente</dt><dd>Kilos que cambia la carga por cada m/s, con la fórmula de la recta. Es negativa porque, a más carga, menos velocidad.</dd>
-<dt>R²</dt><dd>Cuánto se ajustan los puntos a la recta, de 0 a 1. Cuanto más cerca de 1, más fiable la estimación. Con solo 2 cargas sale siempre 1 y no dice nada.<span class="fx">R² = (Σ[(v − v<sub>m</sub>) × (C − C<sub>m</sub>)])² / [Σ(v − v<sub>m</sub>)² × Σ(C − C<sub>m</sub>)²]</span><span class="ej">R² = 0,9999.</span></dd>
-<dt>%1RM de cada carga</dt><dd><span class="fx">%1RM = carga / 1RM × 100</span><span class="ej">100 / 123,0 × 100 = 81,3 %.</span></dd>
-<dt>Tabla de cargas y velocidades por %1RM</dt><dd>La carga de cada fila sale de la 1RM. La velocidad, de una segunda recta hecha con los mismos puntos y las mismas fórmulas, pero que da la velocidad a partir del %1RM de cada carga. Por eso, en la fila del 100 % puede salir algo distinta de la MVT.<span class="fx">Carga = 1RM × % / 100</span><span class="fx">Velocidad = a × % + b</span><span class="ej">Aquí a = −0,01324 y b = 1,624. Al 80 %: 98,4 kg y 0,56 m/s.</span></dd>
-<dt>Pmax y carga en Pmax</dt><dd>Con las potencias medias que escribes se ajusta una parábola por mínimos cuadrados. Pmax es su punto más alto. Hacen falta potencias de al menos 3 cargas distintas.<span class="fx">Potencia = a × C² + b × C + c</span><span class="fx">Carga en Pmax = −b / (2 × a)</span><span class="fx">Pmax = c − b² / (4 × a)</span><span class="fx">Carga en Pmax (%1RM) = carga en Pmax / 1RM × 100</span>
-<span class="ej">a = −0,08214, b = 12,41 y c = 81,28: Pmax de 550 W con 75,5 kg, el 61 % de la 1RM.</span>Solo se da si ese punto cae entre 0 kg y la 1RM. Si pone «sin máximo antes de la 1RM», la potencia aún no baja en las cargas medidas: añade cargas más altas.</dd>
-<dt>1RM / peso y Pmax / peso</dt><dd>Sirven para comparar a personas de distinto peso.<span class="fx">1RM / peso = 1RM (kg) / peso corporal (kg)</span><span class="fx">Pmax / peso = Pmax (W) / peso corporal (kg)</span><span class="ej">123,0 / 75 = 1,64 kg/kg y 550 / 75 = 7,33 W/kg.</span>Se usa el peso guardado con la prueba. Si no lo hay, el último anotado en su ficha hasta esa fecha y, si todos son posteriores, el más antiguo.</dd>
-<dt>ROM medio</dt><dd>Media del recorrido de las cargas usadas que lo tienen escrito: suma de los ROM / número de cargas. Si cambia mucho entre pruebas, las velocidades no son del todo comparables.</dd>
-<dt>Diferencia con la prueba anterior</dt><dd><span class="fx">Diferencia = valor de hoy − valor anterior</span>Va en las unidades de cada resultado, no en %.</dd>
-<dt>Pruebas con distinta MVT</dt><dd>Con una MVT más baja, la misma recta da una 1RM más alta aunque el deportista no haya mejorado. Por eso, al comparar pruebas de un deportista, la 1RM de todas se calcula con la MVT de la más reciente. Cambia también lo que sale de la 1RM: 1RM / peso, %1RM y carga en Pmax (%1RM).<span class="fx">1RM para comparar = pendiente de la prueba antigua × MVT de la más reciente + L0 de la prueba antigua</span><span class="ej">Si la prueba del ejemplo se hubiera guardado con 0,33 m/s, su 1RM sería −92,90 × 0,33 + 150,91 = 120,2 kg. Frente a otra hecha con 0,30 m/s se usan 123,0 kg.</span>Entre varios deportistas con MVT distintas, además, las publicadas que usaba antes la aplicación se cambian por las actuales. Si pusiste a mano la MVT de un deportista, se respeta. Lo guardado no cambia: al abrir la prueba verás su 1RM con su MVT.</dd>
-<dt>Diferencia entre piernas (sentadilla búlgara)</dt><dd>Cada pierna tiene su propia recta y sus propios resultados, calculados igual. La diferencia dice cuánto le falta a la pierna con el valor menor para llegar a la otra.<span class="fx">Diferencia (%) = (mayor − menor) / mayor × 100</span><span class="ej">Con 50 kg en una pierna y 45 en la otra: (50 − 45) / 50 × 100 = 10 %.</span></dd>
-<dt>1RM o perfil poco fiable</dt><dd>La página avisa en dos casos:<span class="fx">R² menor de 0,95</span><span class="fx">(carga más alta − carga más baja) / 1RM × 100 menor de 25 %</span><span class="ej">(110 − 60) / 123,0 × 100 = 40,6 %: no avisa.</span>El número se sigue mostrando, pero no lo uses para programar sin revisarlo. Si la 1RM es una carga levantada, lo poco fiable es el resto del perfil. En la sentadilla búlgara lo mira en cada pierna. Los dos límites son criterios de la aplicación, no de un estudio.</dd></dl></div></details>
-  <details><summary>Velocidades de referencia de cada ejercicio</summary><div><p>La MVT que se pone sola y las velocidades (m/s) que salen en la columna «Referencia» de la tabla de %1RM. Son las publicadas en el estudio de cada fila. Un guion significa que el estudio no da esa velocidad.</p><div class="scroll"><table id="gVel"></table></div>
-<p>En la sentadilla frontal y el peso muerto sumo, el estudio da la velocidad media de cada tramo, no la de un porcentaje exacto. La aplicación calcula el punto medio entre dos tramos seguidos:</p><span class="fx">Velocidad al 90 % = (media del tramo 90-99 % + media del tramo 80-89 %) / 2</span></div></details>
-  <details><summary>Historial y comparar pruebas</summary><div><ul><li><b>Últimas evaluaciones:</b> las pruebas guardadas, con su ejercicio, su 1RM y su R². Salen las 10 más recientes y un botón muestra las demás. Puedes filtrarlas por grupo, ejercicio y nombre. Toca una para abrirla con todos sus datos, o pulsa × para borrarla.</li>
-<li><b>Comparar:</b> marca varias en la lista o usa «+ Añadir prueba». Pueden ser de distintos deportistas o del mismo en varias fechas, siempre del mismo ejercicio y velocidad. Si se guardaron con distinta MVT, la 1RM se recalcula con la misma y debajo pone en cuáles.</li>
-<li><b>Relativo al peso:</b> la gráfica muestra la carga por kilo de peso y la potencia en W/kg. En «Eje horizontal» también puedes ver %1RM o kilos.</li>
-<li>Cada prueba usa el peso que tenía el deportista ese día. Si no se guardó, usa el del perfil. Sin peso, no se puede relativizar y la página te avisa.</li></ul></div></details>
-  <details><summary>Dónde se guardan los datos</summary><div><p><b>Ahora mismo:</b> <span id="gWhere"></span></p>
-<div class="onlyApp"><p>En la aplicación, todo se guarda al momento <b>en este dispositivo</b>, también sin internet. Si conectas Google Drive, además se copia solo en tu cuenta cada vez que guardas.</p>
-<ul><li><b>Varios dispositivos:</b> conecta la misma cuenta de Google en todos y verás lo mismo. Se actualiza al abrir la aplicación y cada dos minutos. Si evalúas en dos a la vez, se suman las pruebas.</li><li><b>Nombres repetidos:</b> si llegan dos fichas con el mismo nombre, no se unen solas. En Deportistas sale un aviso para que digas si son la misma persona.</li>
-<li><b>Sin internet:</b> puedes trabajar igual. La copia se hace al recuperar la conexión con la aplicación abierta.</li>
-<li><b>Volver a entrar:</b> el permiso de Google dura una hora y se renueva solo. Si no puede, arriba sale «Copiar en Drive»: tócalo.</li>
-<li><b>Pestañas sin guardar:</b> quedan solo en este dispositivo hasta que pulses Guardar.</li></ul>
-<p>Si desinstalas la aplicación o borras los datos de Chrome, se borra lo de este dispositivo. Al instalarla otra vez y conectar Drive, se recupera.</p></div>
-<div class="noApp"><p>Los datos van <b>dentro del propio archivo .html</b>, junto con la herramienta. Si lo copias, lo mueves o lo abres en otro dispositivo, van con él.</p>
-<ul><li><b>Ordenador con Chrome o Edge:</b> pulsa <b>Guardar en este archivo</b>, arriba, y elige el mismo archivo que tienes abierto. Desde entonces, cada vez que guardas una prueba o un perfil se escribe dentro. Al volver a abrirlo, el navegador puede pedirte permiso otra vez.</li>
-<li><b>Móvil, Safari o Firefox:</b> el navegador no deja modificar un archivo abierto. Al terminar, pulsa <b>Descargar archivo con los datos</b> y usa ese archivo la próxima vez. El nombre lleva la fecha y la hora para saber cuál es el último.</li>
-<li><b>Dentro de Claude (artifact):</b> los datos están en tu cuenta. En Historial puedes descargar el archivo con todo dentro.</li></ul>
-<p>Si arriba pone en rojo «Hay cambios que no están dentro del archivo», falta ese último paso. Mientras tanto quedan en el navegador, que los pierde si borras los datos de sitios o usas el modo incógnito.</p>
-<p><b>Para no perder datos:</b></p>
-<ol><li>Pulsa «Guardar todas» al terminar cada sesión.</li><li>Comprueba que arriba no queda ningún aviso en rojo.</li><li>Guarda el archivo en una carpeta con copia, como Drive u OneDrive.</li></ol></div></div></details>
-  <details><summary>Pasar el archivo a otra persona u otro dispositivo</summary><div><p>Envía el archivo .html y ya está: quien lo abra verá tus deportistas y tus pruebas. Lleva todo lo que hay en las fichas, notas incluidas, así que envíalo solo a quien deba verlos. Si solo quieres pasar la herramienta, usa Historial › <b>Descargar herramienta vacía</b>. Si compartes el artifact, no se ven tus datos.</p>
-<p>Para pasar solo algunas pruebas, usa <b>Exportar</b> › CSV.</p>
-<p>Cada archivo es independiente: los cambios de uno no le llegan al otro. Para juntar dos, abre uno y elige el otro en Historial › «Añadir datos de otro archivo». Se suma lo que falte, sin borrar ni duplicar. Dos deportistas con el mismo nombre se tratan como la misma persona, salvo que ya haya varios con ese nombre: entonces se añade una ficha aparte. Una evaluación que borraste vuelve si está en el otro archivo.</p>
+  <p>Toca un título para abrirlo. Si es tu primera vez, lee los tres primeros apartados: con eso basta para hacer una prueba.</p>
+  <h3 class="gT">Para empezar</h3>
+  <details open><summary>Qué es esta aplicación</summary><div><p>VBT Perfil sirve para medir la fuerza de una persona, guardar los resultados y ver si mejora con el tiempo. Tú escribes lo que has medido y la aplicación hace las cuentas. No hace falta saber de estadística. VBT son las siglas en inglés de «entrenamiento basado en la velocidad».</p>
+<h3>Qué partes tiene</h3>
+<ul><li><b>Evaluación:</b> donde escribes una prueba de fuerza y ves el resultado. Calcula cuánto podría levantar alguien como máximo, sin que tenga que intentarlo.</li>
+<li><b>Historial:</b> las pruebas guardadas, la comparación entre ellas y la copia de tus datos.</li>
+<li><b>Deportistas y grupos:</b> una ficha para cada persona, con su peso y sus datos.</li></ul>
+<h3>Qué necesitas</h3>
+<ul><li><b>Para la fuerza:</b> un aparato o una aplicación que mida la velocidad de la barra, como un encoder. La aplicación no la mide: tú escribes los números.</li>
+</ul>
+<h3>Pruébala sin miedo</h3>
+<p>Pulsa <b>Probar con datos de ejemplo</b>, arriba. Verás deportistas inventados con sus pruebas y podrás tocarlo todo: no se guarda nada. Para volver, pulsa <b>Salir de la demostración</b>.</p></div></details>
+  <details id="gPri"><summary>Tu primera prueba de fuerza, paso a paso</summary><div><p><b>La idea:</b> cuanto más pesa la barra, más despacio sube. Si mides la velocidad con varios pesos que no son el máximo, se puede calcular cuál sería ese máximo.</p>
+<ol><li><b>Crea la ficha.</b> En <b>Deportistas y grupos</b>, toca <b>+ Nuevo</b>. Escribe el nombre y el peso y pulsa <b>Crear deportista</b>.</li>
+<li><b>Haz las series.</b> Después de calentar, levanta varios pesos del mismo ejercicio, de menos a más. Con 4 o 5 bien separados el cálculo es más fiable que con 2. La barra tiene que subir siempre lo más rápido posible y con la misma técnica: si no, la velocidad no sirve.</li>
+<li><b>Apunta dos números de cada peso:</b> los kilos y la velocidad que te da el aparato, en metros por segundo (m/s).</li>
+<li><b>Abre la prueba.</b> En <b>Evaluación</b>, elige el deportista y el ejercicio.</li>
+<li><b>Di qué velocidad mide tu aparato.</b> En <b>Velocidad del perfil</b>, elige VMP o VM. Suele ponerlo en la pantalla o en las instrucciones del aparato: VMP es «velocidad media propulsiva» y VM, «velocidad media».</li>
+<li><b>Escribe los números,</b> un peso en cada fila. Con dos filas ya sale el resultado y la gráfica.</li>
+<li><b>Pulsa Guardar prueba.</b> La prueba se guarda y la pantalla queda vacía para la siguiente. Para volver a verla, toca <b>Ver</b> en el aviso o búscala en <b>Historial</b>.</li></ol>
+<p>La potencia y el ROM (cuánto se desplaza la barra) son opcionales. Rellénalos solo si tu aparato los da.</p></div></details>
+  <details id="gLee"><summary>Cómo leer el resultado</summary><div><p>Imagina a una persona de 75 kg que hace sentadilla con 60, 80, 100 y 110 kg. Al escribir sus velocidades, la aplicación dice:</p>
+<dl><dt>1RM estimada: 123,0 kg</dt><dd>Es el dato principal: lo máximo que podría levantar una sola vez. No ha tenido que intentarlo.</dd>
+<dt>1RM / peso corporal: 1,64 kg/kg</dt><dd>Levantaría 1,64 veces su propio peso. Sirve para comparar a personas de distinto tamaño.</dd>
+<dt>Tabla «Velocidad para cada %1RM»</dt><dd>Te ayuda a elegir el peso para entrenar. Si quieres que trabaje al 80 % de su máximo, busca esa fila: le tocan 98,4 kg y debería moverlos a unos 0,56 m/s.</dd>
+<dt>R²: 0,9999</dt><dd>Dice si los puntos forman una línea recta, que es lo que se espera. Va de 0 a 1 y cuanto más cerca de 1, mejor. Por debajo de 0,95 la aplicación te avisa.</dd>
+<dt>Pmax: 550 W con 75,5 kg</dt><dd>La potencia más alta y el peso con el que la consigue. Solo sale si has escrito la potencia de al menos 3 pesos.</dd></dl>
+<p>En la gráfica, cada punto es un peso que has escrito y la línea resume todos. Los demás números (V0, L0, pendiente) describen esa línea: puedes ignorarlos al principio.</p>
+<h3>¿Ha mejorado?</h3>
+<p>Si esa persona ya tenía una prueba igual, sale en gris en la gráfica y debajo de cada resultado ves el valor anterior y la diferencia. «Ant. 117,9 · +5,0» quiere decir que antes eran 117,9 kg y ahora 5 más. Con <b>Ocultar prueba anterior</b> lo quitas.</p>
+<h3>Si sale un aviso de «poco fiable»</h3>
+<p>El resultado puede estar equivocado, así que no lo uses para entrenar sin revisarlo. Mira si hay un número mal escrito. Si los pesos estaban muy juntos, repite la prueba con uno más ligero o más pesado.</p></div></details>
+  <details id="gPal"><summary>Palabras que vas a ver</summary><div><dl><dt>1RM</dt><dd>Repetición máxima: el peso más alto que alguien puede levantar una sola vez en un ejercicio.</dd>
+<dt>%1RM</dt><dd>Qué parte de ese máximo es un peso. Si el máximo es 100 kg, 80 kg son el 80 %.</dd>
+<dt>Carga</dt><dd>El peso que se levanta, en kilos.</dd>
+<dt>Perfil carga-velocidad</dt><dd>La línea que une los pesos con la velocidad a la que se mueven. Cada persona tiene la suya en cada ejercicio.</dd>
+<dt>VM (velocidad media)</dt><dd>La velocidad media de toda la subida.</dd>
+<dt>VMP (velocidad media propulsiva)</dt><dd>La velocidad media de la parte de la subida en la que se empuja la barra, sin contar el final, cuando se frena.</dd>
+<dt>MVT</dt><dd>La velocidad a la que se mueve la barra en la 1RM. Es distinta en cada ejercicio y la aplicación la pone sola.</dd>
+<dt>Potencia (W)</dt><dd>Mezcla de fuerza y velocidad, en vatios. La más alta suele salir con pesos intermedios. Pmax es la potencia máxima.</dd>
+<dt>ROM</dt><dd>El recorrido: cuántos centímetros se mueve la barra.</dd>
+</dl></div></details>
+  <h3 class="gT">Usar la aplicación</h3>
+  <details><summary>Deportistas y grupos</summary><div><p>Cada persona tiene una ficha. Los grupos sirven para juntar a varias, por ejemplo un equipo. Son opcionales y una persona puede estar en varios.</p>
+<ul><li><b>Crear:</b> pulsa <b>+ Nuevo</b> para una ficha y <b>+ Grupo</b> para un grupo.</li>
+<li><b>Ver o cambiar una ficha:</b> toca su nombre. Lo que cambies se guarda solo. Si te equivocas, <b>Deshacer cambios</b> la deja como estaba al abrirla.</li>
+<li><b>Meter a alguien en un grupo:</b> abre su ficha y elige el grupo en «Grupos». Para sacarlo, toca la ×.</li>
+<li><b>Ver solo un grupo:</b> tócalo. Salen sus integrantes y los botones para editarlo, evaluarlo, compararlo o exportarlo. Para volver a ver a todos, toca «Todos».</li>
+<li><b>Hacer algo con varios a la vez:</b> pulsa <b>Seleccionar</b> y marca los que quieras.</li>
+<li><b>Peso:</b> se guarda con su fecha, para que cada prueba use el que tenía ese día.</li>
+<li><b>Borrar un grupo</b> no borra a las personas ni sus pruebas.</li></ul>
+</div></details>
+  <details id="gEva"><summary>Opciones de una prueba de fuerza</summary><div><p>Nada de esto es obligatorio para una prueba sencilla.</p>
+<ul><li><b>Dejar un peso fuera:</b> desmarca <b>Usar</b> en su fila, por ejemplo si la técnica fue mala. No se borra, pero no cuenta.</li>
+<li><b>Peso corporal de ese día:</b> si lo dejas vacío, se usa el de la ficha en esa fecha. Si lo escribes, se guarda también en la ficha.</li>
+<li><b>Velocidad en la 1RM (MVT):</b> se pone sola al elegir el ejercicio. Cámbiala solo si has medido la de esa persona.</li>
+<li><b>Dominadas:</b> escribe el peso corporal más el lastre. Una persona de 70 kg con 10 kg colgados son 80 kg.</li>
+<li><b>Sentadilla búlgara:</b> se hace con una pierna cada vez. Elige encima de la tabla qué pierna estás anotando. Verás las dos juntas, derecha en rojo e izquierda en azul, y cuánto se diferencian.</li>
+<li><b>Un ejercicio que no está en la lista:</b> elige «Otro ejercicio (personalizado)», escribe su nombre y su MVT.</li>
+<li><b>Notas:</b> lo que quieras recordar de ese día.</li>
+<li><b>Compartir imagen:</b> crea una foto con el resultado para enviarla.</li></ul>
+<h3>La columna «Referencia»</h3>
+<p>En la tabla de %1RM, la última columna enseña la velocidad que midió un estudio científico en ese ejercicio. Sirve para ver si la tuya se parece. No cambia el resultado.</p>
+<p>Unos estudios midieron la VMP y otros la VM, y no son iguales. Por eso la columna solo se rellena si tu prueba usa la misma que el estudio. La fila del 100 % sale siempre, porque con el peso máximo las dos coinciden. Puedes verlas todas en <a href="#gVelD">Velocidades de referencia de cada ejercicio</a>.</p></div></details>
+  <details><summary>Evaluar a varias personas a la vez</summary><div><p>Útil si un equipo hace la misma prueba el mismo día. Cada persona tiene su pestaña y vas de una a otra mientras entrenan.</p>
+<ol><li>En <b>Evaluación</b>, elige el ejercicio.</li>
+<li>Pulsa <b>+ Añadir deportistas</b> y toca a cada uno, o añade un grupo entero.</li>
+<li>Toca la pestaña de cada persona y escribe sus números, en el orden que quieras.</li>
+<li>Al terminar, pulsa <b>Guardar todas</b>.</li></ol>
+<p>Cada pestaña dice si está sin datos, sin guardar o guardada. Si cierras la aplicación a medias, las pestañas siguen ahí al volver en ese mismo dispositivo.</p></div></details>
+  <details><summary>Ver pruebas antiguas y compararlas</summary><div>
+<p>Están en <b>Historial › Últimas evaluaciones</b>.</p>
+<ul><li><b>Encontrar una:</b> filtra por grupo, ejercicio o nombre. Salen las 10 últimas; el botón de debajo enseña todas.</li>
+<li><b>Abrirla:</b> tócala. Puedes cambiarla y volver a guardarla.</li>
+<li><b>Borrarla:</b> toca la × y después <b>¿Borrar?</b>. No se puede deshacer.</li></ul>
+<h3>Comparar</h3>
+<p>Puedes poner juntas pruebas de varias personas o de la misma en distintas fechas. Tienen que ser del mismo ejercicio y con la misma velocidad (VMP o VM).</p>
+<ol><li>En el historial, marca la casilla de las que quieras.</li><li>Pulsa <b>Comparar seleccionadas</b>.</li>
+<li>En <b>Comparar</b> ves sus líneas, unas barras y una tabla. Con <b>+ Añadir prueba</b> sumas más.</li></ol>
+<p>De entrada se compara en relación al peso corporal, que es lo más justo entre personas de distinto tamaño. En «Eje horizontal» y «Barras» puedes elegir otra cosa. Quien no tenga peso en la ficha no puede entrar en esa comparación, y la aplicación te avisa.</p>
+<p>Si las pruebas se guardaron con distinta MVT, la aplicación las recalcula con la misma para que la comparación sea justa, y te lo dice. Las guardadas no cambian.</p></div></details>
+  <details id="gExp"><summary>Exportar: informes, Excel y pasar pruebas</summary><div><p>Pulsa <b>Exportar</b> en Evaluación, en Comparar o en un grupo, o <b>Exportar pruebas</b> en Historial.</p>
+<ol><li>Elige el formato:<ul><li><b>PDF:</b> un informe para imprimir o enviar, con gráficas y tablas.</li><li><b>Excel:</b> una hoja de cálculo, para hacer tus propias cuentas.</li><li><b>CSV:</b> para pasar pruebas a otra persona que también use la aplicación.</li></ul></li>
+<li>Marca las pruebas. Puedes filtrar por grupo, ejercicio, fechas o nombre. Las que ya has marcado siguen marcadas aunque cambies el filtro. Toca un nombre para elegir pruebas sueltas.</li>
+<li>Pulsa el botón de abajo, <b>Exportar en…</b>.</li></ol>
+<h3>Qué lleva el PDF</h3>
+<p>Cada persona empieza en una hoja nueva, con sus datos, sus pruebas y su evolución si tiene varias del mismo ejercicio. Al final se compara a las personas que hicieron el mismo ejercicio. Puedes quitar las notas y la comparación.</p>
+<dl><dt>Con qué pruebas se compara</dt><dd>Con la última seleccionada de cada persona, o con todas las seleccionadas. Si eliges todas, quien tiene más pruebas pesa más en la media.</dd>
+<dt>Cambio</dt><dd>De la primera a la última prueba seleccionada.<span class="fx">Cambio = valor de la última − valor de la primera</span><span class="fx">Cambio (%) = (valor de la última / valor de la primera − 1) × 100</span><span class="ej">De 100 a 107 kg: +7 kg y +7 %.</span></dd>
+<dt>Media y desviación estándar (DE)</dt><dd>La media resume al grupo en un número. La DE dice cuánto se separan las personas de esa media: si es pequeña, son parecidas. En la sentadilla búlgara se calculan aparte para cada pierna.<span class="fx">Media = suma de los valores / número de valores</span><span class="fx">DE = √(suma de (valor − media)² / (número de valores − 1))</span><span class="ej">1RM / peso de 1,20, 1,40 y 1,60: media 1,40 y DE √(0,08 / 2) = 0,20.</span></dd></dl>
+<h3>Pasar pruebas con un CSV</h3>
+<p>Envía el archivo a la otra persona. Ella lo abre en <b>Historial › Añadir datos de otro archivo</b>, más abajo de la lista. Funciona en VBT Perfil y en Performance Lab, una aplicación hermana que añade los saltos.</p>
+<ul><li><b>Datos personales:</b> lleva también los datos de la ficha y los grupos. Las notas solo van si marcas «Incluir las notas».</li>
+<li><b>Si ya tiene a alguien con ese nombre,</b> la aplicación le pregunta si es la misma persona antes de juntar nada.</li>
+<li><b>Si lo añade dos veces,</b> no se duplica nada.</li></ul>
+<h3>Sobre el Excel</h3>
+<p>Las fórmulas siguen funcionando: si cambias un número, se recalcula. La hoja «Cómo usar» explica el resto. Lo que cambies allí no vuelve a la aplicación. Caben 300 pruebas y 100 deportistas, y se comparan hasta 8 pruebas. En la sentadilla búlgara, cada pierna sale como un ejercicio aparte. Cada prueba conserva la MVT con la que se guardó; para igualarlas, cambia la columna «MVT (m/s)» de la hoja «Registro».</p></div></details>
+  <details id="gDat"><summary>Dónde se guardan tus datos y cómo no perderlos</summary><div><p><b>Ahora mismo:</b> <span id="gWhere"></span></p>
+<div class="onlyApp"><p>Todo se guarda <b>en este dispositivo</b>, también sin internet. Si lo pierdes, lo cambias o borras los datos del navegador, se pierden. Para evitarlo, conecta Google Drive: se hará una copia en tu cuenta cada vez que guardes.</p>
+<ol><li>Abre <b>Historial</b> y baja hasta «Copia en Google Drive».</li>
+<li>Pulsa <b>Conectar Drive</b> y entra con tu cuenta de Google.</li><li>Marca la casilla que deja a la aplicación guardar su archivo. Solo puede ver ese archivo, nada más de tu Drive.</li></ol>
+<ul><li><b>Usarla en varios dispositivos:</b> conecta la misma cuenta en todos y verás lo mismo.</li>
+<li><b>Sin internet:</b> trabaja con normalidad. La copia se hace cuando vuelva la conexión y tengas la aplicación abierta.</li>
+<li><b>Si arriba sale «Copiar en Drive»,</b> tócalo: Google necesita que vuelvas a dar permiso.</li>
+<li><b>Si aparecen dos fichas con el mismo nombre,</b> la aplicación te pregunta si son la misma persona. No las junta sola.</li>
+<li><b>Lo que no has guardado</b> se queda solo en este dispositivo hasta que pulses Guardar.</li></ul>
+<p>Si cambias de móvil o vuelves a instalar la aplicación, conecta Drive y se recupera todo.</p></div>
+<div class="noApp"><p>Estás usando la aplicación como un archivo que termina en <b>.html</b>. Tus datos se guardan <b>dentro de ese mismo archivo</b>: si lo copias o lo pasas a otro dispositivo, van con él.</p>
+<ul><li><b>En un ordenador con Chrome o Edge:</b> pulsa <b>Guardar en este archivo</b>, arriba, y elige el archivo que tienes abierto. Desde entonces se guarda solo. Al volver a abrirlo puede pedirte permiso otra vez.</li>
+<li><b>En un móvil, o con Safari o Firefox:</b> al terminar, pulsa <b>Descargar archivo con los datos</b>. La próxima vez abre ese archivo nuevo, no el antiguo. Su nombre lleva la fecha y la hora.</li>
+<li><b>Si la abres dentro de Claude:</b> los datos se guardan en tu cuenta de Claude. En «Historial» puedes descargarlos.</li></ul>
+<p>Si arriba sale en rojo «Hay cambios que no están dentro del archivo», te falta ese paso. Hasta entonces los cambios están solo en el navegador y puedes perderlos.</p>
+<p><b>Al acabar cada día:</b> guarda las pruebas, comprueba que arriba no hay ningún aviso en rojo y deja el archivo en una carpeta con copia, como Drive u OneDrive.</p></div></div></details>
+  <details><summary>Pasar tus datos a otra persona o a otro dispositivo</summary><div><ul><li><b>Todo lo que tienes:</b> pulsa <b>Descargar archivo con los datos</b>, aquí debajo, y envía el archivo. Al abrirlo se ve la aplicación con todos tus deportistas y pruebas, notas incluidas. Envíalo solo a quien deba verlos.</li>
+<li><b>Solo algunas pruebas:</b> usa <a href="#gExp">Exportar</a> y elige CSV.</li>
+<li><b>Solo la aplicación, sin tus datos:</b> en Historial, pulsa <b>Descargar herramienta vacía</b>.</li></ul>
+<p>Son copias separadas: lo que cambie una persona no le llega a la otra.</p>
+<h3>Juntar dos archivos</h3>
+<p>Abre uno y, en Historial, pulsa <b>Añadir datos de otro archivo</b> y elige el otro. Se añade lo que falta, sin borrar ni repetir nada.</p>
+<ul><li>Si en los dos hay alguien con el mismo nombre, se toma como la misma persona. Si ya tenías varias personas con ese nombre, se crea una ficha aparte.</li><li>Una prueba que borraste vuelve si está en el otro archivo.</li></ul>
 <div class="rowbtns"><button id="gBk">Descargar archivo con los datos</button></div></div></details>
-  <details id="gExp"><summary>Exportar en PDF, Excel y CSV</summary><div><p>Pulsa <b>Exportar</b> en Evaluación, Historial, Comparar o Deportistas y grupos. En la ventana eliges el formato y marcas las pruebas: una sola, varias de distintos deportistas o las de un grupo entero. Puedes filtrar por grupo, ejercicio, fechas y nombre: lo que ya has marcado sigue marcado al cambiar los filtros.</p>
-<h3>PDF</h3>
-<p>Un informe para imprimir o enviar. Cada deportista empieza en una hoja nueva, con sus datos, las notas de su ficha, su evolución si hay varias pruebas del mismo ejercicio y, de cada prueba, la gráfica, los resultados, las cargas, la tabla de %1RM y las notas. Al final va la comparación entre deportistas, una por cada ejercicio y velocidad que compartan al menos dos. Puedes quitar las notas y la comparación.</p>
-<dl><dt>Con qué se compara</dt><dd>Con la última prueba seleccionada de cada uno, y así cada deportista cuenta una vez, o con todas las seleccionadas. Entonces la media cuenta cada prueba y pesa más quien tiene más.</dd>
-<dt>Cambio</dt><dd>En la evolución, de la primera a la última prueba seleccionada.<span class="fx">Cambio = valor de la última − valor de la primera</span><span class="fx">Cambio (%) = (valor de la última / valor de la primera − 1) × 100</span><span class="ej">De 100 a 107 kg: +7 kg y +7 %.</span></dd>
-<dt>Media y desviación estándar (DE)</dt><dd>La DE dice cuánto se separan los deportistas de la media. En la sentadilla búlgara se calculan aparte para cada pierna.<span class="fx">Media = suma de los valores / número de valores</span><span class="fx">DE = √(suma de (valor − media)² / (número de valores − 1))</span><span class="ej">1RM / peso de 1,20, 1,40 y 1,60: media 1,40 y DE √(0,08 / 2) = 0,20.</span></dd></dl>
-<h3>CSV</h3>
-<p>Para pasar pruebas a otra persona que tenga la aplicación. Quien lo recibe lo elige en Historial › «Añadir datos de otro archivo». Lleva una fila por carga, con los datos de la ficha y sus grupos, y sirve en Performance Lab y en VBT Perfil.</p>
-<ul><li><b>Notas:</b> no van, salvo que marques «Incluir las notas».</li>
-<li><b>Mismo nombre:</b> si quien lo recibe ya tiene una ficha con ese nombre, la aplicación le pregunta si es la misma persona. No junta nada sin confirmarlo.</li>
-<li><b>Sin duplicados:</b> si se añade dos veces, las pruebas repetidas se saltan. De una prueba modificada queda la versión más reciente.</li></ul>
-<h3>Excel</h3>
-<p>Un libro sin macros, con funciones equivalentes y las fórmulas activas. Lleva las pruebas elegidas con sus cargas y velocidades, sus deportistas y sus grupos.</p>
-<dl><dt>Evaluación</dt><dd>Rellena las celdas amarillas. Debajo están las cargas de la prueba anterior: copia A27:A38 y pégala como valores en A11 para repetirlas. En J6 eliges otra prueba de referencia.</dd>
-<dt>Varios a la vez</dt><dd>Un bloque por deportista, hasta 8.</dd>
-<dt>Guardar</dt><dd>Copia la fila entera y pégala en la primera fila libre de «Registro» con Pegado especial › Valores. Se guarda cada carga, no solo el resumen.</dd>
-<dt>Historial y Comparar</dt><dd>Filtros, hasta 8 pruebas a la vez y, debajo de las gráficas, todas las cargas y velocidades de cada una.</dd>
-<dt>Deportistas</dt><dd>Nombre, peso, edad y grupos separados por comas.</dd></dl>
-<p>En el Excel, cada prueba conserva la MVT con la que se guardó, también al comparar. Para igualarlas, cambia la columna «MVT (m/s)» de «Registro». Lo que cambies en el Excel no vuelve a esta página. Caben 300 pruebas y 100 deportistas.</p></div></details>
-  <details><summary>Si algo no va</summary><div><dl><dt>No sale la 1RM</dt><dd>Hacen falta 2 cargas con la velocidad elegida (VMP o VM), con «Usar» marcado, y una MVT.</dd>
-<dt>«La recta no corta la MVT»</dt><dd>La velocidad no baja al subir la carga, o hay un dato mal escrito.</dd>
-<dt>No se descarga el archivo</dt><dd>En algunas versiones de la app de Claude no se pueden guardar archivos: abre la página en el navegador, en claude.ai.</dd>
-<dt>No veo mis pruebas</dt><dd>Comprueba que la abres igual que siempre: misma cuenta, o mismo navegador y dispositivo si usas el archivo .html.</dd>
-<dt>Excel muestra celdas vacías</dt><dd>Las fórmulas se calculan al abrirlo en Excel. Algunas vistas previas del móvil no lo hacen.</dd></dl></div></details>
+  <details><summary>Si algo no va</summary><div><dl><dt>No sale la 1RM</dt><dd>Hacen falta al menos 2 pesos con su velocidad y con «Usar» marcado. Comprueba que has escrito la velocidad en la columna que elegiste, VMP o VM, y que la casilla de la MVT no está vacía.</dd>
+<dt>«La recta no corta la MVT»</dt><dd>Los números dicen que con más peso la barra sube igual o más rápido, y eso no puede ser. Busca un dato mal escrito.</dd>
+<dt>«Sin máximo antes de la 1RM»</dt><dd>Con los pesos que has escrito, la potencia todavía no baja, así que no se sabe cuál es la más alta. Añade un peso mayor.</dd>
+<dt>Pone «añade el peso corporal»</dt><dd>Falta el peso de esa persona. Escríbelo en la prueba o en su ficha.</dd>
+<dt>No veo mis pruebas</dt><dd>Abre la aplicación igual que siempre: en el mismo dispositivo y el mismo navegador, o con la misma cuenta. Si estás en la demostración, sal de ella.</dd>
+<dt>No se descarga un archivo</dt><dd>Si has abierto la aplicación dentro de Claude, ábrela en el navegador, en claude.ai.</dd>
+<dt>El Excel sale con celdas vacías</dt><dd>Ábrelo con Excel. Las vistas previas del móvil a veces no hacen las cuentas.</dd></dl></div></details>
+  <h3 class="gT">Los cálculos, paso a paso</h3>
+  <p>No necesitas leer esto para usar la aplicación. Está aquí para que cualquiera pueda comprobar de dónde sale cada número.</p>
+  <details id="gCalD"><summary>Cómo se calcula cada resultado de fuerza</summary><div><p class="ej"><b>Ejemplo que se sigue en todo el apartado:</b> 60 kg a 0,98 m/s, 80 kg a 0,76, 100 kg a 0,55 y 110 kg a 0,44, con potencias medias de 530, 549, 500 y 453 W, una MVT de 0,30 m/s y un deportista de 75 kg.</p>
+<p>En las fórmulas, <b>C</b> es la carga en kilos y <b>v</b>, la velocidad en m/s. <b>C<sub>m</sub></b> y <b>v<sub>m</sub></b> son sus medias. <b>Σ</b> significa «suma»: haces la cuenta que va detrás con cada carga y sumas los resultados. Solo entran las cargas con «Usar» marcado.</p>
+<dl><dt>La línea (recta carga-velocidad)</dt><dd>Es la recta que pasa más cerca de todos los puntos. El método se llama regresión lineal por mínimos cuadrados.
+<span class="fx">Carga = pendiente × velocidad + L0</span><span class="fx">pendiente = Σ[(v − v<sub>m</sub>) × (C − C<sub>m</sub>)] / Σ(v − v<sub>m</sub>)²</span><span class="fx">L0 = C<sub>m</sub> − pendiente × v<sub>m</sub></span>
+<span class="ej">Carga = −92,90 × velocidad + 150,91. Encima de la gráfica sale la misma recta escrita al revés, para obtener la velocidad: velocidad = 1,62 − 0,0108 × Carga.</span></dd>
+<dt>Pendiente</dt><dd>Cuántos kilos cambia la carga por cada m/s. Es negativa porque, a más carga, menos velocidad.</dd>
+<dt>V0 y L0</dt><dd>Los dos extremos de la recta. V0 es la velocidad que tendría sin ningún peso y L0, el peso que ya no podría mover. Son teóricos: no se miden.<span class="fx">V0 = −L0 / pendiente</span><span class="ej">V0 = 150,91 / 92,90 = 1,62 m/s y L0 = 150,9 kg.</span></dd>
+<dt>MVT</dt><dd>La velocidad a la que se levanta la 1RM. No se calcula: se usa la que midió un estudio en ese ejercicio (<a href="#gVelD">están todas aquí</a>), o la que escribas tú.</dd>
+<dt>1RM estimada</dt><dd>La carga que le corresponde a la MVT en la recta.<span class="fx">1RM = pendiente × MVT + L0</span><span class="ej">−92,90 × 0,30 + 150,91 = 123,0 kg.</span></dd>
+<dt>1RM levantada</dt><dd>Si la carga más alta subió más lenta que la MVT, ya era su máximo: esa carga es la 1RM y no hace falta estimarla. Si repitió esa carga, se mira la repetición más lenta. No cuentan las cargas sin marcar ni las de velocidad 0.<span class="ej">Si hubiera levantado 120 kg a 0,28 m/s, su 1RM sería 120 kg.</span></dd>
+<dt>R²</dt><dd>Cuánto se acercan los puntos a la recta, de 0 a 1. Con solo 2 cargas sale siempre 1, porque por dos puntos siempre pasa una recta, y no dice nada.<span class="fx">R² = (Σ[(v − v<sub>m</sub>) × (C − C<sub>m</sub>)])² / [Σ(v − v<sub>m</sub>)² × Σ(C − C<sub>m</sub>)²]</span><span class="ej">R² = 0,9999.</span></dd>
+<dt>%1RM de cada carga</dt><dd><span class="fx">%1RM = carga / 1RM × 100</span><span class="ej">100 / 123,0 × 100 = 81,3 %.</span></dd>
+<dt>Tabla «Velocidad para cada %1RM»</dt><dd>La carga sale de la 1RM. La velocidad sale de otra recta, hecha con los mismos puntos y el mismo método, que da la velocidad a partir del %1RM. Por eso, en la fila del 100 % puede salir algo distinta de la MVT.<span class="fx">Carga = 1RM × % / 100</span><span class="fx">Velocidad = a × % + b</span><span class="ej">Aquí a = −0,01324 y b = 1,624. Al 80 %: 98,4 kg y 0,56 m/s.</span></dd>
+<dt>Pmax y carga en Pmax</dt><dd>Al subir la carga, la potencia crece hasta un punto y luego baja. Con las potencias que escribes se dibuja esa curva (una parábola, también por mínimos cuadrados) y se busca su punto más alto. Hacen falta al menos 3 cargas distintas con potencia.<span class="fx">Potencia = a × C² + b × C + c</span><span class="fx">Carga en Pmax = −b / (2 × a)</span><span class="fx">Pmax = c − b² / (4 × a)</span><span class="fx">Carga en Pmax (%1RM) = carga en Pmax / 1RM × 100</span>
+<span class="ej">a = −0,08214, b = 12,41 y c = 81,28: Pmax de 550 W con 75,5 kg, el 61 % de la 1RM.</span>Solo se da si ese punto cae entre 0 kg y la 1RM.</dd>
+<dt>1RM / peso y Pmax / peso</dt><dd><span class="fx">1RM / peso = 1RM (kg) / peso corporal (kg)</span><span class="fx">Pmax / peso = Pmax (W) / peso corporal (kg)</span><span class="ej">123,0 / 75 = 1,64 kg/kg y 550 / 75 = 7,33 W/kg.</span>Se usa el peso guardado con la prueba. Si no lo hay, el último anotado en la ficha hasta esa fecha. Si todos son posteriores, el más antiguo.</dd>
+<dt>ROM medio</dt><dd><span class="fx">ROM medio = suma de los ROM / número de cargas que lo tienen</span>Si cambia mucho de una prueba a otra, el movimiento no ha sido el mismo y las velocidades no se pueden comparar del todo.</dd>
+<dt>Diferencia con la prueba anterior</dt><dd><span class="fx">Diferencia = valor de hoy − valor anterior</span>Va en las unidades de cada resultado, no en %.</dd>
+<dt>Diferencia entre piernas (sentadilla búlgara)</dt><dd>Cada pierna tiene su propia recta y sus propios resultados. La diferencia dice cuánto le falta a la pierna más débil para igualar a la otra.<span class="fx">Diferencia (%) = (mayor − menor) / mayor × 100</span><span class="ej">Con 50 kg en una pierna y 45 en la otra: (50 − 45) / 50 × 100 = 10 %.</span></dd>
+<dt>Comparar pruebas con distinta MVT</dt><dd>Con una MVT más baja, la misma recta da una 1RM más alta aunque la persona no haya mejorado. Por eso, al comparar pruebas de una persona, la 1RM de todas se calcula con la MVT de la más reciente. Cambia también lo que sale de la 1RM: 1RM / peso, %1RM y carga en Pmax (%1RM).<span class="fx">1RM para comparar = pendiente de la prueba antigua × MVT de la más reciente + L0 de la prueba antigua</span><span class="ej">Si la prueba del ejemplo se hubiera guardado con 0,33 m/s, su 1RM sería −92,90 × 0,33 + 150,91 = 120,2 kg. Frente a otra hecha con 0,30 m/s se usan 123,0 kg.</span>Entre personas distintas, las MVT que la aplicación ponía antes y ha corregido se cambian por las actuales. Si escribiste tú la MVT de alguien, se respeta. Lo guardado no cambia: al abrir la prueba verás su 1RM con su MVT.</dd>
+<dt>Aviso de «poco fiable»</dt><dd>Sale en dos casos:<span class="fx">R² menor de 0,95</span><span class="fx">(carga más alta − carga más baja) / 1RM × 100 menor de 25 %</span><span class="ej">(110 − 60) / 123,0 × 100 = 40,6 %: no avisa.</span>Los dos límites los ha elegido la aplicación: no salen de un estudio. Si la 1RM es una carga levantada, esa es fiable y el aviso se refiere al resto. En la sentadilla búlgara se mira cada pierna.</dd></dl></div></details>
+  <details id="gVelD"><summary>Velocidades de referencia de cada ejercicio</summary><div><p>Son velocidades en m/s, medidas en estudios científicos. La de la 1RM es la MVT que se pone sola. Las demás salen en la columna «Referencia» de la tabla de %1RM. Un guion significa que el estudio no da esa velocidad. Toca el nombre del estudio para verlo.</p><div class="scroll"><table id="gVel"></table></div>
+<p>En la sentadilla frontal y el peso muerto sumo, el estudio no da la velocidad de un porcentaje exacto, sino la media de cada tramo (90-99 %, 80-89 %…). La aplicación calcula el punto medio entre dos tramos seguidos:</p><span class="fx">Velocidad al 90 % = (media del tramo 90-99 % + media del tramo 80-89 %) / 2</span></div></details>
 </section>
 </div>
 
@@ -2968,6 +3024,8 @@ $('xpTest').onclick=exportEval;
 $('demoBtn').onclick=startDemo;
 $('demoExit').onclick=stopDemo;
 $('gBk').onclick=()=>$('bkOut').click();
+// Los enlaces de la guía llevan de un apartado a otro
+document.querySelector('.gui').addEventListener('click',e=>{const a=e.target.closest('a[href^="#g"]'),d=a&&$(a.getAttribute('href').slice(1));if(d){e.preventDefault();d.open=true;d.scrollIntoView()}});
 $('gAll').onclick=()=>{const d=[...document.querySelectorAll('#viewG details')],o=d.some(x=>!x.open);d.forEach(x=>x.open=o);$('gAll').textContent=o?'Cerrar todos':'Abrir todos'};
 $('xpCmp').onclick=()=>openExport({sel:getSeries().map(s=>s.a+'|'+s.t),ex:$('cmpEx').value,from:'comparar'});
 $('xpHist').onclick=exportHist;
