@@ -299,14 +299,14 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
   <h2>Archivo con tus datos</h2>
   <p style="margin:0" id="bkInfo"></p>
   <p class="hint" id="bkPend" style="color:var(--red);margin:4px 0 0" hidden></p>
-  <div class="rowbtns"><button class="pri" id="bkOut">Descargar archivo con los datos</button><button id="bkEmpty">Descargar herramienta vacía</button></div>
-  <p class="hint">El archivo .html lleva la herramienta y los datos juntos: ábrelo en cualquier dispositivo y estará todo. Para pasar la herramienta a otra persona sin tus deportistas, usa la vacía.</p>
+  <div class="rowbtns"><button class="pri" id="bkOut">Descargar los datos en un CSV</button></div>
+  <p class="hint">Sirve para compartir datos con otra persona que use la aplicación o para llevarlos a otro dispositivo. Antes de descargarlo eliges qué grupos, qué deportistas y qué fechas incluye. Después, solo hay que subir ese archivo aquí debajo, en la otra aplicación.</p>
   <div style="margin-top:14px;max-width:340px">
     <label for="bkIn">Añadir datos de otro archivo</label>
     <input id="bkIn" type="file" accept=".html,.htm,.json,.csv,text/html,application/json,text/csv,application/vnd.ms-excel">
   </div>
   <p id="bkRes" role="status" style="margin:10px 0 0;font-weight:600" hidden></p>
-  <p class="hint">No se borra ni se duplica nada: las evaluaciones repetidas se saltan y, si una se modificó, queda la versión más reciente. También admite los CSV que te pase otra persona desde «Exportar» y las copias .json antiguas.</p>
+  <p class="hint">No se borra ni se duplica nada: las evaluaciones repetidas se saltan y, si una se modificó, queda la versión más reciente. También admite los CSV de «Exportar» y las copias .json antiguas.</p>
 </div></section>
 </div>
 <div id="subC" hidden>
@@ -532,13 +532,13 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
   <p class="hint">Si las unes, queda una ficha con las pruebas, los pesos y las notas de las dos. Cuando un dato no coincide, se queda el de la ficha modificada más tarde y el otro se apunta en las notas. No se puede deshacer.</p>
   <div class="rowbtns"><button class="sec" id="tNo">Son personas distintas</button><button id="tYes">Es la misma: unir</button><button id="tLater">Decidir luego</button></div></dialog>
 <style>
-#xBox{width:min(600px,100vw)}#xBox[open]{display:flex;flex-direction:column}#xBox .shB{flex:1}#xBox .shF{align-items:center;flex-wrap:wrap}#xBox .shF p{flex:1 1 100%;margin:0}
+:is(#xBox,#cvBox){width:min(600px,100vw)}:is(#xBox,#cvBox)[open]{display:flex;flex-direction:column}:is(#xBox,#cvBox) .shB{flex:1}:is(#xBox,#cvBox) .shF{align-items:center;flex-wrap:wrap}:is(#xBox,#cvBox) .shF p{flex:1 1 100%;margin:0}
 .xSt{font-size:16px;font-weight:600;color:var(--ink);margin:18px 0 6px;padding:0}#xBox fieldset{border:0;margin:0;padding:0}
 .xF{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .xF label,.xO label{display:flex;align-items:flex-start;gap:8px;margin:0;color:var(--ink);cursor:pointer;font-size:15px;line-height:1.3}
 .xF label{border:1px solid var(--line);border-radius:8px;padding:10px}.xF label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .xF b,.xF small{display:block}.xF small{color:var(--mute);font-weight:400;font-size:13px;margin-top:2px}
-#xBox input[type=checkbox],#xBox input[type=radio]{width:22px;height:22px;min-height:22px;flex:none;margin:0;accent-color:var(--red)}
+#xBox input[type=checkbox],#xBox input[type=radio],#cvBox input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;margin:0;accent-color:var(--red)}
 @media(max-width:520px){.xF{grid-template-columns:minmax(0,1fr)}}
 .xO{display:grid;gap:10px;margin-top:12px}.xO:empty{display:none}.xO .xR{margin-left:30px;display:grid;gap:10px}
 .xBar{display:flex;justify-content:space-between;align-items:center;gap:4px 14px;flex-wrap:wrap;margin-top:8px}
@@ -570,6 +570,26 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
     <div id="xList"></div>
   </div>
   <div class="shF"><p class="hint" id="xInfo" role="status"></p><button class="pri" id="xGo">Exportar</button></div>
+</dialog>
+<dialog class="sh" id="cvBox" aria-labelledby="cvT" tabindex="-1">
+  <div class="shT"><h2 id="cvT">Descargar los datos</h2><button class="x" id="shX" aria-label="Cerrar">×</button></div>
+  <div class="shB">
+    <p class="hint" style="margin:12px 0 0">Se descarga un archivo CSV. Quien lo reciba solo tiene que subirlo en su aplicación.</p>
+    <h3 class="xSt">1. Fechas</h3>
+    <div class="g2">
+      <div><label for="shD1" style="margin-top:0">Desde</label><input id="shD1" type="date"></div>
+      <div><label for="shD2" style="margin-top:0">Hasta</label><input id="shD2" type="date"></div>
+    </div>
+    <p class="hint" style="margin:6px 0 0">Si las dejas vacías, va todo.</p>
+    <h3 class="xSt">2. Notas</h3>
+    <div class="xO" style="margin-top:0"><label><input type="checkbox" id="shN"><span>Incluir las notas<small class="hint" style="display:block">Las de las fichas y las de las pruebas. Márcalo si el archivo es para ti o si la otra persona puede leerlas.</small></span></label></div>
+    <h3 class="xSt">3. Grupos y deportistas</h3>
+    <div class="chips" id="shG" role="group" aria-label="Grupos"></div>
+    <label for="shQ">Buscar deportista</label><input id="shQ" type="search" placeholder="Nombre…" autocomplete="off">
+    <div class="xBar"><button class="lk" id="shAll">Marcar todos</button><button class="lk" id="shNone">Quitar todos</button></div>
+    <div id="shL" role="group" aria-label="Deportistas"></div>
+  </div>
+  <div class="shF"><p class="hint" id="shInfo" role="status"></p><button class="pri" id="shDo">Descargar CSV</button></div>
 </dialog>
 <dialog class="pop" id="iBox" aria-labelledby="iT"><h2 id="iT">¿Son las mismas personas?</h2>
   <p class="hint" style="margin:0">En tu aplicación ya hay fichas con estos nombres. Di dónde van las pruebas del archivo: no se junta nada sin que lo confirmes.</p>
@@ -679,7 +699,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <p>De entrada se compara en relación al peso corporal, que es lo más justo entre personas de distinto tamaño. En «Eje horizontal» y «Barras» puedes elegir otra cosa. Quien no tenga peso en la ficha no puede entrar en esa comparación, y la aplicación te avisa.</p>
 <p>Si las pruebas se guardaron con distinta MVT, la aplicación las recalcula con la misma para que la comparación sea justa, y te lo dice. Las guardadas no cambian.</p></div></details>
   <details id="gExp"><summary>Exportar: informes, Excel y pasar pruebas</summary><div><p>Pulsa <b>Exportar</b> en Evaluación, en Comparar o en un grupo, o <b>Exportar pruebas</b> en Historial.</p>
-<ol><li>Elige el formato:<ul><li><b>PDF:</b> un informe para imprimir o enviar, con gráficas y tablas.</li><li><b>Excel:</b> una hoja de cálculo, para hacer tus propias cuentas.</li><li><b>CSV:</b> para pasar pruebas a otra persona que también use la aplicación.</li></ul></li>
+<ol><li>Elige el formato:<ul><li><b>PDF:</b> un informe para imprimir o enviar, con gráficas y tablas.</li><li><b>Excel:</b> una hoja de cálculo, para hacer tus propias cuentas.</li><li><b>CSV:</b> para pasar pruebas de fuerza concretas a otra persona que también use la aplicación.</li></ul></li>
 <li>Marca las pruebas. Puedes filtrar por grupo, ejercicio, fechas o nombre. Las que ya has marcado siguen marcadas aunque cambies el filtro. Toca un nombre para elegir pruebas sueltas.</li>
 <li>Pulsa el botón de abajo, <b>Exportar en…</b>.</li></ol>
 <h3>Qué lleva el PDF</h3>
@@ -710,14 +730,25 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <li><b>Si la abres dentro de Claude:</b> los datos se guardan en tu cuenta de Claude. En «Historial» puedes descargarlos.</li></ul>
 <p>Si arriba sale en rojo «Hay cambios que no están dentro del archivo», te falta ese paso. Hasta entonces los cambios están solo en el navegador y puedes perderlos.</p>
 <p><b>Al acabar cada día:</b> guarda las pruebas, comprueba que arriba no hay ningún aviso en rojo y deja el archivo en una carpeta con copia, como Drive u OneDrive.</p></div></div></details>
-  <details><summary>Pasar tus datos a otra persona o a otro dispositivo</summary><div><ul><li><b>Todo lo que tienes:</b> pulsa <b>Descargar archivo con los datos</b>, aquí debajo, y envía el archivo. Al abrirlo se ve la aplicación con todos tus deportistas y pruebas, notas incluidas. Envíalo solo a quien deba verlos.</li>
-<li><b>Solo algunas pruebas:</b> usa <a href="#gExp">Exportar</a> y elige CSV.</li>
-<li><b>Solo la aplicación, sin tus datos:</b> en Historial, pulsa <b>Descargar herramienta vacía</b>.</li></ul>
-<p>Son copias separadas: lo que cambie una persona no le llega a la otra.</p>
-<h3>Juntar dos archivos</h3>
-<p>Abre uno y, en Historial, pulsa <b>Añadir datos de otro archivo</b> y elige el otro. Se añade lo que falta, sin borrar ni repetir nada.</p>
-<ul><li>Si en los dos hay alguien con el mismo nombre, se toma como la misma persona. Si ya tenías varias personas con ese nombre, se crea una ficha aparte.</li><li>Una prueba que borraste vuelve si está en el otro archivo.</li></ul>
-<div class="rowbtns"><button id="gBk">Descargar archivo con los datos</button></div></div></details>
+  <details id="gPas"><summary>Pasar tus datos a otra persona o a otro dispositivo</summary><div><p>Se hace con un archivo CSV. La otra persona necesita tener la aplicación y nada más.</p>
+<ol><li>Pulsa <b>Descargar los datos en un CSV</b>, aquí debajo o en <b>Historial</b>.</li>
+<li>Escribe desde qué fecha y hasta cuál. Si las dejas vacías, va todo.</li>
+<li>Decide si van también las notas.</li>
+<li>Marca los grupos y los deportistas. Al marcar un grupo se marcan todos los suyos, y puedes quitar a quien no quieras.</li>
+<li>Pulsa <b>Descargar CSV</b> y envía el archivo.</li>
+<li>En la otra aplicación, abre <b>Historial › Añadir datos de otro archivo</b> y elige ese archivo.</li></ol>
+<h3>Qué lleva el archivo</h3>
+<ul><li>La ficha de cada deportista marcado y los grupos marcados. Si alguien está también en un grupo sin marcar, ese grupo no sale.</li>
+<li>Sus pruebas de fuerza y sus pesos entre esas fechas. El último peso va siempre.</li>
+<li>Las notas, solo si marcas <b>Incluir las notas</b>.</li></ul>
+<p>Lleva datos personales: envíalo solo a quien deba verlos. Performance Lab, una aplicación hermana que añade los saltos, también lo admite. Si alguien te pasa uno de allí, aquí se añade todo menos los saltos.</p>
+<p>Para pasar solo unas pruebas de fuerza concretas, usa <a href="#gExp">Exportar</a> y elige CSV.</p>
+<h3>Qué pasa al añadirlo</h3>
+<ul><li>Se añade lo que falta, sin borrar ni repetir nada. Si lo añades dos veces, no se duplica.</li>
+<li>Si ya tienes a alguien con el mismo nombre, la aplicación te pregunta si es la misma persona antes de juntar nada.</li>
+<li>Una prueba que borraste vuelve si está en el archivo.</li>
+<li>Son copias separadas: lo que cambie después una persona no le llega a la otra.</li></ul>
+<div class="rowbtns"><button id="gBk">Descargar los datos en un CSV</button></div></div></details>
   <details><summary>Si algo no va</summary><div><dl><dt>No sale la 1RM</dt><dd>Hacen falta al menos 2 pesos con su velocidad y con «Usar» marcado. Comprueba que has escrito la velocidad en la columna que elegiste, VMP o VM, y que la casilla de la MVT no está vacía.</dd>
 <dt>«La recta no corta la MVT»</dt><dd>Los números dicen que con más peso la barra sube igual o más rápido, y eso no puede ser. Busca un dato mal escrito.</dd>
 <dt>«Todavía sube: añade más carga»</dt><dd>Con los pesos que has escrito, la potencia media todavía no baja, así que no se sabe cuál es la más alta. Añade un peso mayor.</dd>
@@ -2031,9 +2062,9 @@ function fillHFilters(){
 }
 function renderBk(){
   const n=athletes.reduce((k,a)=>k+(a.tests||[]).length,0),g=allTeams().length,p=slots.filter(pending).length,pl=(k,a,b)=>k+' '+(k===1?a:b);
-  $('bkInfo').textContent=athletes.length?`Incluye todo el historial, sin filtros: ${pl(n,'evaluación','evaluaciones')}, ${pl(athletes.length,'deportista','deportistas')} y ${pl(g,'grupo','grupos')}.`:'Aún no hay datos.';
+  $('bkInfo').textContent=athletes.length?`Ahora tienes ${pl(n,'evaluación','evaluaciones')}, ${pl(athletes.length,'deportista','deportistas')} y ${pl(g,'grupo','grupos')}.`:'Aún no hay datos.';
   $('bkOut').disabled=!athletes.length;$('xpHist').disabled=!n;
-  $('bkPend').hidden=!p;$('bkPend').textContent=p===1?'Hay 1 evaluación sin guardar: va en el archivo como pestaña pendiente, pero no en el historial.':`Hay ${p} evaluaciones sin guardar: van en el archivo como pestañas pendientes, pero no en el historial.`;
+  $('bkPend').hidden=!p;$('bkPend').textContent=p===1?'Hay 1 evaluación sin guardar: no va en el archivo hasta que la guardes.':`Hay ${p} evaluaciones sin guardar: no van en el archivo hasta que las guardes.`;
 }
 function renderHList(){
   fillHFilters();renderBk();
@@ -2577,40 +2608,80 @@ async function runExport(){
 }
 const xFile=(l,p)=>{const o=l[0],who=new Set(l.map(o=>o.a?.id)).size===1;return l.length===1?`${p}_${safe(xName(o.a))}_${safe(o.t.exName)}_${o.t.date||today()}`:`${p}_${who?safe(xName(o.a)):'varios_deportistas'}_${today()}`};
 
-/* CSV para pasar pruebas a otra persona: una fila por carga */
+/* CSV para pasar datos a otra persona. «Registro» dice qué es cada fila: Ficha, Peso, Fuerza (una por carga), Salto (una por intento) o Nota de saltos.
+   El de «Exportar» lleva solo pruebas de fuerza y no tiene esa columna */
 const CSVSX={M:'Mujer',H:'Hombre',O:'Otro'};
-const CSVN='Nota de la ficha',CSVT='Nota de la prueba';
+const CSVN='Nota de la ficha',CSVT='Nota de la prueba',CSVM='Nombres en My Jump Lab';
+// un texto que empieza como una fórmula lleva un apóstrofo delante, para que Excel no lo ejecute
+const csvCell=v=>{if(typeof v==='number')return fin(v)?raw(v):'';let s=String(v??'');if(/^['=+\-@\t\r]/.test(s))s="'"+s;return/[";\r\n\t]|^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const csvOut=(h,rows)=>'\ufeff'+[h.map(csvCell).join(';'),...rows.map(o=>h.map(k=>csvCell(o[k])).join(';'))].join('\r\n')+'\r\n';
+const csvIso=t=>t>0?new Date(t).toISOString():'';
+const csvWho=a=>({'Id deportista':a.id,'Deportista':a.name.trim()});
+const csvFicha=(a,notes,teams=a.teams||[])=>({'Sexo':CSVSX[a.sexo]||'','Fecha de nacimiento':isDate(a.nac)?fdate(a.nac):'','Edad':ageOf(a),'Talla (cm)':a.talla,'Deporte':a.dep,'Posición':a.pos,'Grupos':teams.join(' | '),'Peso actual (kg)':a.peso,...(notes?{[CSVN]:a.nota}:{})});
+function csvLoads(a,t,notes){
+  const w=bwOf(a,t),r=rowsWithData(t.rows||[]),base={'Id prueba':t.id,'Fecha':isDate(t.date)?fdate(t.date):'','Guardada':csvIso(t.saved),'Id ejercicio':t.exId,'Ejercicio':t.exName,'Velocidad':tv(t),'MVT (m/s)':t.mvt,'Peso en la prueba (kg)':w,'Peso medido ese día':fin(w)?t.peso>0&&t.bwDay!==false?'Sí':'No':'',...(notes?{[CSVT]:t.notes}:{})};
+  return(r.length?r:[{}]).map(x=>({...base,'Pierna':x.leg?LEG[x.leg]:'','Carga (kg)':num(x.load),'VMP (m/s)':num(x.v),'VM (m/s)':num(x.vm),'Potencia media (W)':num(x.p),'ROM (cm)':num(x.rom),'Usar':r.length?x.inc===false?'No':'Sí':''}));
+}
 function csvText(l,notes){
-  const rows=l.flatMap(({a,t})=>{
-    const w=bwOf(a,t),base={'Id deportista':a.id,'Deportista':a.name.trim(),'Sexo':CSVSX[a.sexo]||'','Fecha de nacimiento':isDate(a.nac)?fdate(a.nac):'','Edad':ageOf(a),'Talla (cm)':a.talla,'Deporte':a.dep,'Posición':a.pos,'Grupos':(a.teams||[]).join(' | '),'Peso actual (kg)':a.peso,...(notes?{[CSVN]:a.nota}:{}),
-      'Id prueba':t.id,'Fecha':isDate(t.date)?fdate(t.date):'','Guardada':t.saved?new Date(t.saved).toISOString():'','Id ejercicio':t.exId,'Ejercicio':t.exName,'Velocidad':tv(t),'MVT (m/s)':t.mvt,'Peso en la prueba (kg)':w,'Peso medido ese día':fin(w)?t.peso>0&&t.bwDay!==false?'Sí':'No':'',...(notes?{[CSVT]:t.notes}:{})};
-    const r=rowsWithData(t.rows||[]);
-    return(r.length?r:[{}]).map(x=>({...base,'Pierna':x.leg?LEG[x.leg]:'','Carga (kg)':num(x.load),'VMP (m/s)':num(x.v),'VM (m/s)':num(x.vm),'Potencia media (W)':num(x.p),'ROM (cm)':num(x.rom),'Usar':r.length?x.inc===false?'No':'Sí':''}));
+  const rows=l.flatMap(({a,t})=>csvLoads(a,t,notes).map(r=>({...csvWho(a),...csvFicha(a,notes),...r})));
+  return csvOut(Object.keys(rows[0]||{}),rows);
+}
+// Los saltos: cada medida, con su columna
+const CSVK={v:'Vertical',u:'A una pierna',r:'Repetidos'};
+const CSVJ={w:'Peso corporal (kg)',box:'Cajón (cm)',load:'Carga añadida (kg)',alt:'Altura (cm)',rm:'RSImod (m/s)',tt:'Tiempo hasta el despegue (ms)',tv:'Tiempo de vuelo (ms)',tc:'Tiempo de contacto (ms)',f:'Fuerza media (N)',vel:'Velocidad media (m/s)',p:'Potencia media (W)',rsi:'RSI',st:'Rigidez (kN/m)',n:'Número de saltos',tcL:'Contacto izquierda (ms)',tcR:'Contacto derecha (ms)',tvL:'Vuelo izquierda (ms)',tvR:'Vuelo derecha (ms)',fA:'Fatiga de la altura (%)',fC:'Fatiga del contacto (%)'};
+// Lo que tiene un deportista entre dos fechas (vacías: sin límite). El último peso va siempre, porque es parte de la ficha
+function shOf(a,d1='',d2=''){
+  const ok=d=>(!d1||(d||'')>=d1)&&(!d2||!!d&&d<=d2),tests=(a.tests||[]).filter(t=>ok(t.date)).sort(byDate),jumps=(a.jumps||[]).filter(j=>j&&!j.del&&ok(j.d)),
+    pesos=(a.pesos||[]).filter(p=>p&&p.kg>0&&isDate(p.d)),z=pLog(a).pop(),l=pesos.filter(p=>ok(p.d)||p.id===z?.id);
+  if(z?.t&&!tests.includes(z.t))l.push({id:'m'+z.d,d:z.d,kg:z.kg,at:z.at});
+  return{tests,jumps,jd:new Set(jumps.map(j=>j.d)).size,notes:(a.jdays||[]).filter(n=>n&&!n.del&&n.n&&ok(n.id)),pesos:l.sort((x,y)=>x.d<y.d?-1:1)};
+}
+// teams: grupos que se incluyen; los demás no salen en el archivo aunque el deportista esté en ellos
+function shText(l,{teams=null,d1='',d2='',notes=false}={}){
+  const rows={Ficha:[],Peso:[],Fuerza:[],Salto:[],'Nota de saltos':[]},by=[];
+  l.forEach(a=>{
+    const x=shOf(a,d1,d2),add=(k,o)=>{const r={...csvWho(a),'Registro':k,...o};rows[k].push(r);by.push(r)},mjl=(a.mjl||[]).filter(m=>m&&!m.del).map(m=>m.id).join('\n');
+    add('Ficha',{'Guardada':csvIso(a.updated),...csvFicha(a,notes,(a.teams||[]).filter(t=>!teams||teams.includes(t))),...(mjl?{[CSVM]:mjl}:{})});
+    x.pesos.forEach(p=>add('Peso',{'Id del peso':p.id,'Fecha':fdate(p.d),'Guardada':csvIso(p.at),[CSVJ.w]:p.kg}));
+    x.tests.forEach(t=>csvLoads(a,t,notes).forEach(r=>add('Fuerza',r)));
+    x.jumps.sort((p,q)=>(p.d+p.h+p.id)<(q.d+q.h+q.id)?-1:1).forEach(j=>add('Salto',{'Id del salto':j.id,'Fecha':fdate(j.d),'Hora':j.h,'Guardada':csvIso(j.at),'Clase de salto':CSVK[j.k],'Tipo de salto':j.t||'',...Object.fromEntries(Object.entries(CSVJ).filter(([k])=>fin(j[k])).map(([k,n])=>[n,j[k]])),'Usar':j.off?'No':'Sí'}));
+    if(notes)x.notes.forEach(n=>add('Nota de saltos',{'Fecha':fdate(n.id),'Guardada':csvIso(n.at),[CSVT]:n.n}));
   });
-  // un texto que empieza como una fórmula lleva un apóstrofo delante, para que Excel no lo ejecute
-  const cell=v=>{if(typeof v==='number')return fin(v)?raw(v):'';let s=String(v??'');if(/^['=+\-@\t\r]/.test(s))s="'"+s;return/[";\r\n\t]|^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},h=Object.keys(rows[0]||{});
-  return'\ufeff'+[h.map(cell).join(';'),...rows.map(o=>h.map(k=>cell(o[k])).join(';'))].join('\r\n')+'\r\n';
+  return csvOut([...new Set(Object.values(rows).flat().flatMap(r=>Object.keys(r)))],by);
 }
 const isCsv=txt=>/^\ufeff?"?Id deportista"?[;,\t]/i.test(txt);
 // Lee ese archivo y lo devuelve como una copia de datos: {athletes, teams}. Admite que se haya abierto y guardado con Excel
 function readCsv(txt){
   const [head,...body]=csvRows(txt.replace(/^\ufeff/,'')),at=new Map(head.map((h,i)=>[norm(h),i])),has=k=>at.has(norm(k)),m=new Map(),tm=new Map();let bad=0;
-  if(!['Deportista','Id prueba','Ejercicio','Carga (kg)'].every(has))throw new Error('columnas');
+  if(!has('Deportista')||!has('Registro')&&!['Id prueba','Ejercicio','Carga (kg)'].every(has))throw new Error('columnas');
   body.forEach(r=>{
     const s=(k,n=200)=>String(r[at.get(norm(k))]??'').replace(/^'(?=['=+\-@\t\r])/,'').trim().slice(0,n),v=k=>{const x=mnum(s(k));return fin(x)?x:null},pos=k=>v(k)>0?v(k):null,d=k=>{const x=s(k).slice(0,10);return isDate(x)?x:mdate(x)?.d||''};
-    const name=s('Deportista'),tid=s('Id prueba',80);if(!name||!tid){bad++;return}
+    const name=s('Deportista'),kind=low(s('Registro'))||'fuerza',tid=s('Id prueba',80);if(!name||kind==='fuerza'&&!tid){bad++;return}
     const aid=s('Id deportista',80)||'csv-'+low(name);let a=m.get(aid);
-    if(!a){const nac=d('Fecha de nacimiento');a={id:aid,name,peso:pos('Peso actual (kg)'),...(nac?{nac}:{edad:pos('Edad')}),sexo:Object.keys(CSVSX).find(k=>low(CSVSX[k])===low(s('Sexo')))||'',dep:s('Deporte'),pos:s('Posición'),talla:pos('Talla (cm)'),nota:s(CSVN,4000),teams:s('Grupos',2000).split('|').map(x=>x.trim()).filter(Boolean),tests:[]};m.set(aid,a)}
+    const nac=d('Fecha de nacimiento'),f={peso:pos('Peso actual (kg)'),...(nac?{nac}:{edad:pos('Edad')}),sexo:Object.keys(CSVSX).find(k=>low(CSVSX[k])===low(s('Sexo')))||'',dep:s('Deporte'),pos:s('Posición'),talla:pos('Talla (cm)'),nota:s(CSVN,4000)},g=s('Grupos',2000).split('|').map(x=>x.trim()).filter(Boolean);
+    if(!a){a={id:aid,name,...f,teams:g,tests:[]};m.set(aid,a)}
+    else{Object.entries(f).forEach(([k,x])=>{if(x&&!a[k])a[k]=x});if(!a.teams.length)a.teams=g} // por si alguien ha ordenado las filas y la de la ficha ya no es la primera
+    const day=d('Fecha'),when=Date.parse(s('Guardada'))||0,put=(k,o)=>{a[k]=[...(a[k]||[]),o]};
+    if(kind==='ficha'){if(when)a.updated=when;s(CSVM,9000).split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(id=>put('mjl',{id,at:when}));return}
+    if(kind==='peso'){const id=s('Id del peso',90),kg=pos(CSVJ.w);if(id&&day&&kg)put('pesos',{id,d:day,kg,at:when});else bad++;return}
+    if(kind==='nota de saltos'){const n=s(CSVT,2000);if(day&&n)put('jdays',{id:day,n,at:when});else bad++;return}
+    if(kind==='salto'){
+      const k=Object.keys(CSVK).find(k=>low(CSVK[k])===low(s('Clase de salto'))),h=/(\d{1,2}):(\d\d)/.exec(s('Hora')),j={id:s('Id del salto',90),k,d:day,h:h?h[1].padStart(2,'0')+':'+h[2]:'',at:when,...(k==='v'?{t:s('Tipo de salto',60)}:{}),...(norm(s('Usar'))==='no'?{off:1}:{})};
+      Object.entries(CSVJ).forEach(([n,c])=>{const x=v(c);if(x!=null)j[n]=x});
+      if(j.id&&k&&day)put('jumps',j);else bad++;return;
+    }
+    if(kind!=='fuerza'){bad++;return}
     let t=tm.get(aid+'|'+tid);
     if(!t){
       const id=s('Id ejercicio'),nm=s('Ejercicio'),e=EX.find(e=>e[0]===id)||EX.find(e=>low(e[1])===low(nm))||exById('custom'),w=pos('Peso en la prueba (kg)');
-      t={id:tid,date:d('Fecha'),exId:e[0],exName:nm||e[1],mvt:v('MVT (m/s)')??NaN,vtype:s('Velocidad').toUpperCase()==='VM'?'VM':'VMP',method:'LV',notes:s(CSVT,4000),peso:w,bwDay:!!w&&norm(s('Peso medido ese día'))!=='no',rows:[],saved:Date.parse(s('Guardada'))||0,...(has(CSVT)?{}:{noNotes:true})};
+      t={id:tid,date:day,exId:e[0],exName:nm||e[1],mvt:v('MVT (m/s)')??NaN,vtype:s('Velocidad').toUpperCase()==='VM'?'VM':'VMP',method:'LV',notes:s(CSVT,4000),peso:w,bwDay:!!w&&norm(s('Peso medido ese día'))!=='no',rows:[],saved:when,...(has(CSVT)?{}:{noNotes:true})};
       tm.set(aid+'|'+tid,t);a.tests.push(t);
     }
     const n=k=>raw(v(k)??NaN),leg={derecha:'D',izquierda:'I'}[low(s('Pierna'))],x={load:n('Carga (kg)'),v:n('VMP (m/s)'),vm:n('VM (m/s)'),p:n('Potencia media (W)'),rom:n('ROM (cm)'),inc:norm(s('Usar'))!=='no',...(leg?{leg}:{})};
     if([x.load,x.v,x.vm,x.p,x.rom].some(Boolean))t.rows.push(x);
   });
-  const l=[...m.values()];return{athletes:l,teams:[...new Set(l.flatMap(a=>a.teams))],bad};
+  const l=[...m.values()];l.forEach(a=>{if(a.pesos)a.peso=null}); // con los pesos y sus fechas, el actual sale de ellos
+  return{athletes:l,teams:[...new Set(l.flatMap(a=>a.teams))],bad};
 }
 // Fichas del archivo que se llaman como otra de aquí y no se sabe si son la misma persona: hay que preguntarlo
 const csvKnown=x=>athletes.find(a=>a.id===x.id)||athletes.find(a=>(a.from||[]).includes(x.id));
@@ -2618,10 +2689,12 @@ const csvAsk=d=>d.athletes.filter(x=>!csvKnown(x)&&homon(x).length);
 // Prepara la copia con lo que se ha contestado. map: id del archivo → id de la ficha, «+» para crear una aparte o «-» para no añadirla
 function csvMap(d,map={}){
   const l=d.athletes.filter(x=>map[x.id]!=='-').map(x=>{
-    const v=map[x.id],ex=csvKnown(x)||athletes.find(a=>a.id===v);
+    const v=map[x.id],ex=csvKnown(x)||athletes.find(a=>a.id===v),from=x.id;
     // la próxima vez que llegue esa ficha ya se sabrá de quién es
-    if(ex){if(ex.id!==x.id)ex.from=[...new Set([...(ex.from||[]),x.id])];x={...x,id:ex.id}}
+    if(ex){if(ex.id!==from){ex.from=[...new Set([...(ex.from||[]),from])];x={...x,updated:0}}x={...x,id:ex.id}} // en una ficha de otra persona solo se completan los datos que faltan
     else if(homon(x).length)x={...x,dist:homon(x).map(a=>a.id)};
+    // el peso de una ficha distinta puede llevar el mismo identificador que uno de aquí: se guardan los dos
+    if(x.pesos&&ex&&ex.id!==from)x={...x,pesos:x.pesos.map(p=>(ex.pesos||[]).some(q=>q.id===p.id&&(q.d!==p.d||q.kg!==p.kg))?{...p,id:p.id+'_'+from}:p)};
     return{...x,tests:x.tests.map(({noNotes,...t})=>{const o=ex?.tests?.find(y=>y.id===t.id);return noNotes&&o?{...t,notes:o.notes||''}:t})};
   });
   return{athletes:l,teams:[...new Set(l.flatMap(a=>a.teams))]};
@@ -2630,20 +2703,62 @@ async function exportCsv(l,notes){
   const ok=await saveFile(xFile(l,'Pruebas')+'.csv',new Blob([csvText(l,notes)],{type:'text/csv;charset=utf-8'}));
   if(ok)toast('Quien lo reciba lo añade en «Añadir datos de otro archivo»',6000);return ok;
 }
+// Suma el archivo a lo que ya hay. VBT Perfil no tiene saltos: si el archivo trae, lo dice
+async function csvAdd(d){
+  const p=addCopy(d);
+  if(typeof jTests!=='function'&&d.athletes.some(a=>a.jumps?.length))$('bkRes').textContent+=' El archivo trae también saltos, que solo se pueden añadir en Performance Lab.';
+  await p;
+}
 let iPend=null;
 async function importCsv(txt){
   let d;try{d=readCsv(txt)}catch(e){toast('A ese CSV le faltan columnas: pide que lo exporten otra vez desde la aplicación',7000);return}
-  if(!d.athletes.length){toast('Ese archivo no tiene pruebas',5000);return}
-  const ask=csvAsk(d);if(!ask.length){await addCopy(csvMap(d));return}
-  iPend=d;const n=k=>k+(k===1?' prueba':' pruebas'),who=a=>[fin(ageOf(a))?ageOf(a)+' años':'',(a.teams||[]).join(', '),n((a.tests||[]).length)].filter(Boolean).join(' · ');
-  $('iMap').innerHTML=ask.map((x,i)=>`<div class="im"><label for="im${i}" style="color:var(--ink);font-size:16px;margin:0"><b>${esc(x.name)}</b><small>En el archivo: ${esc(who(x))}</small></label><select id="im${i}" data-ikey="${esc(x.id)}"><option value="">Elige…</option>${homon(x).map(a=>`<option value="${esc(a.id)}">Es ${esc(nameOf(a))} (${esc(who(a))})</option>`).join('')}<option value="+">Es otra persona: crear una ficha aparte</option><option value="-">No añadir sus pruebas</option></select></div>`).join('');
+  if(!d.athletes.length){toast('Ese archivo no tiene datos',5000);return}
+  const ask=csvAsk(d);if(!ask.length){await csvAdd(csvMap(d));return}
+  iPend=d;const n=k=>k+(k===1?' prueba':' pruebas'),who=a=>[fin(ageOf(a))?ageOf(a)+' años':'',(a.teams||[]).join(', '),n((a.tests||[]).length+shOf(a).jd)].filter(Boolean).join(' · ');
+  $('iMap').innerHTML=ask.map((x,i)=>`<div class="im"><label for="im${i}" style="color:var(--ink);font-size:16px;margin:0"><b>${esc(x.name)}</b><small>En el archivo: ${esc(who(x))}</small></label><select id="im${i}" data-ikey="${esc(x.id)}"><option value="">Elige…</option>${homon(x).map(a=>`<option value="${esc(a.id)}">Es ${esc(nameOf(a))} (${esc(who(a))})</option>`).join('')}<option value="+">Es otra persona: crear una ficha aparte</option><option value="-">No añadir sus datos</option></select></div>`).join('');
   $('iErr').textContent='';$('iBox').showModal();
 }
 $('iNo').onclick=()=>{iPend=null;$('iBox').close()};
 $('iOk').onclick=async()=>{
   const s=[...document.querySelectorAll('[data-ikey]')];if(s.some(x=>!x.value)){$('iErr').textContent='Contesta por cada persona';return}
-  const d=iPend;iPend=null;$('iBox').close();await addCopy(csvMap(d,Object.fromEntries(s.map(x=>[x.dataset.ikey,x.value]))));
+  const d=iPend;iPend=null;$('iBox').close();await csvAdd(csvMap(d,Object.fromEntries(s.map(x=>[x.dataset.ikey,x.value]))));
 };
+
+/* descargar los datos en un CSV: se eligen grupos, deportistas y fechas */
+const shS={g:new Set(),s:new Set(),notes:false};
+const shNo=a=>!(a.teams||[]).length; // «» es el grupo de los que no tienen ninguno
+const shIn=(a,g)=>g?inTeam(a,g):shNo(a);
+const shGroups=()=>[...allTeams().filter(g=>athletes.some(a=>inTeam(a,g))),...(athletes.some(shNo)?['']:[])];
+// Marcar un grupo marca a los suyos; al quitarlo se van los que no estén en otro grupo marcado
+function shPick(g,on){
+  shS.g[on?'add':'delete'](g);
+  athletes.filter(a=>shIn(a,g)).forEach(a=>{if(on)shS.s.add(a.id);else if(![...shS.g].some(x=>shIn(a,x)))shS.s.delete(a.id)});
+}
+const shAll=on=>{shS.g=new Set(on?shGroups():[]);shS.s=new Set(on?athletes.map(a=>a.id):[])};
+function openShare(){
+  if(!athletes.length){toast('Aún no hay datos');return}
+  shAll(true);shS.notes=false;$('shQ').value=$('shD1').value=$('shD2').value='';$('shN').checked=false;
+  renderShare();$('cvBox').showModal();$('cvBox').scrollTop=0;$('cvBox').focus();
+}
+const shPl=(k,a,b)=>k+' '+(k===1?a:b);
+const shCount=(t,j)=>[t||!j?shPl(t,'prueba de fuerza','pruebas de fuerza'):'',j?shPl(j,'prueba de salto','pruebas de salto'):''].filter(Boolean).join(' y ');
+function renderShare(){
+  const d1=$('shD1').value,d2=$('shD2').value,q=norm($('shQ').value.trim()),all=athletes.slice().sort((x,y)=>byName(x,y)||byId(x,y)),l=all.filter(a=>shS.s.has(a.id)),gs=shGroups(),wrong=!!(d1&&d2&&d1>d2);
+  $('shG').innerHTML=gs.map(g=>{const m=athletes.filter(a=>shIn(a,g));return`<label class="chip"><input type="checkbox" data-shg="${esc(g)}" ${shS.g.has(g)?'checked':''}>${esc(g||'Sin grupo')} <small>${m.filter(a=>shS.s.has(a.id)).length} de ${m.length}</small></label>`}).join('');
+  $('shL').innerHTML=all.filter(a=>!q||norm(a.name).includes(q)).map(a=>{const x=shOf(a,d1,d2),n=x.tests.length+x.jd;
+    return`<div class="xa"><label><input type="checkbox" data-sha="${esc(a.id)}" ${shS.s.has(a.id)?'checked':''}><span><b>${esc(nameOf(a))}</b><small>${n?shCount(x.tests.length,x.jd):d1||d2?'Sin pruebas en esas fechas: solo va su ficha':'Sin pruebas: solo va su ficha'}</small></span></label></div>`}).join('')||'<p class="hint" style="padding:14px 0">Nadie con ese nombre.</p>';
+  const t=l.map(a=>shOf(a,d1,d2)),sum=f=>t.reduce((k,x)=>k+f(x),0),go=gs.filter(g=>g&&shS.g.has(g)&&l.some(a=>inTeam(a,g)));
+  $('shAll').hidden=l.length===all.length&&gs.every(g=>shS.g.has(g));$('shNone').hidden=!l.length&&!shS.g.size;
+  $('shInfo').textContent=wrong?'La fecha «Desde» es posterior a «Hasta».':!l.length?'Marca al menos un deportista.':shPl(l.length,'deportista','deportistas')+' · '+shCount(sum(x=>x.tests.length),sum(x=>x.jd))+' · '+(go.length?shPl(go.length,'grupo','grupos')+': '+go.join(', '):'sin grupos')+'.';
+  $('shDo').disabled=wrong||!l.length;
+}
+async function runShare(){
+  const l=athletes.filter(a=>shS.s.has(a.id)).sort((x,y)=>byName(x,y)||byId(x,y));if(!l.length)return;
+  $('shDo').disabled=true;let ok=false;
+  try{ok=await saveFile(`Datos_${l.length===1?safe(nameOf(l[0])):shPl(l.length,'','deportistas').replace(' ','_')}_${today()}.csv`,new Blob([shText(l,{teams:[...shS.g],d1:$('shD1').value,d2:$('shD2').value,notes:shS.notes})],{type:'text/csv;charset=utf-8'}))}
+  finally{$('shDo').disabled=false}
+  if(ok){$('cvBox').close();toast('Archivo listo. En el otro dispositivo, súbelo en «Añadir datos de otro archivo»',7000)}
+}
 
 /* PDF: un generador pequeño. Textos con las letras Helvetica de cualquier lector y gráficas como imagen */
 const PDFW=[
@@ -2870,6 +2985,14 @@ $('xList').addEventListener('change',e=>{const {xa,xk}=e.target.dataset;
   renderX();[...$('xList').querySelectorAll('input')].find(i=>xk!==undefined?i.dataset.xk===xk:i.dataset.xa===xa)?.focus({preventScroll:true})});
 $('xList').addEventListener('click',e=>{const b=e.target.closest('[data-xo]');if(!b)return;const id=b.dataset.xo;if(!xS.open.delete(id))xS.open.add(id);renderX();[...$('xList').querySelectorAll('[data-xo]')].find(x=>x.dataset.xo===id)?.focus({preventScroll:true})});
 $('xGo').onclick=runExport;
+/* ventana de descargar los datos */
+$('shX').onclick=()=>$('cvBox').close();$('cvBox').addEventListener('click',e=>{if(e.target===$('cvBox'))$('cvBox').close()});
+['shD1','shD2'].forEach(i=>$(i).addEventListener('change',renderShare));$('shQ').addEventListener('input',renderShare);$('shN').onchange=e=>shS.notes=e.target.checked;
+$('shAll').onclick=()=>{shAll(true);renderShare();$('shNone').focus()};$('shNone').onclick=()=>{shAll(false);renderShare();$('shAll').focus()};
+['shG','shL'].forEach(i=>$(i).addEventListener('change',e=>{const {shg,sha}=e.target.dataset;
+  if(shg!==undefined)shPick(shg,e.target.checked);else shS.s[e.target.checked?'add':'delete'](sha);
+  renderShare();[...$(i).querySelectorAll('input')].find(x=>shg!==undefined?x.dataset.shg===shg:x.dataset.sha===sha)?.focus({preventScroll:true})}));
+$('shDo').onclick=runShare;
 // Desde Evaluación: la que está abierta, aunque no se haya guardado, y las demás pestañas con cambios, sin marcar
 function exportEval(){
   syncSlot();const dr=slots.filter(d=>hasData(d)&&(pending(d)||!slotAth(d))).map(d=>({aid:slotAth(d)?.id||'',t:testFromState(d),d})),cur=slots[active],o=dr.find(o=>o.d===cur);
@@ -3024,14 +3147,13 @@ $('saveTest').onclick=saveAll;
 $('xpTest').onclick=exportEval;
 $('demoBtn').onclick=startDemo;
 $('demoExit').onclick=stopDemo;
-$('gBk').onclick=()=>$('bkOut').click();
+$('gBk').onclick=openShare;
 // Los enlaces de la guía llevan de un apartado a otro
 document.querySelector('.gui').addEventListener('click',e=>{const a=e.target.closest('a[href^="#g"]'),d=a&&$(a.getAttribute('href').slice(1));if(d){e.preventDefault();d.open=true;d.scrollIntoView()}});
 $('gAll').onclick=()=>{const d=[...document.querySelectorAll('#viewG details')],o=d.some(x=>!x.open);d.forEach(x=>x.open=o);$('gAll').textContent=o?'Cerrar todos':'Abrir todos'};
 $('xpCmp').onclick=()=>openExport({sel:getSeries().map(s=>s.a+'|'+s.t),ex:$('cmpEx').value,from:'comparar'});
 $('xpHist').onclick=exportHist;
-$('bkOut').onclick=()=>{if(demo){toast('Sal antes de la demostración: aquí los datos son inventados',5000);return}file.download()};
-$('bkEmpty').onclick=()=>saveFile('Perfil_carga-velocidad_vacio.html',new Blob([buildPage(null)],{type:'text/html'}));
+$('bkOut').onclick=openShare;
 $('fileBtn').onclick=()=>APP?drive.click():file.h?file.write(true):file.can?file.link():file.download();
 $('dvGo').onclick=()=>drive.click();$('dvNow').onclick=async()=>{if(drive.need){drive.go(false);return}if(await drive.sync())toast('Copiado en Drive')};
 $('dvOff').onclick=e=>confirmBtn(e.target,'¿Desconectar? Toca otra vez',()=>drive.off());
