@@ -20,6 +20,7 @@ test('el ejemplo de la guía coincide con lo que calcula la aplicación', () => 
   dice(`Carga = ${es(r.lv.slope, 2)} × velocidad + ${es(r.L0, 2)}`);
   dice(`velocidad = ${es(r.V0, 2)} − ${es(-r.p, 4)} × Carga`);
   dice(`${es(r.lv.slope, 2)} × 0,30 + ${es(r.L0, 2)} = ${es(r.rm, 1)} kg`);
+  dice(`${es(r.lv.slope, 2)} × 0,33 + ${es(r.L0, 2)} = ${es(app.compute(cargas, 0.33, 'VMP').rm, 1)} kg`);
   dice(`= ${es(r.V0, 2)} m/s y L0 = ${es(r.L0, 1)} kg`);
   dice(`R² = ${es(r.r2, 4)}`);
   dice(`= ${es(100 * 100 / r.rm, 1)} %`);

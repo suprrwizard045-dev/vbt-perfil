@@ -382,6 +382,7 @@ select.dsel{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
   <div class="warn" id="cmpWarn" role="status" hidden></div>
   <p class="hint" id="cmpLegs" hidden>Derecha en línea continua e izquierda en línea discontinua.</p>
   <p class="hint" id="cmpNoBw" style="color:var(--red)" hidden></p>
+  <p class="hint" id="cmpMvt" hidden></p>
   <div class="cmpMain" id="cmpMain">
     <div><div class="chartBox"><canvas id="cmpChart" aria-label="Perfiles carga-velocidad de los deportistas"></canvas></div></div>
     <div><h2 id="cmpBarsT" style="font-size:20px"></h2><div class="bars" id="cmpBars"></div></div>
@@ -632,6 +633,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <li><b>Guardar todas</b> guarda de una vez todas las que tienen datos.</li></ol>
 <p>Cada pestaña indica si está sin datos, sin guardar o guardada. «Usar este ejercicio en las pestañas vacías» copia ejercicio, MVT, velocidad y fecha a las que no tienen cargas. Si cierras la página sin guardar, las pestañas siguen ahí al volver en ese mismo navegador.</p></div></details>
   <details><summary>Comparar con la prueba anterior</summary><div><p>Si el deportista ya hizo ese ejercicio con la misma velocidad (VMP o VM), su última prueba aparece en gris en la gráfica. Debajo de cada resultado ves el valor anterior y la diferencia. Con <b>Ocultar prueba anterior</b> la quitas.</p>
+<p>Si la anterior se guardó con otra velocidad de la 1RM (MVT), aquí se recalcula con la de ahora y la página te avisa. La prueba guardada no cambia.</p>
 <p>Para ver con qué cargas y velocidades se hizo una prueba, ábrela desde «Pruebas guardadas» o desde Historial.</p></div></details>
   <details id="gCalD"><summary>Qué significa y cómo se calcula cada resultado</summary><div><p>Cada carga marcada con «Usar» es un punto con dos datos: los kilos (C) y la velocidad (v, en m/s, la VMP o la VM según el perfil elegido). C<sub>m</sub> y v<sub>m</sub> son sus medias y Σ es la suma de todas las cargas usadas.</p>
 <p class="ej"><b>Ejemplo que se sigue en todo el apartado:</b> 60 kg a 0,98 m/s, 80 kg a 0,76, 100 kg a 0,55 y 110 kg a 0,44, con potencias medias de 530, 549, 500 y 453 W, una MVT de 0,30 m/s y un deportista de 75 kg.</p>
@@ -651,12 +653,13 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <dt>1RM / peso y Pmax / peso</dt><dd>Sirven para comparar a personas de distinto peso.<span class="fx">1RM / peso = 1RM (kg) / peso corporal (kg)</span><span class="fx">Pmax / peso = Pmax (W) / peso corporal (kg)</span><span class="ej">123,0 / 75 = 1,64 kg/kg y 550 / 75 = 7,33 W/kg.</span>Se usa el peso guardado con la prueba. Si no lo hay, el último anotado en su ficha hasta esa fecha y, si todos son posteriores, el más antiguo.</dd>
 <dt>ROM medio</dt><dd>Media del recorrido de las cargas usadas que lo tienen escrito: suma de los ROM / número de cargas. Si cambia mucho entre pruebas, las velocidades no son del todo comparables.</dd>
 <dt>Diferencia con la prueba anterior</dt><dd><span class="fx">Diferencia = valor de hoy − valor anterior</span>Va en las unidades de cada resultado, no en %.</dd>
+<dt>Pruebas con distinta MVT</dt><dd>Con una MVT más baja, la misma recta da una 1RM más alta aunque el deportista no haya mejorado. Por eso, al comparar pruebas de un deportista, la 1RM de todas se calcula con la MVT de la más reciente. Cambia también lo que sale de la 1RM: 1RM / peso, %1RM y carga en Pmax (%1RM).<span class="fx">1RM para comparar = pendiente de la prueba antigua × MVT de la más reciente + L0 de la prueba antigua</span><span class="ej">Si la prueba del ejemplo se hubiera guardado con 0,33 m/s, su 1RM sería −92,90 × 0,33 + 150,91 = 120,2 kg. Frente a otra hecha con 0,30 m/s se usan 123,0 kg.</span>Entre varios deportistas con MVT distintas, además, las publicadas que usaba antes la aplicación se cambian por las actuales. Si pusiste a mano la MVT de un deportista, se respeta. Lo guardado no cambia: al abrir la prueba verás su 1RM con su MVT.</dd>
 <dt>Diferencia entre piernas (sentadilla búlgara)</dt><dd>Cada pierna tiene su propia recta y sus propios resultados, calculados igual. La diferencia dice cuánto le falta a la pierna con el valor menor para llegar a la otra.<span class="fx">Diferencia (%) = (mayor − menor) / mayor × 100</span><span class="ej">Con 50 kg en una pierna y 45 en la otra: (50 − 45) / 50 × 100 = 10 %.</span></dd>
 <dt>1RM o perfil poco fiable</dt><dd>La página avisa en dos casos:<span class="fx">R² menor de 0,95</span><span class="fx">(carga más alta − carga más baja) / 1RM × 100 menor de 25 %</span><span class="ej">(110 − 60) / 123,0 × 100 = 40,6 %: no avisa.</span>El número se sigue mostrando, pero no lo uses para programar sin revisarlo. Si la 1RM es una carga levantada, lo poco fiable es el resto del perfil. En la sentadilla búlgara lo mira en cada pierna. Los dos límites son criterios de la aplicación, no de un estudio.</dd></dl></div></details>
   <details><summary>Velocidades de referencia de cada ejercicio</summary><div><p>La MVT que se pone sola y las velocidades (m/s) que salen en la columna «Referencia» de la tabla de %1RM. Son las publicadas en el estudio de cada fila. Un guion significa que el estudio no da esa velocidad.</p><div class="scroll"><table id="gVel"></table></div>
 <p>En la sentadilla frontal y el peso muerto sumo, el estudio da la velocidad media de cada tramo, no la de un porcentaje exacto. La aplicación calcula el punto medio entre dos tramos seguidos:</p><span class="fx">Velocidad al 90 % = (media del tramo 90-99 % + media del tramo 80-89 %) / 2</span></div></details>
   <details><summary>Historial y comparar pruebas</summary><div><ul><li><b>Últimas evaluaciones:</b> las 10 más recientes, con filtros por grupo, ejercicio y nombre. Toca un nombre para abrir la prueba con todos sus datos.</li>
-<li><b>Comparar:</b> marca varias en la lista o usa «+ Añadir prueba». Pueden ser de distintos deportistas o del mismo en varias fechas, siempre del mismo ejercicio y velocidad.</li>
+<li><b>Comparar:</b> marca varias en la lista o usa «+ Añadir prueba». Pueden ser de distintos deportistas o del mismo en varias fechas, siempre del mismo ejercicio y velocidad. Si se guardaron con distinta MVT, la 1RM se recalcula con la misma y debajo pone en cuáles.</li>
 <li><b>Relativo al peso:</b> la gráfica muestra la carga por kilo de peso y la potencia en W/kg. En «Eje horizontal» también puedes ver %1RM o kilos.</li>
 <li>Cada prueba usa el peso que tenía el deportista ese día. Si no se guardó, usa el del perfil. Sin peso, no se puede relativizar y la página te avisa.</li></ul></div></details>
   <details><summary>Dónde se guardan los datos</summary><div><p><b>Ahora mismo:</b> <span id="gWhere"></span></p>
@@ -695,7 +698,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <dt>Guardar</dt><dd>Copia la fila entera y pégala en la primera fila libre de «Registro» con Pegado especial › Valores. Se guarda cada carga, no solo el resumen.</dd>
 <dt>Historial y Comparar</dt><dd>Filtros, hasta 8 pruebas a la vez y, debajo de las gráficas, todas las cargas y velocidades de cada una.</dd>
 <dt>Deportistas</dt><dd>Nombre, peso, edad y grupos separados por comas.</dd></dl>
-<p>Lo que cambies en el Excel no vuelve a esta página. Caben 300 pruebas y 100 deportistas.</p></div></details>
+<p>En el Excel, cada prueba conserva la MVT con la que se guardó, también al comparar. Para igualarlas, cambia la columna «MVT (m/s)» de «Registro». Lo que cambies en el Excel no vuelve a esta página. Caben 300 pruebas y 100 deportistas.</p></div></details>
   <details><summary>Si algo no va</summary><div><dl><dt>No sale la 1RM</dt><dd>Hacen falta 2 cargas con la velocidad elegida (VMP o VM), con «Usar» marcado, y una MVT.</dd>
 <dt>«La recta no corta la MVT»</dt><dd>La velocidad no baja al subir la carga, o hay un dato mal escrito.</dd>
 <dt>No se descarga el archivo</dt><dd>En algunas versiones de la app de Claude no se pueden guardar archivos: abre la página en el navegador, en claude.ai.</dd>
@@ -773,6 +776,20 @@ const EX=[
 const MVT_OLD={sq_prof:0.33,prensa:0.19,domin:0.22,militar:0.19,remo_polea:0.37,jalon:0.49};
 const mvtNow=(id,m)=>MVT_OLD[id]===num(m)?fmt(exById(id)[2],2):m;
 const exById=id=>EX.find(e=>e[0]===id)||EX[0];
+// Para comparar dos pruebas, la 1RM de las dos se calcula con la misma velocidad: si no, parte del cambio sería de la velocidad y no del deportista. Es una copia (mvt0: la guardada); la prueba guardada no se toca
+const asMvt=(t,m)=>m>0&&fin(t.mvt)&&t.mvt!==m?{...t,mvt:m,mvt0:t.mvt}:t;
+// l: [{a,t}] del mismo ejercicio. Cada deportista, con la velocidad de su prueba más reciente. Entre varios, además, la publicada antigua pasa a la actual; la que alguien puso a mano se respeta
+function sameMvt(l){
+  if(new Set(l.map(o=>o.t.mvt).filter(fin)).size<2)return l;
+  const last=new Map(),key=o=>o.a||o.t;l.forEach(o=>{const p=last.get(key(o));if(!p||byDate(o.t,p)<0)last.set(key(o),o.t)});
+  return l.map(o=>{const m=last.get(key(o)).mvt;return{...o,t:asMvt(o.t,last.size>1?num(mvtNow(o.t.exId,m)):m)}});
+}
+const mvtTxt=v=>/,\d\d/.test(raw(v))?raw(v):fmt(v,2); // 0,30 y no 0,3
+// Aviso de las que se han recalculado. rows puede traer una fila por pierna: cada prueba sale una vez
+function mvtNote(rows,name){
+  const l=[...new Map(rows.filter(o=>fin(o.t.mvt0)).map(o=>[o.t.id,o])).values()];
+  return l.length?'Para poder comparar la 1RM, se ha recalculado con la misma velocidad en: '+l.map(o=>`${name(o)} (${mvtTxt(o.t.mvt)} m/s en vez de ${mvtTxt(o.t.mvt0)})`).join(', ')+'. La prueba guardada no cambia.':'';
+}
 const REF_PCT=[90,80,70,60,50,40];
 // Ejercicios cuyas referencias son de VM, porque es lo que midió el estudio: solo se comparan con un perfil en VM (menos la de la 1RM, que es la misma)
 const REF_VM=['militar','pb_sin','sq_front','dm_sumo','remo_polea','jalon'];
@@ -1479,7 +1496,7 @@ async function shareImage(){
   const t=testFromForm(),a=ath(),U=isUni(t.exId),PL=U?byLeg(t):null,LL=U?['D','I',''].filter(l=>PL[l]):[],r=U?(LL.map(l=>PL[l]).find(x=>x.ok)||summary(t)):summary(t);
   if(!r.ok){toast('Introduce al menos 2 cargas con '+tv(t)+' para compartir el resultado');return null}
   try{await Promise.all(['600 40px "Source Serif 4"','400 24px Inter','700 24px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
-  const pt=showPrev?prevTest():null,PV=U&&pt?byLeg(pt):null,pr=pt&&!U?summary(pt):null;if(pr)pr.date=fdate(pt.date);
+  const pt=showPrev?prevTest():null,PV=U&&pt?byLeg(pt):null,pr=pt&&!U?summary(pt):null,imgMvt=pt&&fin(pt.mvt0)?`, con su 1RM recalculada a ${mvtTxt(pt.mvt)} m/s`:'';if(pr)pr.date=fdate(pt.date);
   const C={ink:'#121212',mute:'#5b646b',red:'#e3120b',slate:'#2e6f8e',line:'#cfd9df',bg:'#ffffff'},SANS='Inter, system-ui, sans-serif',SERIF='"Source Serif 4", Georgia, serif';
   const W=1080,P=56,cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=W;cv.height=3000;
   g.fillStyle=C.bg;g.fillRect(0,0,W,cv.height);g.textBaseline='alphabetic';
@@ -1500,14 +1517,14 @@ async function shareImage(){
       LL.forEach((l,k)=>{const v=R[k][i][1],pv=B[k]?.[i][1];T(fin(v)?fmt(v,x[2])+x[3]:'—',px(k),y+48,`700 ${i<2?36:30}px ${SANS}`,LC[l],'right');if(fin(pv))T(`Antes ${fmt(pv,x[2])}`+(fin(v)?` (${dif(v,pv,x[2])})`:''),px(k),y+80,`600 21px ${SANS}`,C.ink,'right')});
       const s=both?asym(R[0][i][1],R[1][i][1]):null;if(s){T(s.pc<.05?'Iguales':fmt(s.pc,1)+' %',W-P,y+(s.pc<.05?48:38),`700 28px ${SANS}`,C.ink,'right');if(s.pc>=.05)T('más la '+LEG[s.leg].toLowerCase(),W-P,y+62,`400 20px ${SANS}`,C.mute,'right')}
       y+=rh});y+=14;
-    if(PV&&LL.some(l=>PV[l])){T('Comparado con la prueba del '+fdate(pt.date),P,y+22,`400 23px ${SANS}`,C.mute);y+=44}
+    if(PV&&LL.some(l=>PV[l])){T('Comparado con la prueba del '+fdate(pt.date)+imgMvt,P,y+22,`400 23px ${SANS}`,C.mute);y+=44}
   }else{
   const K=[[r.real?'1RM levantada':'1RM estimada',r.rm,O?pr.rm:NaN,1,' kg',C.red],['1RM / peso corporal',r.rm/bw,O?pr.rm/pb:NaN,2,' kg/kg',C.red],['Potencia máxima',r.Pmax,pr?pr.Pmax:NaN,0,' W',C.slate],['Potencia / peso corporal',r.Pmax/bw,pr?pr.Pmax/pb:NaN,2,' W/kg',C.slate]];
   K.forEach(([n,v,pv,d,u,col],i)=>{const x=P+(i%2)*(cw+32),yy=y+Math.floor(i/2)*150;
     g.fillStyle=C.line;g.fillRect(x,yy,cw,2);T(fin(v)?fmt(v,d)+u:'—',x,yy+62,`700 50px ${SANS}`,col);T(n,x,yy+96,`400 25px ${SANS}`,C.mute);
     if(pr)T(fin(pv)?`Antes ${fmt(pv,d)}${fin(v)?' · '+dif(v,pv,d):''}`:'Antes —',x,yy+128,`600 24px ${SANS}`)});
   y+=2*150+6;
-  if(pr){T('Comparado con la prueba del '+pr.date,P,y+22,`400 23px ${SANS}`,C.mute);y+=44}
+  if(pr){T('Comparado con la prueba del '+pr.date+imgMvt,P,y+22,`400 23px ${SANS}`,C.mute);y+=44}
   }
   // gráfica
   if(U)LL.filter(l=>PL[l].ok).forEach(l=>{disc(l,P+9,y+27);T(eqText(PL[l])+' · R² = '+fmt(PL[l].r2,4),P+32,y+36,`600 29px ${SERIF}`);y+=46});
@@ -1563,7 +1580,7 @@ function update(){
   if(pt){
     const s=summary(pt);
     $('prevBtn').textContent=showPrev?'Ocultar prueba anterior':'Mostrar prueba anterior';$('prevBtn').setAttribute('aria-pressed',showPrev);
-    $('prevInfo').textContent=`Anterior: ${fdate(pt.date)} · 1RM ${rmTxt(s)} · R² ${s.ok?fmt(s.r2,3):'—'}`;
+    $('prevInfo').textContent=`Anterior: ${fdate(pt.date)} · 1RM ${rmTxt(s)} · R² ${s.ok?fmt(s.r2,3):'—'}${prevMvt(pt)}`;
     if(showPrev){pr=s;pr.date=fdate(pt.date)}
   }
   const O=x=>x&&x.ok,bw=num($('bw').value)>0?num($('bw').value):wAt(ath(),$('date').value||today())??NaN,hasBw=fin(bw),pbw=pt?bwOf(ath(),pt):NaN,noBw=hasBw?'':' · añade el peso corporal';
@@ -1603,7 +1620,7 @@ function updateLegs(){
   const pt=prevTest(),Q=pt?byLeg(pt):null,pr=Q&&showPrev&&legs.some(l=>Q[l])?Q:null;
   $('prevBar').hidden=!pt;
   if(pt){$('prevBtn').textContent=showPrev?'Ocultar prueba anterior':'Mostrar prueba anterior';$('prevBtn').setAttribute('aria-pressed',showPrev);
-    $('prevInfo').textContent=`Anterior: ${fdate(pt.date)} · 1RM ${rmText(pt)}`+(Q['']&&!P['']?' (sin pierna indicada)':'')}
+    $('prevInfo').textContent=`Anterior: ${fdate(pt.date)} · 1RM ${rmText(pt)}`+(Q['']&&!P['']?' (sin pierna indicada)':'')+prevMvt(pt)}
   const bw=num($('bw').value)>0?num($('bw').value):wAt(a,$('date').value||today())??NaN,pbw=pt?bwOf(a,pt):NaN;
   bwHint();
   const R=legs.map(l=>legRows(P[l],bw)),B=legs.map(l=>pr?legRows(pr[l],pbw):null),both=P.D&&P.I;
@@ -1642,12 +1659,14 @@ function renderPct(r,pr){
 
 /* ---------- prueba anterior ---------- */
 let showPrev=true;
+const prevMvt=t=>fin(t.mvt0)?` · 1RM recalculada con ${mvtTxt(t.mvt)} m/s, como la de ahora (se guardó con ${mvtTxt(t.mvt0)})`:'';
 function prevTest(){
   const a=ath();if(!a)return null;
   const e=exById($('exSel').value),key=e[0]==='custom'?'custom:'+($('exCustom').value.trim()||'Ejercicio personalizado'):e[0];
   const vt=$('vtype').value,d=$('date').value||today();
-  return (a.tests||[]).filter(t=>t.id!==curTest&&exKey(t)===key&&tv(t)===vt&&(t.date||'')<=d)
-    .sort((x,y)=>(y.date||'').localeCompare(x.date||'')||y.saved-x.saved)[0]||null;
+  const p=(a.tests||[]).filter(t=>t.id!==curTest&&exKey(t)===key&&tv(t)===vt&&(t.date||'')<=d)
+    .sort((x,y)=>(y.date||'').localeCompare(x.date||'')||y.saved-x.saved)[0];
+  return p?asMvt(p,num($('mvt').value)):null;
 }
 
 /* ---------- deportistas y pruebas ---------- */
@@ -1859,7 +1878,7 @@ const hasSer=(l,aid,tid)=>l.some(s=>s.a===aid&&s.t===tid);
 function toggleSer(aid,tid){const l=getSeries(),i=l.findIndex(s=>s.a===aid&&s.t===tid);if(i>=0)l.splice(i,1);else l.push({a:aid,t:tid});setSeries(l);renderCmp()}
 const teamColor=a=>{const t=allTeams().find(t=>inTeam(a,t));return t?gCol(t):'#9aa5ab'};
 function cmpRows(){
-  return getSeries().flatMap((s,i)=>{const a=athletes.find(x=>x.id===s.a),t=a.tests.find(x=>x.id===s.t),bw=bwOf(a,t);
+  return sameMvt(getSeries().map(s=>{const a=athletes.find(x=>x.id===s.a);return{a,t:a.tests.find(x=>x.id===s.t)}})).flatMap(({a,t},i)=>{const bw=bwOf(a,t);
     return profs(t).map(({leg,r})=>({i,a,t,r,bw,leg,color:$('cmpC').value==='g'?teamColor(a):PAL[i%PAL.length],label:nameOf(a)+(leg?' '+legAb(leg).toLowerCase():'')+' · '+fdS(t.date),
       m:{rel:r.ok?r.rm/bw:NaN,prel:r.Pmax/bw,rm:r.ok?r.rm:NaN,Pmax:r.Pmax,V0:r.ok?r.V0:NaN,L0:r.ok?r.L0:NaN,slope:r.ok?r.lv.slope:NaN,r2:r.ok?r.r2:NaN,Lp:r.Lp,LpPct:r.ok&&fin(r.Lp)?r.Lp*100/r.rm:NaN,rom:r.rom}}))});
 }
@@ -1891,6 +1910,7 @@ function renderCmp(){
   $('cmpEmpty').textContent=athletes.some(a=>(a.tests||[]).some(t=>exKey(t)===$('cmpEx').value))?`No hay pruebas de este ejercicio con ${$('cmpV').value}. Prueba con ${other} en «Velocidad del perfil».`:'Guarda pruebas de al menos un deportista para compararlas.';
   $('cmpEmpty').hidden=any;$('cmpMain').hidden=!rows.length;$('cmpClear').disabled=!rows.length;
   const sel=rows,nb=[...new Set(rows.filter(o=>!fin(o.bw)).map(o=>nameOf(o.a)))];
+  const mv=mvtNote(rows,o=>nameOf(o.a)+' · '+fdS(o.t.date));$('cmpMvt').hidden=!mv;$('cmpMvt').textContent=mv;
   const poor=rows.filter(o=>o.r.warn.length);
   $('cmpWarn').hidden=!poor.length;$('cmpWarn').innerHTML=poor.length?poor.map(o=>`<p><b>${warnTit(o.r)}</b> · ${esc(o.label)}: ${esc(warnTxt(o.r))}.</p>`).join(''):'';
   $('cmpLegs').hidden=!rows.some(o=>o.leg==='I');$('cmpNoBw').hidden=!nb.length;$('cmpNoBw').textContent=nb.length?'Sin peso corporal: '+nb.join(', ')+'. Añádelo en su perfil para poder comparar su 1RM y su potencia relativas.':'';
@@ -2134,7 +2154,7 @@ function renderF(force){
   $('fInfo').textContent='Los cambios se guardan solos.';
   // resultados: la última prueba de cada ejercicio, con el cambio frente a la anterior
   const m=new Map();(a.tests||[]).slice().sort(byDate).forEach(t=>{const k=exKey(t)+'|'+tv(t);m.set(k,[...(m.get(k)||[]),t])});
-  $('fRes').innerHTML=m.size?[...m.values()].map(l=>{const t=l[0],bw=bwOf(a,t),old=l[1]?byLeg(l[1]):{},P=profs(t),one=({leg,r})=>{const p=old[leg],d=r.ok&&p?.ok?r.rm-p.rm:NaN;return(leg?legAb(leg)+' ':'')+(r.ok?`1RM ${rmTxt(r)}${fin(bw)?` · ${fmt(r.rm/bw,2)} kg/kg`:''}${fin(d)?` · ${d>0?'+':''}${fmt(d,1)} kg`:''}`:'Sin 1RM calculable')};
+  $('fRes').innerHTML=m.size?[...m.values()].map(l=>{const t=l[0],bw=bwOf(a,t),old=l[1]?byLeg(asMvt(l[1],t.mvt)):{},P=profs(t),one=({leg,r})=>{const p=old[leg],d=r.ok&&p?.ok?r.rm-p.rm:NaN;return(leg?legAb(leg)+' ':'')+(r.ok?`1RM ${rmTxt(r)}${fin(bw)?` · ${fmt(r.rm/bw,2)} kg/kg`:''}${fin(d)?` · ${d>0?'+':''}${fmt(d,1)} kg`:''}`:'Sin 1RM calculable')};
     return`<button type="button" data-ft="${esc(t.id)}"><b>${esc(t.exName)}</b><small>${fdate(t.date)} · ${tv(t)} · ${l.length===1?'1 prueba':l.length+' pruebas'}</small>${P.map(o=>`<span>${one(o)}</span>`).join('')||'<span>Sin 1RM calculable</span>'}</button>`}).join(''):'<p class="hint">Aún no tiene pruebas guardadas.</p>';
   // peso
   const l=pLog(a);$('fPesoG').innerHTML=l.length>1?pesoSvg(l):'';
@@ -2658,7 +2678,7 @@ function xGroups(l){
   return[...m.values()].map(g=>({...g,n:new Set(g.items.map(o=>o.a?.id)).size})).sort((x,y)=>y.n-x.n||x.name.localeCompare(y.name,'es'));
 }
 // Una fila por prueba y pierna, con sus resultados
-const xRows=items=>items.flatMap(({a,t},i)=>{const bw=bwOf(a,t);return profs(t).map(({leg,r})=>({i,a,t,leg,r,bw,color:PAL[i%PAL.length],m:metricsOf(r,bw)}))});
+const xRows=items=>sameMvt(items).flatMap(({a,t},i)=>{const bw=bwOf(a,t);return profs(t).map(({leg,r})=>({i,a,t,leg,r,bw,color:PAL[i%PAL.length],m:metricsOf(r,bw)}))});
 // Lo que se compara entre deportistas en cada ejercicio: hacen falta dos. all: todas las pruebas o solo la última de cada uno
 function xCompare(l,all){
   return xGroups(all?l:xLatest(l)).filter(g=>g.n>1).map(g=>{const rows=xRows(g.items);
@@ -2717,7 +2737,7 @@ async function reportPdf(l,opt){
         const sg=(x,d)=>{const r=fin(x)?+x.toFixed(d)+0:x;return(r>0?'+':'')+fmt(r,d)},df=(k,d)=>sg(q.m[k]-p.m[k],d);body.push(['Cambio'+(leg?' '+legAb(leg).toLowerCase():''),sg(q.bw-p.bw,1),...RMET.map(([k,,d])=>df(k,d))]);
         const pc=k=>{const x=(q.m[k]/p.m[k]-1)*100;return fin(x)?sg(x,1)+' %':'—'};body.push(['Cambio (%)'+(leg?' '+legAb(leg).toLowerCase():''),'',...RMET.map(([k])=>k==='r2'?'':pc(k))])});
       table([['Fecha',95],['Peso (kg)',46,'r'],...RMET.map(([,n])=>[n,(CW-141)/7,'r'])],body,{foot:nf});
-      y+=3;para((nf?'Cambio: de la primera a la última prueba. ':'')+(rows.some(o=>rmBad(o.r))?STAR:''),{z:7.5,c:PC.mute});y+=14;
+      y+=3;para([nf?'Cambio: de la primera a la última prueba.':'',mvtNote(rows,o=>fdate(o.t.date)),rows.some(o=>rmBad(o.r))?STAR:''].filter(Boolean).join(' '),{z:7.5,c:PC.mute});y+=14;
     }
     /* cada prueba */
     for(const {its} of gs){
@@ -2778,7 +2798,7 @@ async function reportPdf(l,opt){
     const body=g.rows.slice().sort((p,q)=>byName({name:xName(p.a)},{name:xName(q.a)})||byDate(p.t,q.t)||0).map(o=>[{s:xName(o.a)+legT(o),dot:few?o.color:null},fdate(o.t.date),fmt(o.bw,1),{s:rmStar(o),b:true},...RMET.slice(1).map(([k,,d])=>val(o.m[k],d))]);
     g.stats.forEach(s=>[['Media','mean'],['DE','sd']].forEach(([n,q])=>body.push([n+(s.leg?' '+LEG[s.leg].toLowerCase():''),'','',...RMET.map(([k,,d])=>k==='r2'?'':fmt(s[k][q],d))])));
     table([['Deportista',nw],['Fecha',50],['Peso (kg)',36,'r'],...RMET.map(([,n])=>[n,(CW-86-nw)/7,'r'])],body,{z:7.5,foot:g.stats.length*2});
-    y+=3;para('DE: desviación estándar. '+(g.rows.some(o=>rmBad(o.r))?STAR+' ':''),{z:7.5,c:PC.mute});
+    y+=3;para(['DE: desviación estándar.',mvtNote(g.rows,o=>xName(o.a)+' · '+fdate(o.t.date)),g.rows.some(o=>rmBad(o.r))?STAR:''].filter(Boolean).join(' '),{z:7.5,c:PC.mute});
   }
   /* índice y pies */
   if(yIdx){D.on(0);y=yIdx;let q=0;const hd=()=>{D.rect(M,y,CW,18,PC.ink);T('Contenido',M+4,y+12.5,{b:true,c:'#ffffff'});T('Página',R-4,y+12.5,{b:true,c:'#ffffff',al:'r'});y+=20};hd();
