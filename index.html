@@ -63,7 +63,7 @@ button.sm{min-height:36px;padding:4px 12px;font-size:14px;font-weight:600}
 </style>
 <header><div class="wrap">
   <div><span class="tag">VBT</span><h1>Perfil carga-velocidad</h1></div>
-  <div class="hdR"><div id="status"></div><button id="fileBtn" class="sm pri" hidden></button><button id="instBtn" class="sm" hidden>Instalar aplicación</button><button id="demoBtn" class="sm">Probar con datos de ejemplo</button></div>
+  <div class="hdR"><div id="status"></div><button id="fileBtn" class="sm pri" hidden></button><button id="instBtn" class="sm" hidden>Instalar aplicación</button><button id="demoBtn" class="sm">Probar con datos de ejemplo</button><button id="ayBtn" class="sm" hidden>Ayuda</button></div>
   <nav class="tabs" role="tablist">
     <button role="tab" id="tabP" aria-selected="true" data-view="prueba">Evaluación</button>
     <button role="tab" id="tabH" aria-selected="false" data-view="historial">Historial</button>
@@ -591,6 +591,26 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
   </div>
   <div class="shF"><p class="hint" id="shInfo" role="status"></p><button class="pri" id="shDo">Descargar CSV</button></div>
 </dialog>
+<style>
+#ayBtn[hidden]{display:none}
+.ayM{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px}
+.ayM p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}.ayM small{display:block;color:var(--mute);font-size:13px}
+.ayM .r{border-left:3px solid var(--slate);padding-left:10px}
+.ayM .rowbtns{margin-top:4px}
+</style>
+<dialog class="sh" id="ayBox" aria-labelledby="ayT" tabindex="-1">
+  <div class="shT"><h2 id="ayT">Ayuda</h2><button class="x" id="ayX" aria-label="Cerrar">×</button></div>
+  <div class="shB">
+    <p>Cuenta qué te pasa o qué no entiendes. Contesta Claude, un asistente automático, normalmente en un día. Si hace falta una persona, lo verá Manuel, el autor de la aplicación.</p>
+    <label for="ayK">¿Qué necesitas?</label><select id="ayK"><option value="Fallo">Algo no funciona</option><option value="Duda">Tengo una duda</option><option value="Sugerencia">Quiero proponer algo</option></select>
+    <label for="ayTx">Mensaje</label><textarea id="ayTx" rows="6" maxlength="3000" placeholder="Ej. Al pulsar Guardar prueba no pasa nada. Antes había cambiado la fecha."></textarea>
+    <p class="hint">No escribas nombres ni datos de tus deportistas. Tampoco se envían solos: con tu mensaje solo van <span id="ayEnv"></span>.</p>
+    <p class="hint onlyApp"><a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Privacidad</a></p>
+    <div class="er" id="ayErr" role="alert"></div>
+    <div class="rowbtns"><button class="pri" id="ayGo">Enviar</button></div>
+    <div id="ayL" aria-live="polite"></div>
+  </div>
+</dialog>
 <dialog class="pop" id="iBox" aria-labelledby="iT"><h2 id="iT">¿Son las mismas personas?</h2>
   <p class="hint" style="margin:0">En tu aplicación ya hay fichas con estos nombres. Di dónde van las pruebas del archivo: no se junta nada sin que lo confirmes.</p>
   <div id="iMap"></div><div class="er" id="iErr" role="alert"></div>
@@ -749,6 +769,12 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <li>Una prueba que borraste vuelve si está en el archivo.</li>
 <li>Son copias separadas: lo que cambie después una persona no le llega a la otra.</li></ul>
 <div class="rowbtns"><button id="gBk">Descargar los datos en un CSV</button></div></div></details>
+  <details id="gAyu"><summary>Pedir ayuda o avisar de un fallo</summary><div><p>Pulsa <b>Ayuda</b>, arriba. Sirve para avisar de algo que no funciona, preguntar una duda o proponer una mejora.</p>
+<ul><li><b>Quién contesta:</b> Claude, un asistente automático de inteligencia artificial, normalmente en un día. Si hace falta una persona, lo ve Manuel, el autor de la aplicación.</li>
+<li><b>Dónde sale la respuesta:</b> en el mismo sitio, en <b>Ayuda › Tus mensajes</b>, en el dispositivo desde el que escribiste. El botón avisa cuando hay una nueva.</li>
+<li><b>Qué se envía:</b> lo que escribas, el nombre y la versión de la aplicación, el tipo de navegador y, si ha habido un error, en qué línea del programa. Nunca tus deportistas ni sus pruebas.</li>
+<li><b>Qué ayuda a resolverlo:</b> di qué botón pulsaste, qué esperabas y qué pasó. No escribas nombres de deportistas.</li>
+<li><b>Sin internet:</b> el mensaje se guarda y se envía solo cuando vuelve la conexión.</li></ul></div></details>
   <details><summary>Si algo no va</summary><div><dl><dt>No sale la 1RM</dt><dd>Hacen falta al menos 2 pesos con su velocidad y con «Usar» marcado. Comprueba que has escrito la velocidad en la columna que elegiste, VMP o VM, y que la casilla de la MVT no está vacía.</dd>
 <dt>«La recta no corta la MVT»</dt><dd>Los números dicen que con más peso la barra sube igual o más rápido, y eso no puede ser. Busca un dato mal escrito.</dd>
 <dt>«Todavía sube: añade más carga»</dt><dd>Con los pesos que has escrito, la potencia media todavía no baja, así que no se sabe cuál es la más alta. Añade un peso mayor.</dd>
@@ -3164,6 +3190,79 @@ $('shareBtn').onclick=async()=>{syncSlot();shot=await shareImage();if(!shot)retu
 $('shGo').onclick=async()=>{try{await navigator.share({files:[shot.file]});$('shBox').close()}catch(e){if(e?.name!=='AbortError')toast('No se ha podido compartir. Prueba con «Descargar».',5000)}};
 $('shDown').onclick=()=>{$('shBox').close();saveFile(shot.name,shot.blob)};$('shNo').onclick=()=>$('shBox').close();
 addEventListener('beforeunload',e=>{if(!APP&&!inClaude&&!demo&&file.dirty()&&athletes.length)e.preventDefault()});
+/* ---------- ayuda: mensajes al buzón y sus respuestas ---------- */
+// Este bloque es el mismo en VBT Perfil y en Performance Lab: si cambia en una, llévalo a la otra
+const AY_URL='https://script.google.com/macros/s/AKfycbxnzhE_RZVgEbtxfUld3jTDt7SGSjqLTZxKrN6hATXSUfH1l9Ul0zkAPK10qe7Y3LMTXA/exec'; // dirección del buzón (ayuda/Codigo.gs de performance-lab-app). Si se deja vacía, el botón no sale
+const AY_APP='VBT Perfil';
+const AY_KEY='vbt_ayuda',AY_VER=/^vbt-/;
+const ayWho={Claude:'Claude, respuesta automática',Manuel:'Manuel, autor de la aplicación'};
+const ayId=()=>'c'+[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+// Cada conversación: {id, tipo, seen: respuestas ya leídas, ms: [{i, at, w: '' si es del usuario, x, ok: enviado}]}
+const ayRead=t=>{try{const l=JSON.parse(t||'[]');return Array.isArray(l)?l.filter(c=>c&&c.id&&Array.isArray(c.ms)):[]}catch(e){return[]}};
+const ayLoad=()=>ayRead(ls.get(AY_KEY)),aySave=l=>ls.set(AY_KEY,JSON.stringify(l));
+const ayNew=l=>l.reduce((s,c)=>s+Math.max(0,c.ms.filter(m=>m.w).length-(c.seen||0)),0);
+// Lo que sale del dispositivo. No añadas aquí nada de los deportistas ni de sus pruebas
+const ayPay=(c,m,env)=>({a:'msg',c:c.id,m:m.i,app:AY_APP,v:env.v,dev:env.dev,err:env.err,tipo:c.tipo,x:m.x});
+// Añade las respuestas que falten, sin repetir las que ya estaban
+function ayMerge(l,t){
+  l.forEach(c=>(Array.isArray(t?.[c.id])?t[c.id]:[]).forEach(r=>{if(Object.hasOwn(ayWho,r.w)&&r.x&&!c.ms.some(m=>m.i===r.i))c.ms.push({i:r.i,at:r.at,w:r.w,x:String(r.x),ok:true})}));
+  return l;
+}
+// Del último error solo se guarda qué clase es y en qué línea: el texto podría llevar datos
+let ayFail='',ayBusy=null;
+const ayTrace=(e,at)=>{ayFail=((e?.name||'Error')+' '+(at||/:(\d+:\d+)\)?\s*$/m.exec(e?.stack||'')?.[1]||'')).trim().slice(0,80)};
+addEventListener('error',e=>ayTrace(e.error,e.lineno+':'+e.colno));addEventListener('unhandledrejection',e=>ayTrace(e.reason));
+async function ayEnv(){let v='';try{v=(await caches.keys()).filter(k=>AY_VER.test(k)).join(' ')}catch(e){}return{v,dev:navigator.userAgent,err:ayFail}}
+async function ayPost(d){const r=await fetch(AY_URL,{method:'POST',body:JSON.stringify(d),signal:AbortSignal.timeout(30000)});return r.json()}
+// Envía lo pendiente y recoge las respuestas. Si no hay conexión, se queda guardado para la próxima vez
+const aySync=()=>ayBusy||=(async()=>{
+  let bad='';
+  try{
+    const env=await ayEnv();
+    for(const c of ayLoad())for(const m of c.ms.filter(m=>!m.ok)){
+      const r=await ayPost(ayPay(c,m,env));
+      if(r.ok){const l=ayLoad(),x=l.find(y=>y.id===c.id)?.ms.find(y=>y.i===m.i);if(x){x.ok=true;aySave(l)}}
+      else bad=r.por==='tope'?'Esta conversación es muy larga. Empieza otra con un mensaje nuevo.':'El buzón no puede recibirlo ahora. Se volverá a intentar cuando abras la aplicación.';
+    }
+    const ids=ayLoad().filter(c=>c.ms.some(m=>m.ok)).slice(-20).map(c=>c.id);
+    if(ids.length){const r=await ayPost({a:'get',ids});if(r.ok)aySave(ayMerge(ayLoad(),r.t))}
+  }catch(e){bad='No hay conexión con el buzón. Tu mensaje está guardado aquí y se enviará cuando vuelva.'}
+  ayBusy=null;ayPaint();return bad;
+})();
+function ayPaint(){
+  const l=ayLoad(),open=$('ayBox').open;
+  if(open&&ayNew(l)){l.forEach(c=>c.seen=c.ms.filter(m=>m.w).length);aySave(l)}
+  const n=ayNew(l),old=$('ayL').querySelector('textarea'),keep=old&&[old.dataset.c,old.value,old===document.activeElement];
+  $('ayBtn').textContent=n?`Ayuda · ${n===1?'1 respuesta':n+' respuestas'}`:'Ayuda';$('ayBtn').classList.toggle('pri',!!n);
+  if(!open)return;
+  $('ayL').innerHTML=l.length?'<h3 style="margin:24px 0 0">Tus mensajes</h3>'+[...l].reverse().map(c=>`<div class="ayM">${c.ms.map(m=>`<div${m.w?' class="r"':''}><small>${m.w?ayWho[m.w]:'Tú'} · ${esc(ayDay(m.at))}${m.ok?'':' · sin enviar todavía'}</small><p>${esc(m.x)}</p></div>`).join('')}<div class="ayR"></div><div class="rowbtns">${c.ms.some(m=>m.w)?`<button class="sm" data-ayr="${esc(c.id)}">Responder</button>`:''}<button class="sm" data-ayd="${esc(c.id)}">Quitar de aquí</button></div></div>`).join(''):'';
+  if(keep){const t=ayReply(keep[0],keep[1]);if(keep[2])t?.focus()}
+}
+const ayDay=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+function ayReply(id,tx=''){
+  const b=$('ayL').querySelector(`[data-ayr="${id}"]`);if(!b)return;$('ayL').querySelectorAll('.ayR').forEach(x=>x.innerHTML='');
+  const r=b.closest('.ayM').querySelector('.ayR');r.innerHTML=`<textarea rows="4" maxlength="3000" aria-label="Tu respuesta" data-c="${esc(id)}"></textarea><div class="rowbtns" style="margin-bottom:8px"><button class="pri sm" data-ays="${esc(id)}">Enviar respuesta</button></div>`;
+  const t=r.querySelector('textarea');t.value=tx;return t;
+}
+async function aySend(c,x){
+  const l=ayLoad(),m={i:ayId(),at:new Date().toISOString(),w:'',x,ok:false},o=l.find(y=>y.id===c);
+  if(o)o.ms.push(m);else l.push({id:ayId(),tipo:c,seen:0,ms:[m]});
+  if(!aySave(l)){$('ayErr').textContent='Este navegador no deja guardar el mensaje. Prueba en otro navegador.';return false}
+  $('ayErr').textContent='';ayPaint();if(ayBusy)await ayBusy;const bad=await aySync();
+  if(bad)$('ayErr').textContent=bad;else toast('Mensaje enviado. La respuesta saldrá aquí, en Ayuda.',5000);
+  return true;
+}
+$('ayBtn').hidden=!AY_URL||inClaude;
+$('ayBtn').onclick=()=>{$('ayEnv').textContent='el nombre y la versión de la aplicación'+(ayFail?`, el tipo de navegador y el último error (${ayFail})`:' y el tipo de navegador');$('ayErr').textContent='';$('ayBox').showModal();$('ayBox').scrollTop=0;$('ayBox').focus();ayPaint();if(ayLoad().length)aySync()};
+$('ayX').onclick=()=>$('ayBox').close();$('ayBox').addEventListener('click',e=>{if(e.target===$('ayBox'))$('ayBox').close()});
+$('ayGo').onclick=async()=>{const x=$('ayTx').value.trim();if(!x){$('ayErr').textContent='Escribe el mensaje.';$('ayTx').focus();return}
+  $('ayGo').disabled=true;$('ayTx').value='';if(!await aySend($('ayK').value,x))$('ayTx').value=x;$('ayGo').disabled=false};
+$('ayL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ayr)ayReply(b.dataset.ayr)?.focus();
+  else if(b.dataset.ayd)confirmBtn(b,'¿Quitar? Toca otra vez',()=>{aySave(ayLoad().filter(c=>c.id!==b.dataset.ayd));ayPaint()});
+  else if(b.dataset.ays){const t=b.closest('.ayR').querySelector('textarea'),x=t.value.trim();if(!x){t.focus();return}b.closest('.ayR').innerHTML='';aySend(b.dataset.ays,x)}});
+if(!$('ayBtn').hidden){ayPaint();if(ayLoad().length)setTimeout(aySync,3000);addEventListener('online',()=>{if(ayLoad().some(c=>c.ms.some(m=>!m.ok)))aySync()})}
+
 // Une una copia con lo que ya hay, sin duplicar ni borrar nada:
 // - deportista: el mismo si coincide el identificador o, si no, el nombre, siempre que no haya varios con ese nombre
 // - prueba: la misma si coincide el identificador (queda la versión más reciente) o si todo su contenido es igual

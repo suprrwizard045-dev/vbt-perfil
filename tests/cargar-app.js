@@ -7,7 +7,7 @@ const lineas = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
 
 // Lo que se prueba. Las funciones y constantes que estas necesiten se añaden solas
 const PROBADAS = ['compute', 'absorb', 'twins', 'joinAth', 'setApart', 'nameOf', 'getSeries', 'sigOf', 'isSaved', 'mergeCopy',
-  'slotFromTest', 'testFromState', 'later', 'setPeso', 'fdate', 'pctRows', 'refV',
+  'slotFromTest', 'testFromState', 'later', 'setPeso', 'fdate', 'pctRows', 'refV', 'ayPay', 'ayRead', 'ayNew', 'ayMerge',
   'xKey', 'csvText', 'isCsv', 'readCsv', 'csvAsk', 'csvMap', 'shText', 'shOf', 'shPick', 'shAll', 'shS', 'testKey', 'xCompare', 'xRows', 'sameMvt', 'asMvt', 'mvtNote', 'meanSd', 'fmt', 'pdfDoc', 'pdfWrap', 'pdfWidth', 'pdfCodes', 'reportPdf'];
 
 // Memoria de la aplicación y piezas que en la página dependen de los desplegables de «Comparar»
