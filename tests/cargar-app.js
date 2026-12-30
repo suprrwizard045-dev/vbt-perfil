@@ -8,7 +8,7 @@ const lineas = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
 // Lo que se prueba. Las funciones y constantes que estas necesiten se añaden solas
 const PROBADAS = ['compute', 'absorb', 'twins', 'joinAth', 'setApart', 'nameOf', 'getSeries', 'sigOf', 'isSaved', 'mergeCopy',
   'slotFromTest', 'testFromState', 'later', 'setPeso', 'fdate', 'pctRows', 'refV',
-  'xKey', 'csvText', 'isCsv', 'readCsv', 'csvAsk', 'csvMap', 'testKey', 'xCompare', 'meanSd', 'fmt', 'pdfDoc', 'pdfWrap', 'pdfWidth', 'pdfCodes', 'reportPdf'];
+  'xKey', 'csvText', 'isCsv', 'readCsv', 'csvAsk', 'csvMap', 'testKey', 'xCompare', 'xRows', 'sameMvt', 'asMvt', 'mvtNote', 'meanSd', 'fmt', 'pdfDoc', 'pdfWrap', 'pdfWidth', 'pdfCodes', 'reportPdf'];
 
 // Memoria de la aplicación y piezas que en la página dependen de los desplegables de «Comparar»
 // (aquí, una sola comparación con todas las pruebas) o que guardan los datos (aquí, solo en memoria)
@@ -75,7 +75,7 @@ const nuevaApp = (estado = {}) => crear(structuredClone(estado));
 
 // La pantalla de evaluación, con un formulario de mentira: los campos son objetos sueltos y no se dibuja nada.
 // Escribir en un campo es cambiar su «value»; las cargas se escriben con «escribir»
-const EVALUACION = ['saveAll', 'setAth', 'newTest', 'openFicha', 'createNew', 'activate', 'addAthletes', 'dropSlots', 'loadSession', 'showSlot', 'syncSlot', 'slotFromTest'];
+const EVALUACION = ['prevTest', 'prevMvt', 'summary', 'saveAll', 'setAth', 'newTest', 'openFicha', 'createNew', 'activate', 'addAthletes', 'dropSlots', 'loadSession', 'showSlot', 'syncSlot', 'slotFromTest'];
 const DIBUJO = ['renderAthletes', 'renderRows', 'renderHist', 'renderPicker', 'renderF', 'renderDList', 'fSave', 'fFlush', 'redoD', 'fixLegs', 'exChanged', 'show', 'scrollTo'];
 const PREPARACION_EV = `
   let {athletes=[],teams=[],tlog={},dath={},gmeta={},view='prueba',dTeam=''}=estado;
