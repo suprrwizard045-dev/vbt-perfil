@@ -184,3 +184,21 @@ test('al empezar de cero desde una prueba guardada con la velocidad anterior, se
   ev3.setAth('b1');
   assert.equal(ev3.$('mvt').value, '0,35');
 });
+
+test('borrar una prueba desde Historial cierra su pestaña, pero no si tiene cambios sin guardar', async () => {
+  const t = (id, date) => ({ id, date, exId: 'sq_prof', exName: 'Sentadilla', mvt: 0.3, vtype: 'VMP', method: 'LV', notes: '', peso: null, saved: 1, rows: L1.map(([load, v]) => ({ load: String(load), v: String(v), vm: '', p: '', rom: '', inc: true })) });
+  const ev = nuevaEvaluacion(datos({ athletes: [ficha('a1', 'Ana', { tests: [t('t1', '2026-01-10'), t('t2', '2026-02-10')] })] }));
+  const [ana] = ev.estado().athletes;
+  ev.openTest(ana, ana.tests[0]);
+  await ev.delTest('a1', 't1');
+  assert.deepEqual(ana.tests.map(x => x.id), ['t2']);
+  assert.deepEqual(ana.delTests, ['t1']); // así no vuelve desde otro dispositivo
+  assert.deepEqual(cargas(ev.estado().slots.flatMap(d => d.rows)), []);
+  ev.openTest(ana, ana.tests[0]);
+  ev.escribir(L2);
+  await ev.delTest('a1', 't2');
+  const abierta = ev.estado().slots.find(d => cargas(d.rows).length);
+  assert.deepEqual(ana.tests, []);
+  assert.deepEqual(cargas(abierta.rows), L2);
+  assert.equal(abierta.curTest, null); // al guardarla será una prueba nueva
+});

@@ -242,28 +242,14 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 
 <style>
 .band{background:var(--panel);padding:26px 0}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
-@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 #pct td,#pct th{text-align:right;font-variant-numeric:tabular-nums}
 #pct td:first-child,#pct th:first-child{text-align:left}
 #pct tr.ref td{font-weight:700}
-#hist ul{list-style:none;padding:0;margin:0}
-#hist li{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
-#hist .h1{flex:1;text-align:left;border:0;padding:6px 0;font-weight:500;min-height:44px}
-#hist .h1 small{display:block;color:var(--mute);font-weight:400}
-#hist li.cur .h1{color:var(--red)}
 </style>
-<section class="band"><div class="wrap two">
+<section class="band"><div class="wrap">
   <div>
     <h2>Velocidad para cada %1RM</h2>
     <div class="scroll"><table id="pct"></table></div>
-  </div>
-  <div id="hist">
-    <h2>Pruebas guardadas<span id="savNm"></span></h2>
-    <div id="histList"></div>
-    <div class="rowbtns">
-      <button id="xlsBlank">Plantilla Excel vacía</button>
-    </div>
   </div>
 </div></section>
 </div>
@@ -278,8 +264,10 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 #hList li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
 #hList input{width:24px;height:24px;min-height:24px;flex:none;accent-color:var(--red)}
 #hList input:disabled{opacity:.3}
-#hList .hOpen{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;border-radius:0;text-align:left;padding:12px 4px;min-height:52px;font-weight:600}
+#hList .hOpen{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 12px;border:0;border-radius:0;text-align:left;padding:12px 4px;min-height:52px;font-weight:600}
 #hList .hOpen span{font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#hList .hOpen b{font-weight:600;overflow-wrap:anywhere}
+#hList .hOpen small{grid-column:1/-1;font-weight:400;color:var(--mute)}
 #hList .hOpen:hover{color:var(--red)}
 .hBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
 </style>
@@ -296,8 +284,9 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
     <div><label for="hEx">Ejercicio</label><select id="hEx"></select></div>
     <div><label for="hQ">Buscar deportista</label><input id="hQ" type="search" placeholder="Nombre…" autocomplete="off"></div>
   </div>
-  <p class="hint" style="margin:12px 0 0">Las 10 últimas evaluaciones. Toca el nombre para abrirla en Evaluación, o marca varias y pulsa «Comparar seleccionadas».</p>
+  <p class="hint" style="margin:12px 0 0">Las pruebas guardadas, de la más reciente a la más antigua. Toca una para abrirla en Evaluación, o marca varias y pulsa «Comparar seleccionadas». Con × se borra.</p>
   <ul id="hList"></ul>
+  <div class="rowbtns"><button id="hMore" hidden></button></div>
   <div class="hBar"><button class="pri" id="hCmpBtn">Comparar seleccionadas</button><button id="hSelClear">Quitar selección</button><span class="hint" id="hSelInfo"></span></div>
   <div class="rowbtns"><button class="sec" id="xpHist">Exportar pruebas</button></div>
 </section>
@@ -634,7 +623,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <p>Cada pestaña indica si está sin datos, sin guardar o guardada. «Usar este ejercicio en las pestañas vacías» copia ejercicio, MVT, velocidad y fecha a las que no tienen cargas. Si cierras la página sin guardar, las pestañas siguen ahí al volver en ese mismo navegador.</p></div></details>
   <details><summary>Comparar con la prueba anterior</summary><div><p>Si el deportista ya hizo ese ejercicio con la misma velocidad (VMP o VM), su última prueba aparece en gris en la gráfica. Debajo de cada resultado ves el valor anterior y la diferencia. Con <b>Ocultar prueba anterior</b> la quitas.</p>
 <p>Si la anterior se guardó con otra velocidad de la 1RM (MVT), aquí se recalcula con la de ahora y la página te avisa. La prueba guardada no cambia.</p>
-<p>Para ver con qué cargas y velocidades se hizo una prueba, ábrela desde «Pruebas guardadas» o desde Historial.</p></div></details>
+<p>Para ver con qué cargas y velocidades se hizo una prueba, ábrela desde Historial.</p></div></details>
   <details id="gCalD"><summary>Qué significa y cómo se calcula cada resultado</summary><div><p>Cada carga marcada con «Usar» es un punto con dos datos: los kilos (C) y la velocidad (v, en m/s, la VMP o la VM según el perfil elegido). C<sub>m</sub> y v<sub>m</sub> son sus medias y Σ es la suma de todas las cargas usadas.</p>
 <p class="ej"><b>Ejemplo que se sigue en todo el apartado:</b> 60 kg a 0,98 m/s, 80 kg a 0,76, 100 kg a 0,55 y 110 kg a 0,44, con potencias medias de 530, 549, 500 y 453 W, una MVT de 0,30 m/s y un deportista de 75 kg.</p>
 <dl><dt>Recta carga-velocidad</dt><dd>La recta que pasa más cerca de todos los puntos (regresión lineal por mínimos cuadrados). Da la carga que corresponde a cada velocidad.
@@ -658,7 +647,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <dt>1RM o perfil poco fiable</dt><dd>La página avisa en dos casos:<span class="fx">R² menor de 0,95</span><span class="fx">(carga más alta − carga más baja) / 1RM × 100 menor de 25 %</span><span class="ej">(110 − 60) / 123,0 × 100 = 40,6 %: no avisa.</span>El número se sigue mostrando, pero no lo uses para programar sin revisarlo. Si la 1RM es una carga levantada, lo poco fiable es el resto del perfil. En la sentadilla búlgara lo mira en cada pierna. Los dos límites son criterios de la aplicación, no de un estudio.</dd></dl></div></details>
   <details><summary>Velocidades de referencia de cada ejercicio</summary><div><p>La MVT que se pone sola y las velocidades (m/s) que salen en la columna «Referencia» de la tabla de %1RM. Son las publicadas en el estudio de cada fila. Un guion significa que el estudio no da esa velocidad.</p><div class="scroll"><table id="gVel"></table></div>
 <p>En la sentadilla frontal y el peso muerto sumo, el estudio da la velocidad media de cada tramo, no la de un porcentaje exacto. La aplicación calcula el punto medio entre dos tramos seguidos:</p><span class="fx">Velocidad al 90 % = (media del tramo 90-99 % + media del tramo 80-89 %) / 2</span></div></details>
-  <details><summary>Historial y comparar pruebas</summary><div><ul><li><b>Últimas evaluaciones:</b> las 10 más recientes, con filtros por grupo, ejercicio y nombre. Toca un nombre para abrir la prueba con todos sus datos.</li>
+  <details><summary>Historial y comparar pruebas</summary><div><ul><li><b>Últimas evaluaciones:</b> las pruebas guardadas, con su ejercicio, su 1RM y su R². Salen las 10 más recientes y un botón muestra las demás. Puedes filtrarlas por grupo, ejercicio y nombre. Toca una para abrirla con todos sus datos, o pulsa × para borrarla.</li>
 <li><b>Comparar:</b> marca varias en la lista o usa «+ Añadir prueba». Pueden ser de distintos deportistas o del mismo en varias fechas, siempre del mismo ejercicio y velocidad. Si se guardaron con distinta MVT, la 1RM se recalcula con la misma y debajo pone en cuáles.</li>
 <li><b>Relativo al peso:</b> la gráfica muestra la carga por kilo de peso y la potencia en W/kg. En «Eje horizontal» también puedes ver %1RM o kilos.</li>
 <li>Cada prueba usa el peso que tenía el deportista ese día. Si no se guardó, usa el del perfil. Sin peso, no se puede relativizar y la página te avisa.</li></ul></div></details>
@@ -692,7 +681,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <li><b>Mismo nombre:</b> si quien lo recibe ya tiene una ficha con ese nombre, la aplicación le pregunta si es la misma persona. No junta nada sin confirmarlo.</li>
 <li><b>Sin duplicados:</b> si se añade dos veces, las pruebas repetidas se saltan. De una prueba modificada queda la versión más reciente.</li></ul>
 <h3>Excel</h3>
-<p>Un libro sin macros, con funciones equivalentes y las fórmulas activas. Lleva las pruebas elegidas con sus cargas y velocidades, sus deportistas y sus grupos. <b>Plantilla Excel vacía</b>, en Evaluación, da el mismo libro sin datos.</p>
+<p>Un libro sin macros, con funciones equivalentes y las fórmulas activas. Lleva las pruebas elegidas con sus cargas y velocidades, sus deportistas y sus grupos.</p>
 <dl><dt>Evaluación</dt><dd>Rellena las celdas amarillas. Debajo están las cargas de la prueba anterior: copia A27:A38 y pégala como valores en A11 para repetirlas. En J6 eliges otra prueba de referencia.</dd>
 <dt>Varios a la vez</dt><dd>Un bloque por deportista, hasta 8.</dd>
 <dt>Guardar</dt><dd>Copia la fila entera y pégala en la primera fila libre de «Registro» con Pegado especial › Valores. Se guarda cada carga, no solo el resumen.</dd>
@@ -1035,7 +1024,7 @@ function refreshSlots(){
 }
 function refreshAll(){
   syncSlot();
-  if(refreshSlots())showSlot();else{renderAthletes();renderHist();update()}
+  if(refreshSlots())showSlot();else{renderAthletes();renderInfo();update()}
   renderPicker();if(view==='historial')renderH();else if(view==='deportistas'||$('aBox').open||$('tBox').open)renderD();if($('pBox').open)renderAthPick();
   twinToast();
 }
@@ -1677,7 +1666,7 @@ function renderAthletes(){
   $('athSel').innerHTML=athletes.length?(ok?'':'<option value="">— Elige deportista —</option>')+athletes.slice().sort(byName).map(a=>`<option value="${esc(a.id)}">${esc(nameOf(a))}</option>`).join(''):'<option value="">— Crea un deportista —</option>';
   $('athSel').value=ok?curAth:'';
   $('athNm').textContent=ok?nameOf(ath()):athletes.length?'Elige deportista':'Crea un deportista';$('athBtn').classList.toggle('no',!ok);
-  $('resNm').hidden=!ok;$('resNm').textContent=ok?nameOf(ath()):'';$('savNm').textContent=ok?' de '+nameOf(ath()):'';
+  $('resNm').hidden=!ok;$('resNm').textContent=ok?nameOf(ath()):'';
 }
 // Peso con el que se relativiza una prueba: el que tenía ese día o, si no se guardó, el del perfil
 const bwOf=(a,t)=>{const w=fin(t?.peso)?t.peso:wAt(a,t?.date||today());return fin(w)&&w>0?w:NaN};
@@ -1728,7 +1717,7 @@ function slotFromTest(a,t){
   if(!isUni(d.ex))while(d.rows.length<3)d.rows.push(blankRows(1)[0]);
   d.sig=sigOf(d);return d;
 }
-function showSlot(){applyDraft(slots[active]);renderAthletes();renderRows();update();renderHist()}
+function showSlot(){applyDraft(slots[active]);renderAthletes();renderRows();update();renderInfo()}
 function activate(i){if(i===active||!slots[i])return;syncSlot();active=i;showSlot()}
 function openTest(a,t){
   syncSlot();
@@ -1834,15 +1823,10 @@ async function saveAll(){
   else toast(m,6000);
   await Promise.all(writes);
 }
-function renderHist(){
+// Grupos, peso y edad, debajo del deportista elegido
+function renderInfo(){
   const a=ath();
   $('athTeams').textContent=a?[(a.teams||[]).length?(a.teams.length>1?'Grupos: ':'Grupo: ')+a.teams.join(', '):'',fin(a.peso)?fmt(a.peso,1)+' kg':'',fin(ageOf(a))?ageOf(a)+' años':''].filter(Boolean).join(' · '):'';
-  if(!a){$('histList').innerHTML=`<p class="hint">${athletes.length?'Elige un deportista para ver sus pruebas.':'Crea un deportista para guardar sus pruebas.'}</p>`;return}
-  const ts=(a.tests||[]).slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')||y.saved-x.saved);
-  if(!ts.length){$('histList').innerHTML=`<p class="hint">${esc(a.name)} aún no tiene pruebas guardadas.</p>`;return}
-  $('histList').innerHTML='<ul>'+ts.map(t=>{const r=summary(t),u=isUni(t.exId);return`<li class="${t.id===curTest?'cur':''}">
-    <button class="h1" data-open="${esc(t.id)}">${esc(t.exName)} · ${tv(t)}<small>${fdate(t.date)} · 1RM ${rmText(t)}${u?'':` · R² ${r.ok?fmt(r.r2,3):'—'}`}</small></button>
-    <button class="x" data-rm="${esc(t.id)}" aria-label="Borrar prueba">×</button></li>`}).join('')+'</ul>';
 }
 const resetBtn=b=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.orig}};
 function confirmBtn(btn,label,fn){
@@ -1850,7 +1834,7 @@ function confirmBtn(btn,label,fn){
   btn.dataset.orig=btn.textContent;btn.dataset.armed=1;btn.textContent=label;
   setTimeout(()=>resetBtn(btn),3500);
 }
-function newTest(){curTest=null;$('mvt').value=mvtNow($('exSel').value,$('mvt').value);$('notes').value='';$('bw').value='';$('date').value=today();draft.rows=blankRows();draft.leg='';fixLegs();renderRows();update();renderHist()}
+function newTest(){curTest=null;$('mvt').value=mvtNow($('exSel').value,$('mvt').value);$('notes').value='';$('bw').value='';$('date').value=today();draft.rows=blankRows();draft.leg='';fixLegs();renderRows();update();renderInfo()}
 
 /* ---------- comparar ---------- */
 const PAL=['#e3120b','#2e6f8e','#d08a00','#6a3d9a','#1b9e77','#e7298a','#7f7f7f','#8c564b','#17becf','#bcbd22'];
@@ -1973,7 +1957,7 @@ function show(v){
 const hashView=()=>{const h=location.hash.slice(1);if(h==='comparar'){hsub='comparar';return'historial'}return h in VIEWS?h:'prueba'};
 
 /* ---------- historial ---------- */
-let hsub='lista',hSel=[];
+let hsub='lista',hSel=[],hAll=false;
 function setSub(v){hsub=v;renderH()}
 function renderH(){
   $('subL').hidden=hsub!=='lista';$('subC').hidden=hsub!=='comparar';
@@ -2002,9 +1986,10 @@ function renderHList(){
   all.sort((x,y)=>byDate(x.t,y.t));
   hSel=hSel.filter(s=>selKey(s));
   const key=hSel.length?selKey(hSel[0]):null;
-  $('hList').innerHTML=all.length?all.slice(0,10).map(({a,t})=>{const k=exKey(t)+'|'+tv(t),on=hSel.some(s=>s.t===t.id&&s.a===a.id);
-    return`<li><input type="checkbox" data-ha="${esc(a.id)}" data-ht="${esc(t.id)}" ${on?'checked':''} ${key&&k!==key?'disabled':''} aria-label="Seleccionar ${esc(nameOf(a))} ${fdate(t.date)} para comparar"><button class="hOpen" data-ha="${esc(a.id)}" data-ht="${esc(t.id)}">${esc(nameOf(a))}<span>${fdate(t.date)}</span></button></li>`}).join('')
+  $('hList').innerHTML=all.length?(hAll?all:all.slice(0,10)).map(({a,t})=>{const k=exKey(t)+'|'+tv(t),r=summary(t),on=hSel.some(s=>s.t===t.id&&s.a===a.id);
+    return`<li><input type="checkbox" data-ha="${esc(a.id)}" data-ht="${esc(t.id)}" ${on?'checked':''} ${key&&k!==key?'disabled':''} aria-label="Seleccionar ${esc(nameOf(a))} ${fdate(t.date)} para comparar"><button class="hOpen" data-ha="${esc(a.id)}" data-ht="${esc(t.id)}"><b>${esc(nameOf(a))}</b><span>${fdate(t.date)}</span><small>${esc(t.exName)} · ${tv(t)} · 1RM ${rmText(t)}${isUni(t.exId)?'':` · R² ${r.ok?fmt(r.r2,3):'—'}`}</small></button><button class="x" data-ha="${esc(a.id)}" data-hrm="${esc(t.id)}" aria-label="Borrar la prueba de ${esc(nameOf(a))} del ${fdate(t.date)}">×</button></li>`}).join('')
     :`<li class="hint" style="padding:14px 0">${athletes.some(a=>(a.tests||[]).length)?'Ninguna evaluación con estos filtros.':'Aún no hay evaluaciones guardadas.'}</li>`;
+  $('hMore').hidden=all.length<=10;$('hMore').textContent=hAll?'Ver solo las 10 últimas':`Ver las ${all.length} pruebas`;
   const t0=hSel.length?athletes.find(a=>a.id===hSel[0].a).tests.find(t=>t.id===hSel[0].t):null;
   $('hCmpBtn').textContent=`Comparar seleccionadas (${hSel.length})`;$('hCmpBtn').disabled=!hSel.length;$('hSelClear').hidden=!hSel.length;
   $('hSelInfo').textContent=t0?`Solo se pueden juntar evaluaciones del mismo ejercicio y velocidad: ${t0.exName} · ${tv(t0)}.`:'';
@@ -2012,6 +1997,14 @@ function renderHList(){
 function openEval(aid,tid){
   const a=athletes.find(x=>x.id===aid),t=a?.tests?.find(x=>x.id===tid);if(!t)return;
   openTest(a,t);show('prueba');scrollTo(0,0);toast('Evaluación de '+nameOf(a)+' · '+fdate(t.date));
+}
+// Borra una prueba guardada y cierra su pestaña en Evaluación, si no tiene cambios sin guardar
+async function delTest(aid,tid){
+  const a=athletes.find(x=>x.id===aid);if(!a?.tests?.some(t=>t.id===tid))return;
+  keepPeso(a);a.tests=a.tests.filter(x=>x.id!==tid);syncPeso(a);a.delTests=[...new Set([...(a.delTests||[]),tid])];const w=store.put(a);
+  syncSlot();slots.forEach(d=>{if(d.curTest===tid){if(isSaved(d))d.gone=true;d.curTest=null}});
+  if(slots.some(d=>d.gone))dropSlots(d=>d.gone);else showSlot();
+  renderHList();toast('Prueba borrada');await w;
 }
 function compareSelected(){
   if(!hSel.length)return;
@@ -2062,7 +2055,7 @@ function setMembers(ids,t,on){
   const go=v=>{ch.map(c=>athletes.find(a=>a.id===c.id)).filter(Boolean).forEach(a=>{a.teams=(a.teams||[]).filter(x=>x!==t);if(v)a.teams.push(t);store.put(a)});redoD()};
   go(on);return{n:ch.length,undo:()=>go(!on)};
 }
-const redoD=()=>{renderD();renderHist();renderPicker()};
+const redoD=()=>{renderD();renderInfo();renderPicker()};
 
 /* lista */
 const dGrp=$('dGroup');let dTeam='',dMulti=false,dSel=new Set();const NONE='\u0001';
@@ -2130,7 +2123,7 @@ const fA=()=>fNew||athletes.find(a=>a.id===editId);
 const PROF=['name','peso','edad','nac','sexo','dep','pos','talla','nota','teams','pesos'];
 const snapA=a=>JSON.stringify(PROF.map(k=>a[k]??null));
 function fSave(now){clearTimeout(fTimer);const a=fA();if(!a||fNew)return;a.updated=later(a.updated);
-  const go=()=>{fTimer=0;if(athletes.includes(a))store.put(a);renderAthletes();renderHist();update();renderDList()};if(now)go();else fTimer=setTimeout(go,350)}
+  const go=()=>{fTimer=0;if(athletes.includes(a))store.put(a);renderAthletes();renderInfo();update();renderDList()};if(now)go();else fTimer=setTimeout(go,350)}
 const fFlush=()=>{if(fTimer)fSave(true)};
 // team: grupo en el que nace una ficha nueva (en «Deportistas y grupos», el que se está viendo). pick: al crearla, pasa a ser el deportista de la evaluación
 function openFicha(id,{team=view==='deportistas'?dTeam:'',pick=false}={}){
@@ -2937,7 +2930,7 @@ function setAth(id){
   if(ath())$('bw').value='';
   curAth=id||null;curTest=null;d.auto=false;
   if(clean){draft.rows=blankRows();draft.leg='';fixLegs();$('notes').value='';$('date').value=today();$('mvt').value=mvtNow($('exSel').value,$('mvt').value);renderRows()} // ya guardada: empieza de cero para el nuevo deportista, sin heredar una MVT antigua
-  renderAthletes();renderHist();update();renderPicker();
+  renderAthletes();renderInfo();update();renderPicker();
 }
 $('athSel').onchange=()=>setAth($('athSel').value);
 $('sTabs').addEventListener('click',e=>{
@@ -2971,14 +2964,6 @@ $('sClean').onclick=e=>{
 };
 $('prevBtn').onclick=()=>{showPrev=!showPrev;update()};
 $('saveTest').onclick=saveAll;
-$('histList').addEventListener('click',e=>{
-  const o=e.target.closest('[data-open]')?.dataset.open,rm=e.target.closest('[data-rm]'),a=ath();if(!a)return;
-  if(o){const t=a.tests.find(x=>x.id===o);if(t){openTest(a,t);toast('Prueba cargada')}}
-  if(rm)confirmBtn(rm,'¿Borrar?',async()=>{keepPeso(a);a.tests=a.tests.filter(x=>x.id!==rm.dataset.rm);syncPeso(a);a.delTests=[...new Set([...(a.delTests||[]),rm.dataset.rm])];const w=store.put(a);
-    syncSlot();slots.forEach(d=>{if(d.curTest===rm.dataset.rm){if(isSaved(d))d.gone=true;d.curTest=null}});
-    if(slots.some(d=>d.gone))dropSlots(d=>d.gone);else showSlot();
-    await w});
-});
 $('xpTest').onclick=exportEval;
 $('demoBtn').onclick=startDemo;
 $('demoExit').onclick=stopDemo;
@@ -2986,7 +2971,6 @@ $('gBk').onclick=()=>$('bkOut').click();
 $('gAll').onclick=()=>{const d=[...document.querySelectorAll('#viewG details')],o=d.some(x=>!x.open);d.forEach(x=>x.open=o);$('gAll').textContent=o?'Cerrar todos':'Abrir todos'};
 $('xpCmp').onclick=()=>openExport({sel:getSeries().map(s=>s.a+'|'+s.t),ex:$('cmpEx').value,from:'comparar'});
 $('xpHist').onclick=exportHist;
-$('xlsBlank').onclick=()=>{if(window.XLSX_B64)saveFile('Plantilla_perfil_carga_velocidad.xlsx',new Blob([b64bytes(XLSX_B64)],{type:XMIME}))};
 $('bkOut').onclick=()=>{if(demo){toast('Sal antes de la demostración: aquí los datos son inventados',5000);return}file.download()};
 $('bkEmpty').onclick=()=>saveFile('Perfil_carga-velocidad_vacio.html',new Blob([buildPage(null)],{type:'text/html'}));
 $('fileBtn').onclick=()=>APP?drive.click():file.h?file.write(true):file.can?file.link():file.download();
@@ -3067,7 +3051,11 @@ $('hsL').onclick=()=>setSub('lista');
 $('hsC').onclick=()=>setSub('comparar');
 ['hTeam','hEx'].forEach(id=>$(id).addEventListener('change',renderHList));
 $('hQ').addEventListener('input',renderHList);
-$('hList').addEventListener('click',e=>{const b=e.target.closest('.hOpen');if(b)openEval(b.dataset.ha,b.dataset.ht)});
+$('hList').addEventListener('click',e=>{
+  const b=e.target.closest('.hOpen'),rm=e.target.closest('[data-hrm]');if(b)openEval(b.dataset.ha,b.dataset.ht);
+  if(rm)confirmBtn(rm,'¿Borrar?',()=>delTest(rm.dataset.ha,rm.dataset.hrm));
+});
+$('hMore').onclick=()=>{hAll=!hAll;renderHList()};
 $('hList').addEventListener('change',e=>{const c=e.target;if(!c.dataset.ht)return;
   hSel=hSel.filter(s=>!(s.a===c.dataset.ha&&s.t===c.dataset.ht));if(c.checked)hSel.push({a:c.dataset.ha,t:c.dataset.ht});renderHList()});
 $('hCmpBtn').onclick=compareSelected;
