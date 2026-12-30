@@ -3192,7 +3192,7 @@ $('shDown').onclick=()=>{$('shBox').close();saveFile(shot.name,shot.blob)};$('sh
 addEventListener('beforeunload',e=>{if(!APP&&!inClaude&&!demo&&file.dirty()&&athletes.length)e.preventDefault()});
 /* ---------- ayuda: mensajes al buzón y sus respuestas ---------- */
 // Este bloque es el mismo en VBT Perfil y en Performance Lab: si cambia en una, llévalo a la otra
-const AY_URL=''; // dirección del buzón (ayuda/Codigo.gs de performance-lab-app). Vacía: el botón no sale
+const AY_URL='https://script.google.com/macros/s/AKfycbxnzhE_RZVgEbtxfUld3jTDt7SGSjqLTZxKrN6hATXSUfH1l9Ul0zkAPK10qe7Y3LMTXA/exec'; // dirección del buzón (ayuda/Codigo.gs de performance-lab-app). Si se deja vacía, el botón no sale
 const AY_APP='VBT Perfil';
 const AY_KEY='vbt_ayuda',AY_VER=/^vbt-/;
 const ayWho={Claude:'Claude, respuesta automática',Manuel:'Manuel, autor de la aplicación'};
