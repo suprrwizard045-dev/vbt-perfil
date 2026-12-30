@@ -8,7 +8,9 @@ Este repositorio contiene solo la aplicación, sin datos de deportistas.
 
 «Exportar» abre una ventana para elegir pruebas sueltas, de varios deportistas o de un grupo entero, y las saca en PDF, en Excel o en CSV. El CSV se añade en otro dispositivo desde Historial › «Añadir datos de otro archivo», y nunca junta dos fichas con el mismo nombre sin preguntar.
 
-El código está en `index.html`, entre las funciones de exportar, y es el mismo en VBT Perfil y en Performance Lab, igual que `tests/exportar.test.js`. Si lo cambias en una, llévalo a la otra.
+Para compartir todos los datos o llevarlos a otro dispositivo está «Descargar los datos en un CSV», en Historial: se eligen grupos, deportistas y fechas (`openShare`, `shText`), y la otra persona solo sube ese archivo en su aplicación (`readCsv`). Lleva fichas, pesos, pruebas de fuerza y saltos. La columna «Registro» dice qué es cada fila; sin ella, todas son cargas, como en el CSV de «Exportar». VBT Perfil lee el mismo archivo y avisa de que no guarda los saltos. Las notas solo van si se marcan. El color y el orden de los grupos no van.
+
+El código está en `index.html`, entre las funciones de exportar, y es el mismo en VBT Perfil y en Performance Lab, igual que `tests/exportar.test.js` y `tests/compartir.test.js`. Si lo cambias en una, llévalo a la otra.
 
 ## Pruebas automáticas
 
