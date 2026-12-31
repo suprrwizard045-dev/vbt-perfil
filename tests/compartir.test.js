@@ -113,3 +113,15 @@ test('en tu otro dispositivo manda la ficha más reciente; en la de otro profesi
   pasar(otra, txt, { a: 'z' });
   assert.deepEqual([otra.estado().athletes[0].dep, otra.estado().athletes[0].pos], ['Kárate', '-63']);
 });
+
+test('un grupo con una barra en el nombre llega entero', () => {
+  const d = datos();d.teams = ['Sub-18 | Fem', 'a\\|b'];d.athletes[1].teams = [...d.teams];
+  const app = nuevaApp(d), b = de(app, 'b');
+  assert.deepEqual(llega(app.shText(b)).athletes[0].teams, d.teams);
+  assert.deepEqual(llega(app.csvText([{ a: b[0], t: b[0].tests[0] }])).athletes[0].teams, d.teams);
+});
+
+test('las filas que no se han podido leer se cuentan para avisar', () => {
+  const app = nuevaApp(datos()), d = app.readCsv(app.shText(de(app, 'a')).replace('02/01/2026', '2 de enero'));
+  assert.equal(app.csvMap(d).bad, 1);
+});

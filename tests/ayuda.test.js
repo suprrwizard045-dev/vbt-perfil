@@ -46,3 +46,9 @@ test('la guía y la página de privacidad cuentan qué se envía y quién lo lee
   assert.match(p, /Si escribes en Ayuda/);
   assert.match(p, /Claude, un asistente de inteligencia artificial/);
 });
+
+test('un mensaje que sí ha llegado no se da por fallido porque otro antiguo no salga', () => {
+  const l = [charla([mio('viejo', false)]), charla([mio('nuevo')], { id: 'c2' })];
+  assert.equal(app.ayLeft?.(l, 'nuevo'), false);
+  assert.equal(app.ayLeft?.(l, 'viejo'), true);
+});

@@ -778,6 +778,8 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
   <details><summary>Si algo no va</summary><div><dl><dt>No sale la 1RM</dt><dd>Hacen falta al menos 2 pesos con su velocidad y con «Usar» marcado. Comprueba que has escrito la velocidad en la columna que elegiste, VMP o VM, y que la casilla de la MVT no está vacía.</dd>
 <dt>«La recta no corta la MVT»</dt><dd>Los números dicen que con más peso la barra sube igual o más rápido, y eso no puede ser. Busca un dato mal escrito.</dd>
 <dt>«Todavía sube: añade más carga»</dt><dd>Con los pesos que has escrito, la potencia media todavía no baja, así que no se sabe cuál es la más alta. Añade un peso mayor.</dd>
+<dt>«Ya baja desde la carga más ligera»</dt><dd>La potencia media más alta está por debajo del peso más ligero que has escrito. Añade uno menor.</dd>
+<dt>«No se ve un punto más alto»</dt><dd>La potencia media no sube y luego baja, como debería. Busca un dato mal escrito.</dd>
 <dt>Pone «añade el peso corporal»</dt><dd>Falta el peso de esa persona. Escríbelo en la prueba o en su ficha.</dd>
 <dt>No veo mis pruebas</dt><dd>Abre la aplicación igual que siempre: en el mismo dispositivo y el mismo navegador, o con la misma cuenta. Si estás en la demostración, sal de ella.</dd>
 <dt>No se descarga un archivo</dt><dd>Si has abierto la aplicación dentro de Claude, ábrela en el navegador, en claude.ai.</dd>
@@ -1198,6 +1200,12 @@ const warnTxt=r=>new Intl.ListFormat('es').format(r.warn.map(w=>w.short));
 const rmBad=r=>r.warn.length>0&&!r.real; // una 1RM levantada es fiable aunque la recta no lo sea
 const warnTit=r=>r.real?'Perfil poco fiable':'1RM poco fiable';
 const rmTxt=r=>r.ok?fmt(r.rm,1)+' kg'+(rmBad(r)?' (poco fiable)':''):'—';
+// Por qué no hay potencia media más alta, según cómo va la curva entre la carga más ligera y la más pesada
+function pwNote(r){
+  if(!r.qf||fin(r.Pmax))return'';
+  const l=r.pw.filter(p=>p.inc).map(p=>p.load),up=x=>2*r.qf.a*x+r.qf.b,lo=up(Math.min(...l)),hi=up(Math.max(...l));
+  return lo>=0&&hi>0?' · todavía sube: añade más carga':lo<=0&&hi<0?' · ya baja desde la carga más ligera: añade otra con menos peso':' · no se ve un punto más alto: revisa las potencias';
+}
 function compute(rows,mvt,vtype){
   const vt=vtype==='VM'?'VM':'VMP';
   const all=rows.map(r=>({load:num(r.load),v:num(vt==='VM'?r.vm:r.v),p:num(r.p),rom:num(r.rom),inc:r.inc!==false})).filter(r=>fin(r.load));
@@ -1694,7 +1702,7 @@ function update(){
     ['R²',r.ok?r.r2:NaN,O(pr)?pr.r2:NaN,4,''],
     ['Pendiente (kg·s/m)',r.ok?r.lv.slope:NaN,O(pr)?pr.lv.slope:NaN,2,''],
     ['V0 (m/s)',r.ok?r.V0:NaN,O(pr)?pr.V0:NaN,2,''],['L0 (kg)',r.ok?r.L0:NaN,O(pr)?pr.L0:NaN,1,''],
-    [r.qf&&!fin(r.Pmax)?'Pot. media más alta (W) · todavía sube: añade más carga':'Pot. media más alta (W)',r.Pmax,pr?pr.Pmax:NaN,0,''],
+    ['Pot. media más alta (W)'+pwNote(r),r.Pmax,pr?pr.Pmax:NaN,0,''],
     ['Pot. media más alta / peso corporal'+noBw,hasBw?r.Pmax/bw:NaN,pr?pr.Pmax/pbw:NaN,2,' W/kg'],
     [r.ok&&fin(r.Lp)?'Carga en pot. media más alta · '+fmt(r.Lp*100/r.rm,0)+' %1RM':'Carga en pot. media más alta',r.Lp,pr?pr.Lp:NaN,1,' kg'],
     ['ROM medio (cm)',r.rom,pr?pr.rom:NaN,1,'']
@@ -2643,7 +2651,7 @@ const csvCell=v=>{if(typeof v==='number')return fin(v)?raw(v):'';let s=String(v?
 const csvOut=(h,rows)=>'\ufeff'+[h.map(csvCell).join(';'),...rows.map(o=>h.map(k=>csvCell(o[k])).join(';'))].join('\r\n')+'\r\n';
 const csvIso=t=>t>0?new Date(t).toISOString():'';
 const csvWho=a=>({'Id deportista':a.id,'Deportista':a.name.trim()});
-const csvFicha=(a,notes,teams=a.teams||[])=>({'Sexo':CSVSX[a.sexo]||'','Fecha de nacimiento':isDate(a.nac)?fdate(a.nac):'','Edad':ageOf(a),'Talla (cm)':a.talla,'Deporte':a.dep,'Posición':a.pos,'Grupos':teams.join(' | '),'Peso actual (kg)':a.peso,...(notes?{[CSVN]:a.nota}:{})});
+const csvFicha=(a,notes,teams=a.teams||[])=>({'Sexo':CSVSX[a.sexo]||'','Fecha de nacimiento':isDate(a.nac)?fdate(a.nac):'','Edad':ageOf(a),'Talla (cm)':a.talla,'Deporte':a.dep,'Posición':a.pos,'Grupos':teams.map(t=>t.replace(/\|/g,'\\|')).join(' | '),'Peso actual (kg)':a.peso,...(notes?{[CSVN]:a.nota}:{})});
 function csvLoads(a,t,notes){
   const w=bwOf(a,t),r=rowsWithData(t.rows||[]),base={'Id prueba':t.id,'Fecha':isDate(t.date)?fdate(t.date):'','Guardada':csvIso(t.saved),'Id ejercicio':t.exId,'Ejercicio':t.exName,'Velocidad':tv(t),'MVT (m/s)':t.mvt,'Peso en la prueba (kg)':w,'Peso medido ese día':fin(w)?t.peso>0&&t.bwDay!==false?'Sí':'No':'',...(notes?{[CSVT]:t.notes}:{})};
   return(r.length?r:[{}]).map(x=>({...base,'Pierna':x.leg?LEG[x.leg]:'','Carga (kg)':num(x.load),'VMP (m/s)':num(x.v),'VM (m/s)':num(x.vm),'Potencia media (W)':num(x.p),'ROM (cm)':num(x.rom),'Usar':r.length?x.inc===false?'No':'Sí':''}));
@@ -2684,7 +2692,7 @@ function readCsv(txt){
     const s=(k,n=200)=>String(r[at.get(norm(k))]??'').replace(/^'(?=['=+\-@\t\r])/,'').trim().slice(0,n),v=k=>{const x=mnum(s(k));return fin(x)?x:null},pos=k=>v(k)>0?v(k):null,d=k=>{const x=s(k).slice(0,10);return isDate(x)?x:mdate(x)?.d||''};
     const name=s('Deportista'),kind=low(s('Registro'))||'fuerza',tid=s('Id prueba',80);if(!name||kind==='fuerza'&&!tid){bad++;return}
     const aid=s('Id deportista',80)||'csv-'+low(name);let a=m.get(aid);
-    const nac=d('Fecha de nacimiento'),f={peso:pos('Peso actual (kg)'),...(nac?{nac}:{edad:pos('Edad')}),sexo:Object.keys(CSVSX).find(k=>low(CSVSX[k])===low(s('Sexo')))||'',dep:s('Deporte'),pos:s('Posición'),talla:pos('Talla (cm)'),nota:s(CSVN,4000)},g=s('Grupos',2000).split('|').map(x=>x.trim()).filter(Boolean);
+    const nac=d('Fecha de nacimiento'),f={peso:pos('Peso actual (kg)'),...(nac?{nac}:{edad:pos('Edad')}),sexo:Object.keys(CSVSX).find(k=>low(CSVSX[k])===low(s('Sexo')))||'',dep:s('Deporte'),pos:s('Posición'),talla:pos('Talla (cm)'),nota:s(CSVN,4000)},g=s('Grupos',2000).replace(/\\\|/g,'\u0001').split('|').map(x=>x.replace(/\u0001/g,'|').trim()).filter(Boolean);
     if(!a){a={id:aid,name,...f,teams:g,tests:[]};m.set(aid,a)}
     else{Object.entries(f).forEach(([k,x])=>{if(x&&!a[k])a[k]=x});if(!a.teams.length)a.teams=g} // por si alguien ha ordenado las filas y la de la ficha ya no es la primera
     const day=d('Fecha'),when=Date.parse(s('Guardada'))||0,put=(k,o)=>{a[k]=[...(a[k]||[]),o]};
@@ -2723,7 +2731,7 @@ function csvMap(d,map={}){
     if(x.pesos&&ex&&ex.id!==from)x={...x,pesos:x.pesos.map(p=>(ex.pesos||[]).some(q=>q.id===p.id&&(q.d!==p.d||q.kg!==p.kg))?{...p,id:p.id+'_'+from}:p)};
     return{...x,tests:x.tests.map(({noNotes,...t})=>{const o=ex?.tests?.find(y=>y.id===t.id);return noNotes&&o?{...t,notes:o.notes||''}:t})};
   });
-  return{athletes:l,teams:[...new Set(l.flatMap(a=>a.teams))]};
+  return{athletes:l,teams:[...new Set(l.flatMap(a=>a.teams))],bad:d.bad||0};
 }
 async function exportCsv(l,notes){
   const ok=await saveFile(xFile(l,'Pruebas')+'.csv',new Blob([csvText(l,notes)],{type:'text/csv;charset=utf-8'}));
@@ -2732,6 +2740,7 @@ async function exportCsv(l,notes){
 // Suma el archivo a lo que ya hay. VBT Perfil no tiene saltos: si el archivo trae, lo dice
 async function csvAdd(d){
   const p=addCopy(d);
+  if(d.bad)$('bkRes').textContent+=d.bad===1?' Hay 1 fila del archivo que no se ha podido leer y no se ha añadido.':` Hay ${d.bad} filas del archivo que no se han podido leer y no se han añadido.`;
   if(typeof jTests!=='function'&&d.athletes.some(a=>a.jumps?.length))$('bkRes').textContent+=' El archivo trae también saltos, que solo se pueden añadir en Performance Lab.';
   await p;
 }
@@ -3244,12 +3253,14 @@ function ayReply(id,tx=''){
   const r=b.closest('.ayM').querySelector('.ayR');r.innerHTML=`<textarea rows="4" maxlength="3000" aria-label="Tu respuesta" data-c="${esc(id)}"></textarea><div class="rowbtns" style="margin-bottom:8px"><button class="pri sm" data-ays="${esc(id)}">Enviar respuesta</button></div>`;
   const t=r.querySelector('textarea');t.value=tx;return t;
 }
+// Un mensaje que sigue sin enviar
+const ayLeft=(l,i)=>l.some(c=>c.ms.some(m=>m.i===i&&!m.ok));
 async function aySend(c,x){
   const l=ayLoad(),m={i:ayId(),at:new Date().toISOString(),w:'',x,ok:false},o=l.find(y=>y.id===c);
   if(o)o.ms.push(m);else l.push({id:ayId(),tipo:c,seen:0,ms:[m]});
   if(!aySave(l)){$('ayErr').textContent='Este navegador no deja guardar el mensaje. Prueba en otro navegador.';return false}
   $('ayErr').textContent='';ayPaint();if(ayBusy)await ayBusy;const bad=await aySync();
-  if(bad)$('ayErr').textContent=bad;else toast('Mensaje enviado. La respuesta saldrá aquí, en Ayuda.',5000);
+  if(ayLeft(ayLoad(),m.i))$('ayErr').textContent=bad;else toast('Mensaje enviado. La respuesta saldrá aquí, en Ayuda.',5000);
   return true;
 }
 $('ayBtn').hidden=!AY_URL||inClaude;
