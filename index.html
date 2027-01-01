@@ -294,6 +294,7 @@ td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
   <div class="onlyApp" id="dvPanel"><div id="dvBox" hidden style="margin-bottom:28px">
     <h2>Copia en Google Drive</h2><p id="dvInfo" style="margin:0"></p>
     <div class="rowbtns"><button class="pri" id="dvGo">Conectar Drive</button><span id="dvOn" hidden><button class="sec" id="dvNow">Copiar ahora</button> <button id="dvOff">Desconectar</button></span></div>
+    <p class="hint">Google guardará en tu cuenta un archivo con tus deportistas y sus pruebas. El autor de la aplicación no lo recibe. <a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Política de privacidad</a></p>
     <p class="hint">En tu Drive verás un archivo llamado «VBT Perfil (datos, no borrar)». La aplicación solo puede ver ese archivo, nada más de tu Drive.</p>
   </div></div>
   <h2>Archivo con tus datos</h2>
@@ -605,7 +606,8 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
     <label for="ayK">¿Qué necesitas?</label><select id="ayK"><option value="Fallo">Algo no funciona</option><option value="Duda">Tengo una duda</option><option value="Sugerencia">Quiero proponer algo</option></select>
     <label for="ayTx">Mensaje</label><textarea id="ayTx" rows="6" maxlength="3000" placeholder="Ej. Al pulsar Guardar prueba no pasa nada. Antes había cambiado la fecha."></textarea>
     <p class="hint">No escribas nombres ni datos de tus deportistas. Tampoco se envían solos: con tu mensaje solo van <span id="ayEnv"></span>.</p>
-    <p class="hint onlyApp"><a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Privacidad</a></p>
+    <p class="hint">Al pulsar Enviar aceptas que lean tu mensaje Manuel Macarro Velo, responsable de estos datos, y Claude, de la empresa Anthropic, para responderte y corregir fallos. Se guarda en Google y se borra a los 12 meses del último mensaje. Para verlo, corregirlo o borrarlo antes, escribe a CORREO_DE_CONTACTO.</p>
+    <p class="hint onlyApp"><a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Política de privacidad</a></p>
     <div class="er" id="ayErr" role="alert"></div>
     <div class="rowbtns"><button class="pri" id="ayGo">Enviar</button></div>
     <div id="ayL" aria-live="polite"></div>
@@ -769,10 +771,17 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <li>Una prueba que borraste vuelve si está en el archivo.</li>
 <li>Son copias separadas: lo que cambie después una persona no le llega a la otra.</li></ul>
 <div class="rowbtns"><button id="gBk">Descargar los datos en un CSV</button></div></div></details>
+  <details id="gPri"><summary>Privacidad y datos de tus deportistas</summary><div><p>Los datos de tus deportistas no le llegan al autor de la aplicación. Tú, o el club o centro para el que trabajas, sois responsables de ellos.</p>
+<ul><li><b>Infórmales</b> de qué datos guardas, para qué, cuánto tiempo y cómo pedir que los corrijas o los borres.</li>
+<li><b>Datos de salud:</b> las pruebas y las notas pueden revelarlos, y suelen necesitar un permiso explícito. No apuntes lesiones ni enfermedades si no es imprescindible.</li>
+<li><b>Menores de 14 años:</b> si te basas en su consentimiento, debe darlo su padre, su madre o su tutor.</li>
+<li><b>Protege</b> con contraseña el dispositivo y la cuenta de Google, y borra las fichas que ya no necesites.</li></ul>
+<p class="onlyApp"><a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Leer la política de privacidad</a></p></div></details>
   <details id="gAyu"><summary>Pedir ayuda o avisar de un fallo</summary><div><p>Pulsa <b>Ayuda</b>, arriba. Sirve para avisar de algo que no funciona, preguntar una duda o proponer una mejora.</p>
 <ul><li><b>Quién contesta:</b> Claude, un asistente automático de inteligencia artificial, normalmente en un día. Si hace falta una persona, lo ve Manuel, el autor de la aplicación.</li>
 <li><b>Dónde sale la respuesta:</b> en el mismo sitio, en <b>Ayuda › Tus mensajes</b>, en el dispositivo desde el que escribiste. El botón avisa cuando hay una nueva.</li>
 <li><b>Qué se envía:</b> lo que escribas, el nombre y la versión de la aplicación, el tipo de navegador y, si ha habido un error, en qué línea del programa. Nunca tus deportistas ni sus pruebas.</li>
+<li><b>Cuánto se guarda:</b> 12 meses desde el último mensaje. «Quitar de aquí» solo lo quita de tu dispositivo. Para borrarlo antes, escribe a CORREO_DE_CONTACTO con el código que sale debajo de la conversación.</li>
 <li><b>Qué ayuda a resolverlo:</b> di qué botón pulsaste, qué esperabas y qué pasó. No escribas nombres de deportistas.</li>
 <li><b>Sin internet:</b> el mensaje se guarda y se envía solo cuando vuelve la conexión.</li></ul></div></details>
   <details><summary>Si algo no va</summary><div><dl><dt>No sale la 1RM</dt><dd>Hacen falta al menos 2 pesos con su velocidad y con «Usar» marcado. Comprueba que has escrito la velocidad en la columna que elegiste, VMP o VM, y que la casilla de la MVT no está vacía.</dd>
@@ -1580,6 +1589,13 @@ const drive={id:APP?document.querySelector('meta[name="vbt-client"]')?.content||
     this.sync();
   }
 };
+// Fecha de la política de privacidad: al cambiarla aquí y en privacidad.html, la aplicación avisa una vez a quien ya la usaba
+const PRIV='2027-01-01';
+function privNews(){
+  if(ls.get('vbt_priv')===PRIV)return;
+  ls.set('vbt_priv',PRIV);
+  if(athletes.length)toast('Ha cambiado la política de privacidad',15000,()=>window.open('privacidad.html','_blank','noopener'),'Leer');
+}
 /* instalación, actualizaciones y permanencia de los datos */
 function bootApp(){
   if(!APP)return;
@@ -3244,9 +3260,11 @@ function ayPaint(){
   const n=ayNew(l),old=$('ayL').querySelector('textarea'),keep=old&&[old.dataset.c,old.value,old===document.activeElement];
   $('ayBtn').textContent=n?`Ayuda · ${n===1?'1 respuesta':n+' respuestas'}`:'Ayuda';$('ayBtn').classList.toggle('pri',!!n);
   if(!open)return;
-  $('ayL').innerHTML=l.length?'<h3 style="margin:24px 0 0">Tus mensajes</h3>'+[...l].reverse().map(c=>`<div class="ayM">${c.ms.map(m=>`<div${m.w?' class="r"':''}><small>${m.w?ayWho[m.w]:'Tú'} · ${esc(ayDay(m.at))}${m.ok?'':' · sin enviar todavía'}</small><p>${esc(m.x)}</p></div>`).join('')}<div class="ayR"></div><div class="rowbtns">${c.ms.some(m=>m.w)?`<button class="sm" data-ayr="${esc(c.id)}">Responder</button>`:''}<button class="sm" data-ayd="${esc(c.id)}">Quitar de aquí</button></div></div>`).join(''):'';
+  $('ayL').innerHTML=l.length?'<h3 style="margin:24px 0 0">Tus mensajes</h3>'+[...l].reverse().map(c=>`<div class="ayM">${c.ms.map(m=>`<div${m.w?' class="r"':''}><small>${m.w?ayWho[m.w]:'Tú'} · ${esc(ayDay(m.at))}${m.ok?'':' · sin enviar todavía'}</small><p>${esc(m.x)}</p></div>`).join('')}${c.ms.some(m=>m.ok)?`<small>Código de la conversación: ${esc(ayCode(c))}</small>`:''}<div class="ayR"></div><div class="rowbtns">${c.ms.some(m=>m.w)?`<button class="sm" data-ayr="${esc(c.id)}">Responder</button>`:''}<button class="sm" data-ayd="${esc(c.id)}">Quitar de aquí</button></div></div>`).join(''):'';
   if(keep){const t=ayReply(keep[0],keep[1]);if(keep[2])t?.focus()}
 }
+// Código corto para pedir el borrado por correo: el entero da acceso a las respuestas, así que no se enseña
+const ayCode=c=>c.id.slice(1,9);
 const ayDay=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 function ayReply(id,tx=''){
   const b=$('ayL').querySelector(`[data-ayr="${id}"]`);if(!b)return;$('ayL').querySelectorAll('.ayR').forEach(x=>x.innerHTML='');
@@ -3270,7 +3288,8 @@ $('ayGo').onclick=async()=>{const x=$('ayTx').value.trim();if(!x){$('ayErr').tex
   $('ayGo').disabled=true;$('ayTx').value='';if(!await aySend($('ayK').value,x))$('ayTx').value=x;$('ayGo').disabled=false};
 $('ayL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ayr)ayReply(b.dataset.ayr)?.focus();
-  else if(b.dataset.ayd)confirmBtn(b,'¿Quitar? Toca otra vez',()=>{aySave(ayLoad().filter(c=>c.id!==b.dataset.ayd));ayPaint()});
+  else if(b.dataset.ayd)confirmBtn(b,'¿Quitar? Toca otra vez',()=>{const l=ayLoad(),c=l.find(y=>y.id===b.dataset.ayd);aySave(l.filter(y=>y!==c));ayPaint();
+    if(c?.ms.some(m=>m.ok))toast(`Quitado de este dispositivo. El autor lo conserva hasta 12 meses. Para borrarlo antes, escribe a CORREO_DE_CONTACTO con el código ${ayCode(c)}`,15000)});
   else if(b.dataset.ays){const t=b.closest('.ayR').querySelector('textarea'),x=t.value.trim();if(!x){t.focus();return}b.closest('.ayR').innerHTML='';aySend(b.dataset.ays,x)}});
 if(!$('ayBtn').hidden){ayPaint();if(ayLoad().length)setTimeout(aySync,3000);addEventListener('online',()=>{if(ayLoad().some(c=>c.ms.some(m=>!m.ok)))aySync()})}
 
@@ -3377,7 +3396,7 @@ function start(hot){
   if(!(hot&&(hot.slots||hot.rows))&&slots.some(hasData)&&slots.every(x=>hasData(x)?isSaved(x):x.auto)){slots=[blankSlot(null,slots[active],true)];active=0}
   showSlot();
   window.claude?.hot?.snapshot?.(()=>demo?{v:2,slots:demo.slots,active:demo.active,showPrev:demo.showPrev}:sessionState());
-  bootApp();show(hashView());store.status();file.restore();drive.boot();
+  bootApp();show(hashView());store.status();file.restore();drive.boot();if(APP)privNews();
   if(badData)toast('Los datos de este archivo están dañados. No lo borres y abre una versión anterior.',9000);
   connect();
 }

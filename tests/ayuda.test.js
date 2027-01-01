@@ -43,8 +43,26 @@ test('si lo guardado está dañado, empieza vacío', () => {
 test('la guía y la página de privacidad cuentan qué se envía y quién lo lee', () => {
   assert.match(html, /id="gAyu"/);
   const p = fs.readFileSync(path.join(raiz, 'privacidad.html'), 'utf8');
-  assert.match(p, /Si escribes en Ayuda/);
-  assert.match(p, /Claude, un asistente de inteligencia artificial/);
+  assert.match(p, /Mensajes de «Ayuda»/);
+  assert.match(p, /Anthropic, porque Claude, su asistente de inteligencia artificial/);
+});
+
+test('la política tiene lo que pide la ley y un correo de contacto de verdad, el mismo en todas partes', () => {
+  const p = fs.readFileSync(path.join(raiz, 'privacidad.html'), 'utf8');
+  for (const x of [/Quién es el responsable/, /base legal/, /Quién lo recibe/, /Cuánto tiempo/, /Tus derechos/, /Agencia Española de Protección de Datos/, /menos de 14 años/]) assert.match(p, x);
+  const correo = /mailto:([^"]+)/.exec(p)[1];
+  assert.match(correo, /^[^@\s]+@[^@\s]+\.[a-z]+$/i);
+  assert.equal(html.split(correo).length - 1, 3);
+});
+
+test('la fecha de la política es la misma en la página y en la aplicación, para que avise al cambiar', () => {
+  const p = fs.readFileSync(path.join(raiz, 'privacidad.html'), 'utf8');
+  assert.equal(/datetime="([^"]+)"/.exec(p)[1], /const PRIV='([^']+)'/.exec(html)[1]);
+});
+
+test('el código que se enseña identifica la conversación sin dar acceso a ella', () => {
+  const id = 'c' + '0123456789abcdef'.repeat(2);
+  assert.equal(app.ayCode({ id }), '01234567');
 });
 
 test('un mensaje que sí ha llegado no se da por fallido porque otro antiguo no salga', () => {
