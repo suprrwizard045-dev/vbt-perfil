@@ -16,6 +16,8 @@ El código está en `index.html`, entre las funciones de exportar, y es el mismo
 
 El botón «Ayuda» envía un mensaje al autor y muestra la respuesta en la misma aplicación. El código está en `index.html` y es el mismo en VBT Perfil y en Performance Lab, igual que `tests/ayuda.test.js`. Si lo cambias en una, llévalo a la otra. Con `AY_URL` vacía el botón no sale. Lo que se envía está en `ayPay` y se cuenta en `privacidad.html`: nunca incluye deportistas ni pruebas.
 
+Si cambia qué datos se tratan, quién los recibe o cuánto se guardan, actualiza antes `privacidad.html` y su fecha, y pon la misma fecha en `PRIV` (`index.html`): así la aplicación avisa a quien ya la usaba.
+
 ## Pruebas automáticas
 
 Comprueban los cálculos del perfil (`compute`), las fichas con el mismo nombre (`twins` y `joinAth`), los cambios entre dispositivos con distinta hora, las copias que se añaden y la exportación en PDF y CSV. Solo hace falta [Node.js](https://nodejs.org) 22 o posterior; no hay que instalar nada más:
