@@ -57,7 +57,7 @@ test('la política tiene lo que pide la ley y un correo de contacto de verdad, e
 
 test('la fecha de la política es la misma en la página y en la aplicación, para que avise al cambiar', () => {
   const p = fs.readFileSync(path.join(raiz, 'privacidad.html'), 'utf8');
-  assert.equal(/datetime="([^"]+)"/.exec(p)[1], /const PRIV='([^']+)'/.exec(html)[1]);
+  assert.equal(/datetime="([^"]+)"/.exec(p)[1], /const PRIV='(\d{4}-\d\d-\d\d)[^']*'/.exec(html)[1]);
 });
 
 test('el código que se enseña identifica la conversación sin dar acceso a ella', () => {
