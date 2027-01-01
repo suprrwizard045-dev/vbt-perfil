@@ -12,6 +12,13 @@ Para compartir todos los datos o llevarlos a otro dispositivo está «Descargar 
 
 El código está en `index.html`, entre las funciones de exportar, y es el mismo en VBT Perfil y en Performance Lab, igual que `tests/exportar.test.js` y `tests/compartir.test.js`. Si lo cambias en una, llévalo a la otra.
 
+## Consentimiento
+
+En la ficha de cada deportista se guarda su consentimiento, firmado en la pantalla o en papel (foto o PDF). No es obligatorio. El código está en `index.html` y es el mismo en VBT Perfil y en Performance Lab, igual que `tests/consentimiento.test.js`. Si lo cambias en una, llévalo a la otra.
+
+- **Texto:** quien firmó aceptó su versión. No cambies `cnText1`: para otro texto, crea `cnText2`, añádela a `CNTX` y sube `CN_V`. Una prueba lo comprueba.
+- **Datos:** la firma (solo el dibujo) va en la ficha, en `cons`, y se sincroniza con ella. Las fotos y los PDF van aparte (`docs`): en el navegador, en un archivo de Drive por cada uno y, en el `.html` suelto, dentro del propio archivo. En el CSV no va nada de esto.
+
 ## Ayuda
 
 El botón «Ayuda» envía un mensaje al autor y muestra la respuesta en la misma aplicación. El código está en `index.html` y es el mismo en VBT Perfil y en Performance Lab, igual que `tests/ayuda.test.js`. Si lo cambias en una, llévalo a la otra. Con `AY_URL` vacía el botón no sale. Lo que se envía está en `ayPay` y se cuenta en `privacidad.html`: nunca incluye deportistas ni pruebas.
