@@ -606,7 +606,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
     <label for="ayK">¿Qué necesitas?</label><select id="ayK"><option value="Fallo">Algo no funciona</option><option value="Duda">Tengo una duda</option><option value="Sugerencia">Quiero proponer algo</option></select>
     <label for="ayTx">Mensaje</label><textarea id="ayTx" rows="6" maxlength="3000" placeholder="Ej. Al pulsar Guardar prueba no pasa nada. Antes había cambiado la fecha."></textarea>
     <p class="hint">No escribas nombres ni datos de tus deportistas. Tampoco se envían solos: con tu mensaje solo van <span id="ayEnv"></span>.</p>
-    <p class="hint">Al pulsar Enviar aceptas que lean tu mensaje Manuel Macarro Velo, responsable de estos datos, y Claude, de la empresa Anthropic, para responderte y corregir fallos. Se guarda en Google y se borra a los 12 meses del último mensaje. Para verlo, corregirlo o borrarlo antes, escribe a CORREO_DE_CONTACTO.</p>
+    <p class="hint">Al pulsar Enviar aceptas que lean tu mensaje Manuel Macarro Velo, responsable de estos datos, y Claude, de la empresa Anthropic, para responderte y corregir fallos. Se guarda en Google y se borra a los 12 meses del último mensaje. Para verlo, corregirlo o borrarlo antes, escribe a suprrwizard045@gmail.com.</p>
     <p class="hint onlyApp"><a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Política de privacidad</a></p>
     <div class="er" id="ayErr" role="alert"></div>
     <div class="rowbtns"><button class="pri" id="ayGo">Enviar</button></div>
@@ -781,7 +781,7 @@ dialog.sh::backdrop,dialog.pop::backdrop{background:rgba(0,0,0,.55)}
 <ul><li><b>Quién contesta:</b> Claude, un asistente automático de inteligencia artificial, normalmente en un día. Si hace falta una persona, lo ve Manuel, el autor de la aplicación.</li>
 <li><b>Dónde sale la respuesta:</b> en el mismo sitio, en <b>Ayuda › Tus mensajes</b>, en el dispositivo desde el que escribiste. El botón avisa cuando hay una nueva.</li>
 <li><b>Qué se envía:</b> lo que escribas, el nombre y la versión de la aplicación, el tipo de navegador y, si ha habido un error, en qué línea del programa. Nunca tus deportistas ni sus pruebas.</li>
-<li><b>Cuánto se guarda:</b> 12 meses desde el último mensaje. «Quitar de aquí» solo lo quita de tu dispositivo. Para borrarlo antes, escribe a CORREO_DE_CONTACTO con el código que sale debajo de la conversación.</li>
+<li><b>Cuánto se guarda:</b> 12 meses desde el último mensaje. «Quitar de aquí» solo lo quita de tu dispositivo. Para borrarlo antes, escribe a suprrwizard045@gmail.com con el código que sale debajo de la conversación.</li>
 <li><b>Qué ayuda a resolverlo:</b> di qué botón pulsaste, qué esperabas y qué pasó. No escribas nombres de deportistas.</li>
 <li><b>Sin internet:</b> el mensaje se guarda y se envía solo cuando vuelve la conexión.</li></ul></div></details>
   <details><summary>Si algo no va</summary><div><dl><dt>No sale la 1RM</dt><dd>Hacen falta al menos 2 pesos con su velocidad y con «Usar» marcado. Comprueba que has escrito la velocidad en la columna que elegiste, VMP o VM, y que la casilla de la MVT no está vacía.</dd>
@@ -3289,7 +3289,7 @@ $('ayGo').onclick=async()=>{const x=$('ayTx').value.trim();if(!x){$('ayErr').tex
 $('ayL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ayr)ayReply(b.dataset.ayr)?.focus();
   else if(b.dataset.ayd)confirmBtn(b,'¿Quitar? Toca otra vez',()=>{const l=ayLoad(),c=l.find(y=>y.id===b.dataset.ayd);aySave(l.filter(y=>y!==c));ayPaint();
-    if(c?.ms.some(m=>m.ok))toast(`Quitado de este dispositivo. El autor lo conserva hasta 12 meses. Para borrarlo antes, escribe a CORREO_DE_CONTACTO con el código ${ayCode(c)}`,15000)});
+    if(c?.ms.some(m=>m.ok))toast(`Quitado de este dispositivo. El autor lo conserva hasta 12 meses. Para borrarlo antes, escribe a suprrwizard045@gmail.com con el código ${ayCode(c)}`,15000)});
   else if(b.dataset.ays){const t=b.closest('.ayR').querySelector('textarea'),x=t.value.trim();if(!x){t.focus();return}b.closest('.ayR').innerHTML='';aySend(b.dataset.ays,x)}});
 if(!$('ayBtn').hidden){ayPaint();if(ayLoad().length)setTimeout(aySync,3000);addEventListener('online',()=>{if(ayLoad().some(c=>c.ms.some(m=>!m.ok)))aySync()})}
 
