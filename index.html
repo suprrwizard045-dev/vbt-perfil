@@ -1126,8 +1126,8 @@ const file={h:null,sig:dataSig(inside),busy:Promise.resolve(),timer:0,down:'',as
       const txt=await(await h.getFile()).text();let d=null;try{d=readData(txt)}catch(e){if(txt.trim()&&!RE_DATA.test(txt))throw new Error('otro archivo')}
       if(d?.fid&&d.fid!==fid)throw new Error('otro archivo');
       if(demo)return false; // se ha entrado en la demostración mientras se leía
-      await docs.read(txt);if(demo)return false;
-      const was=dataSig(now());if(d)absorb(d);
+      const np=await docs.read(txt);if(demo)return false;
+      const was=dataSig(now());if(d)absorb(d);docs.drop(np);
       const cur=dataSig(now());if(cur!==was){store.writeLocal(true);refreshAll()}
       if(force||!d||dataSig(d)!==cur){const page=buildPage(pageData()),w=await h.createWritable();await w.write(page);await w.close()}
       this.sig=cur;store.status();if(!demo&&dataSig(now())!==cur)this.changed();
@@ -1577,17 +1577,19 @@ const drive={id:APP?document.querySelector('meta[name="vbt-client"]')?.content||
     const f=this.c.up?.[id]||(await this.papersIn(id))[0]?.id;
     return f?new Uint8Array(await(await this.api('drive/v3/files/'+f+'?alt=media',{ms:120000})).arrayBuffer()):null;
   },
-  async papers(off){
-    const rm=this.c.rm||[],refs=docs.refs();let up=this.c.up||{};
+  async papers(ok){
+    const off=()=>{ok();if(demo)throw Object.assign(new Error('demostración'),{stop:true})};off(); // en la demostración, las fichas son otras: parecería que los papeles no son de nadie
+    const rm=this.c.rm||[];let refs=docs.refs(),up=this.c.up||{};if(refs.size)this.c.papers=1;
     // al abrir, y cuando se borra alguno: manda a la papelera los que ya no son de nadie. De los recientes, solo los borrados aquí: otro dispositivo puede estar subiéndolos
-    if((!this.swept||rm.length)&&athletes.length&&(refs.size||rm.length||this.c.papers)){
-      const l=await this.papersIn();off();if(!this.swept)up={};
+    if((!this.swept||rm.length)&&(athletes.length||rm.length||Object.keys(dath).length)&&(rm.length||this.c.papers)){
+      const l=await this.papersIn();off();refs=docs.refs();if(!this.swept)up={};
       for(const f of l){const id=f.appProperties?.papel;if(refs.has(id)){up[id]=f.id;continue}
         if(!docs.hold.has(id)&&(rm.includes(id)||Date.now()-Date.parse(f.createdTime)>864e5)){await this.api('drive/v3/files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"trashed":true}'});delete up[id]}}
       this.c.rm=(this.c.rm||[]).filter(x=>!rm.includes(x));this.c.up=up;this.swept=true;this.save();
     }
     for(const a of athletes.slice())for(const c of consOf(a))for(const f of c.f||[]){
       if(up[f.id])continue;const o=await docs.here(f.id);if(!o)continue;off();
+      const has=(await this.papersIn(f.id))[0];off();if(has){up[f.id]=has.id;this.c.up=up;this.save();continue} // lo subió otro dispositivo
       const b=DOCK+uid(),meta={name:`Consentimiento de ${a.name.trim()} (${c.d})`+(f.t==='application/pdf'?'.pdf':'.jpg'),mimeType:f.t,appProperties:{[DOCK]:'papel',papel:f.id}};
       const r=await this.api('upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',ms:120000,headers:{'Content-Type':'multipart/related; boundary='+b},
         body:new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${f.t}\r\n\r\n`,o.u,`\r\n--${b}--`])});
@@ -1656,7 +1658,7 @@ const drive={id:APP?document.querySelector('meta[name="vbt-client"]')?.content||
     $('dvBox').hidden=!this.id;$('dvOn').hidden=!this.c.on;$('dvGo').hidden=!!this.c.on;
     $('dvInfo').textContent=!this.c.on?'Sin conectar. Los datos están solo en este dispositivo.':'Conectado'+(this.c.email?' a '+this.c.email:'')+'. '+(this.c.last?'Última copia: '+hhmm(this.c.last)+'.':'')+' Se copia solo cada vez que guardas, y así ves lo mismo en todos tus dispositivos.';
   },
-  off(){this.gen++;clearTimeout(this.retry);clearTimeout(this.timer);this.c={};this.swept=false;this.need=false;this.err='';this.save();store.status();this.panel();toast('Drive desconectado. El archivo sigue en tu Drive y los datos en este dispositivo.',6000)},
+  off(){this.gen++;clearTimeout(this.retry);clearTimeout(this.timer);this.c=this.c.papers?{papers:1}:{};this.swept=false;this.need=false;this.err='';this.save();store.status();this.panel();toast('Drive desconectado. El archivo sigue en tu Drive y los datos en este dispositivo.',6000)},
   async boot(){
     if(!APP)return;
     try{this.c=JSON.parse(ls.get('vbt_drive')||'{}')||{}}catch(e){this.c={}}
@@ -1685,7 +1687,7 @@ const drive={id:APP?document.querySelector('meta[name="vbt-client"]')?.content||
   }
 };
 // Fecha de la política de privacidad: al cambiarla aquí y en privacidad.html, la aplicación avisa una vez a quien ya la usaba. Si cambia dos veces el mismo día, se añade un número
-const PRIV='2027-01-01 (2)';
+const PRIV='2027-01-02';
 function privNews(){
   if(ls.get('vbt_priv')===PRIV)return;
   ls.set('vbt_priv',PRIV);
@@ -2342,7 +2344,8 @@ function delAth(ids){
   syncSlot();const tabs=slots.filter(d=>ids.includes(d.curAth)&&hasData(d)).map(d=>({...d,rows:d.rows.map(r=>({...r}))})),del=[...gone];
   athletes=athletes.filter(a=>!ids.includes(a.id));del.forEach(a=>store.del(a.id,a.updated));
   const pap=del.flatMap(a=>consOf(a).flatMap(c=>(c.f||[]).map(f=>f.id)));pap.forEach(i=>docs.hold.add(i));
-  if(pap.length&&!demo)setTimeout(()=>{pap.forEach(i=>docs.hold.delete(i));const r=docs.refs();docs.del(pap.filter(i=>!r.has(i)))},12000); // cuando ya no se puede deshacer
+  const clean=()=>{if(demo){setTimeout(clean,12000);return}pap.forEach(i=>docs.hold.delete(i));docs.del(pap)}; // en la demostración, espera a que vuelvan las fichas de verdad
+  if(pap.length&&!demo)setTimeout(clean,12000); // cuando ya no se puede deshacer
   dropSlots(d=>ids.includes(d.curAth));renderAthletes();update();redoD();
   toast(del.length===1?'Borrado: '+del[0].name:del.length+' deportistas borrados',9000,()=>{
     del.forEach(a=>{if(athletes.some(x=>x.id===a.id))return;athletes.push(a);store.put(a)});
@@ -2507,18 +2510,21 @@ const docs={mem:new Map(),hold:new Set(), // mem: en el archivo .html van dentro
     const u=await drive.paper(f.id).catch(()=>null);if(!u)return null;
     await this.put(f.id,f.t,u);return{t:f.t,u};
   },
-  del(l){l.forEach(id=>{this.mem.delete(id);this.idb('readwrite',s=>s.delete(LS+'|'+id)).catch(()=>{})});if(APP&&drive.c.on&&!demo){drive.c.rm=[...new Set([...(drive.c.rm||[]),...l])];drive.save();drive.changed()}},
-  // los que lleva dentro un archivo .html
+  // quita de este dispositivo los que no son de ninguna ficha, y los devuelve
+  drop(l){const r=this.refs(),x=l.filter(id=>!r.has(id)&&!this.hold.has(id));x.forEach(id=>{this.mem.delete(id);this.idb('readwrite',s=>s.delete(LS+'|'+id)).catch(()=>{})});return x},
+  del(l){l=this.drop(l);if(l.length&&APP&&drive.c.on&&!demo){drive.c.rm=[...new Set([...(drive.c.rm||[]),...l])];drive.save();drive.changed()}},
+  // los que lleva dentro un archivo .html. Devuelve los que no estaban aquí
   async read(txt){
-    let d;try{d=JSON.parse(RE_DOCS.exec(txt)?.[2]||'{}')}catch(e){return}
-    for(const [id,x] of Object.entries(d||{}))if(/^[\w-]{1,60}$/.test(id)&&CNFT.includes(x?.t)&&typeof x.b==='string'&&!await this.here(id))try{await this.put(id,x.t,b64bytes(x.b))}catch(e){}
+    const l=[];let d;try{d=JSON.parse(RE_DOCS.exec(txt)?.[2]||'{}')}catch(e){return l}
+    for(const [id,x] of Object.entries(d||{}))if(/^[\w-]{1,60}$/.test(id)&&CNFT.includes(x?.t)&&typeof x.b==='string'&&!await this.here(id))try{await this.put(id,x.t,b64bytes(x.b));l.push(id)}catch(e){}
+    return l;
   },
   json(){const r=this.refs();return JSON.stringify(Object.fromEntries([...this.mem].filter(([id])=>r.has(id)).map(([id,o])=>[id,{t:o.t,b:b64of(o.u)}])))},
   async boot(){
     if(badData)return;
     if(!APP){await this.read(PAGE);for(const id of this.refs())if(!this.mem.has(id)){const o=await this.here(id);if(o)this.mem.set(id,o)}}
     // limpia los que ya no son de nadie; no los de la última hora, por si otra pestaña los está guardando
-    if(athletes.length&&!demo)try{
+    if((athletes.length||Object.keys(dath).length)&&!demo)try{
       const r=this.refs(),k=(await this.idb('readonly',s=>s.getAllKeys())).filter(k=>k.startsWith(LS+'|')&&!r.has(k.slice(LS.length+1)));
       for(const x of k){const o=await this.idb('readonly',s=>s.get(x));if(!(Date.now()-o?.at<36e5))await this.idb('readwrite',s=>s.delete(x))}
     }catch(e){}
